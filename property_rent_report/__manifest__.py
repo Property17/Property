@@ -1,7 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     "name": "Property Rent Payment Voucher Report",
-    "version": "0.1",
+    "version": "20.0.1.0.0",
     'category': 'Real Estate',
     "author": "Serpent Consulting Services Pvt. Ltd.",
     "website": "https://www.serpentcs.in/product/property-management-system",

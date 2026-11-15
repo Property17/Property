@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_landlord_partner_agent_id,access_landlord_partner_agent,landlord.partner,property_management.group_property_agent,r,
+access_landlord_partner_manager_id,access_landlord_partner_manager,landlord.partner,property_management.group_property_manager,crud,
+access_landlord_partner_owner_id,access_landlord_partner_owner,landlord.partner,property_management.group_property_owner,crud,

@@ -1,7 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     'name': 'Property Sales And Purchase',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'summary': """
         Property Sales And Purchase
@@ -14,7 +14,7 @@
     'website': 'https://www.serpentcs.in/product/property-management-system',
     'depends': ['property_management'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'report/investment_report_view.xml',
         # 'views/sale_purchase_asset.xml',
     ],

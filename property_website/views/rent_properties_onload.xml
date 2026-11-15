@@ -29,7 +29,7 @@
                             <ul class="nav navbar-nav">
 
                                 <li style="cursor:pointer">
-                                    <a href="/favorite-properties" id="view_all_asset_sale_saved">Saved (<t t-esc="len(product_ids_from_cookies_list)"/>)</a>
+                                    <a href="/favorite-properties" id="view_all_asset_sale_saved">Saved (<t t-out="len(product_ids_from_cookies_list)"/>)</a>
                                 </li>
                             </ul>
                         </div>

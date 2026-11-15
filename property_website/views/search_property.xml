@@ -13,14 +13,14 @@
                                 <span t-field="my_properties_values.type_id"></span>
                             </span>
                             <span class="card-price">
-                                <span class="ml-2 bg-white p-1 shadow-lg border-radius10" t-esc="my_properties_values.property_sale_rent"></span>
+                                <span class="ml-2 bg-white p-1 shadow-lg border-radius10" t-out="my_properties_values.property_sale_rent"></span>
                             </span>
                         </div>
                         <div class="card-content">
                             <div class="listingInfo">
                                 <div class="vcard">
                                     <h2>
-                                        <a t-attf-href="/properties/{{slug(my_properties_values)}}"><t t-esc="my_properties_values.name"/></a>
+                                        <a t-attf-href="/properties/{{slug(my_properties_values)}}"><t t-out="my_properties_values.name"/></a>
                                     </h2>
                                     <p class="listingLocation">
                                         <i class="fa fa-map-o"></i>
@@ -31,10 +31,10 @@
                                     <!-- <p>
                                         <div  class="rent-price" t-if="my_properties_values.total_price">
                                             <t t-if="not request.session.get('website_sale_current_currency')">
-                                                <t t-esc="my_properties_values.currency_id.symbol"/> <t t-esc="'{0:,.2f}'.format(float(my_properties_values.total_price))" />
+                                                <t t-out="my_properties_values.currency_id.symbol"/> <t t-out="'{0:,.2f}'.format(float(my_properties_values.total_price))" />
                                             </t>
                                             <t t-if="request.session.get('website_sale_current_currency')" >
-                                                <t t-esc="current_currency.symbol"/> <t t-esc="'{0:,.2f}'.format(website._compute_optional_total_price(my_properties_values.total_price,my_properties_values.currency_id,request.session.get('website_sale_current_currency')))"/>
+                                                <t t-out="current_currency.symbol"/> <t t-out="'{0:,.2f}'.format(website._compute_optional_total_price(my_properties_values.total_price,my_properties_values.currency_id,request.session.get('website_sale_current_currency')))"/>
                                             </t>
                                         </div>
                                     </p> -->
@@ -62,19 +62,19 @@
                                data-placement="top" title=""
                                t-att-data-original-title="'Parking %s'% my_properties_values.parking">
                                 <i class="fa fa-car"></i>
-                                <t t-esc="my_properties_values.parking"></t>
+                                <t t-out="my_properties_values.parking"></t>
                             </a>
                             <a t-if="int(my_properties_values.bedroom) > 0" href="#" target="new_blank" data-toggle="tooltip"
                                data-placement="top"
                                t-att-data-original-title="'Bedroom %s '% my_properties_values.bedroom">
                                 <i class="fa fa-bed"></i>
-                                <t t-esc="my_properties_values.bedroom"></t>
+                                <t t-out="my_properties_values.bedroom"></t>
                             </a>
                             <a t-if="int(my_properties_values.bathroom) > 0" href="#" target="new_blank" data-toggle="tooltip"
                                data-placement="top"
                                t-att-data-original-title="'Bathroom %s '% my_properties_values.bathroom">
                                 <i class="fa fa-shower"></i>
-                                <t t-esc="my_properties_values.bathroom"></t>
+                                <t t-out="my_properties_values.bathroom"></t>
                             </a>
                             <div class="pull-right">
                                 <a href="#" class="btn btn-link prop_link_to_details_page"
@@ -173,7 +173,7 @@
                                                         <option t-att-data-tokens="p_type.id"
                                                                 t-att-value="p_type.id"
                                                                 t-att-selected="p_type.id in property_type_list if property_type_list else None">
-                                                            <t t-esc="p_type.name"/>
+                                                            <t t-out="p_type.name"/>
                                                         </option>
                                                     </t>
                                                 </select>
@@ -254,7 +254,7 @@
                                                                            <t t-if="utility.id not in selected_utilities">
                                                                                <input type="checkbox" id="check_property" class="check_property" t-att-data-property_type_id="utility.id"/>
                                                                            </t>
-                                                                           <t t-esc="utility.name"/>
+                                                                           <t t-out="utility.name"/>
                                                                        </label>
                                                                    </div>
                                                                </div>

@@ -11,9 +11,7 @@ from odoo.exceptions import ValidationError, UserError
 class AccountAssetAsset(models.Model):
     _inherit = 'account.asset'
     _description = 'Asset'
-    
-    
-    
+
     def action_asset_modify_new(self):
         return self.action_asset_modify()
     
@@ -196,6 +194,10 @@ class AccountAssetAsset(models.Model):
     gfa_meter = fields.Float(
         string='GFA(m)',
         help='Gross floor area in Meter.')
+    customer_id = fields.Many2one(
+        comodel_name='res.partner',
+        string='Customer',
+        help='Buyer for property sale invoices.')
     sale_price = fields.Float(
         string='Sale Price',
         help='Sale price of the Property.')
@@ -274,9 +276,11 @@ class AccountAssetAsset(models.Model):
         comodel_name='account.account',
         string='Expense Account',
         help='Expense Account of Property.')
-    parent_id = fields.Many2one(
+    parent_property_id = fields.Many2one(
         comodel_name='account.asset',
-        string='Parent Property')
+        string='Parent Property',
+        index=True,
+        ondelete='restrict')
     maint_account_id = fields.Many2one(
         comodel_name='account.account',
         string='Maintenance Account')
@@ -335,10 +339,10 @@ class AccountAssetAsset(models.Model):
         comodel_name='property.attachment',
         inverse_name='property_id',
         string='Document')
-    child_ids = fields.One2many(
+    child_property_ids = fields.One2many(
         comodel_name='account.asset',
-        inverse_name='parent_id',
-        string='Children Assets')
+        inverse_name='parent_property_id',
+        string='Child Properties')
     property_insurance_ids = fields.One2many(
         comodel_name='property.insurance',
         inverse_name='property_id',
@@ -355,8 +359,7 @@ class AccountAssetAsset(models.Model):
         comodel_name='account.move',
         inverse_name='property_id',
         string='Entries',
-        readonly=True,
-        states={'draft': [('readonly', False)]})
+        readonly=True)
     # TODOTODOTODOTODOTODOTODOTODOTODOTODOTODOTODOTODOTODOTODOTODOTODO
     
     # depreciation_line_ids = fields.One2many(
@@ -395,29 +398,23 @@ class AccountAssetAsset(models.Model):
         string='Furnishing',
         default='none',
         help='Furnishing.')
-    state = fields.Selection(
-        selection_add=[
-         ('new_draft', 'Booking Open'),
-         ('draft', 'Available'),
-         ('book', 'Booked'),
-         ('normal', 'On Lease'),
-         ('close', 'Sale'),
-         ('sold', 'Sold'),
-         ('open', 'Running'),
-         ('cancel', 'Cancel')],
-        ondelete={
-            'new_draft': 'set default',
-            'draft': 'set default',
-            'book': 'set default',
-            'normal': 'set default',
-            'close': 'set default',
-            'sold': 'set default',
-            'open': 'set default',
-            'cancel': 'set default',
-        },
-        string='State',
+    property_state = fields.Selection(
+        selection=[
+            ('new_draft', 'Booking Open'),
+            ('draft', 'Available'),
+            ('book', 'Booked'),
+            ('normal', 'On Lease'),
+            ('close', 'Sale'),
+            ('sold', 'Sold'),
+            ('open', 'Running'),
+            ('cancel', 'Cancel'),
+        ],
+        string='Property Status',
         required=True,
-        default='draft')
+        default='draft',
+        index=True,
+        tracking=True,
+        copy=False)
     rent_type_id = fields.Many2one(
         comodel_name='rent.type',
         string='Rent Type')
@@ -433,7 +430,6 @@ class AccountAssetAsset(models.Model):
     tenancy_entries_count = fields.Integer(
         compute='_get_tenancy_count', string='Tenancy')
     # analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
-    prorata_date = fields.Date(string="Prorata Date", default=fields.Date.today())
     
     def _get_tenancy_count(self):
         self.tenancy_entries_count = len(self.tenancy_property_ids)
@@ -449,27 +445,18 @@ class AccountAssetAsset(models.Model):
         return action
 
 
-    @api.model
-    def create(self, vals):
-        """
-        This Method is used to overrides orm create method.
-        @param self: The object pointer
-        @param vals: dictionary of fields value.
-        """
-        if 'message_follower_ids' in vals:
-            del vals['message_follower_ids']
-        # vals['code'] = self.env['ir.sequence'].next_by_code('property')
-        if vals.get('parent_id'):
-            parent_periods = self.browse(vals.get('parent_id'))
-            if vals.get('name') == parent_periods.name:
-                raise ValidationError(_('Parent Property should not be same '
-                                        'as current Property !!'))
-            if parent_periods.rent_type_id and parent_periods.rent_type_id.id:
-                vals.update({'rent_type_id': parent_periods.rent_type_id.id})
-        # acc_analytic_id = self.env['account.analytic.account'].sudo()
-        # acc_analytic_id.create({'name': vals['name']})
-        # image_resize_images(vals, sizes={'image': (1024, None)})
-        return super(AccountAssetAsset, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Create properties; inherit rent type from parent property when set."""
+        for vals in vals_list:
+            vals.pop('message_follower_ids', None)
+            parent = self.browse(vals['parent_property_id']) if vals.get('parent_property_id') else self.browse()
+            if parent:
+                if vals.get('name') == parent.name:
+                    raise ValidationError(_('Parent Property should not be same as current Property !!'))
+                if parent.rent_type_id and not vals.get('rent_type_id'):
+                    vals['rent_type_id'] = parent.rent_type_id.id
+        return super().create(vals_list)
 
     def write(self, vals):
         """
@@ -482,15 +469,14 @@ class AccountAssetAsset(models.Model):
             'book': 2, 'normal': 7,
             'close': 9, 'sold': 9,
             'cancel': 1, 'open':10}
-        if 'state' in vals:
-            vals.update({'color': state_color[vals['state']]})
-        if vals.get('parent_id'):
-            parent_periods = self.browse(vals.get('parent_id'))
-            if self.name == parent_periods.name:
-                raise ValidationError(_('Parent Property should not be same '
-                                        'as current Property !!'))
-        # image_resize_images(vals, sizes={'image': (1024, None)})
-        return super(AccountAssetAsset, self).write(vals)
+        if 'property_state' in vals:
+            vals['color'] = state_color.get(vals['property_state'], vals.get('color', 4))
+        if vals.get('parent_property_id'):
+            parent = self.browse(vals['parent_property_id'])
+            for rec in self:
+                if rec.name == parent.name:
+                    raise ValidationError(_('Parent Property should not be same as current Property !!'))
+        return super().write(vals)
 
     def create_tenancy(self):
         analytic_account_obj = self.env['account.analytic.account']
@@ -505,7 +491,6 @@ class AccountAssetAsset(models.Model):
             account_asset_form_id = self.env.ref('property_management.property_analytic_view_form').id
 
         return {
-            'view_type': 'form',
             'view_id': account_asset_form_id,
             'view_mode': 'form',
             'res_model': 'account.analytic.account',
@@ -514,21 +499,22 @@ class AccountAssetAsset(models.Model):
             'target': 'current',
         }
 
-    @api.onchange('parent_id')
+    @api.onchange('parent_property_id')
     def parent_property_onchange(self):
         """
         when you change Parent Property, this method will change
         address fields values accordingly.
         @param self: The object pointer
         """
-        if self.parent_id:
-            self.street = self.parent_id.street or ''
-            self.street2 = self.parent_id.street2 or ''
-            self.township = self.parent_id.township or ''
-            self.city = self.parent_id.city or ''
-            self.state_id = self.parent_id.state_id.id or False
-            self.zip = self.parent_id.zip or ''
-            self.country_id = self.parent_id.country_id.id or False
+        parent = self.parent_property_id
+        if parent:
+            self.street = parent.street or ''
+            self.street2 = parent.street2 or ''
+            self.township = parent.township or ''
+            self.city = parent.city or ''
+            self.state_id = parent.state_id.id or False
+            self.zip = parent.zip or ''
+            self.country_id = parent.country_id.id or False
 
     @api.onchange('gfa_feet')
     def sqft_to_meter(self):
@@ -565,7 +551,7 @@ class AccountAssetAsset(models.Model):
         for rec in self:
             if not rec.property_manager:
                 raise ValidationError(_('Please select Property Manager!'))
-        return self.write({'state': 'book'})
+        return self.write({'property_state': 'book'})
 
     def edit_status_book(self):
         """
@@ -581,7 +567,6 @@ class AccountAssetAsset(models.Model):
             'type': 'ir.actions.act_window',
             'view_id': False,
             'view_mode': 'form',
-            'view_type': 'form',
             'target': 'new',
             'context': context,
         }
@@ -647,7 +632,7 @@ class AccountAssetAsset(models.Model):
         @param self: The object pointer
         """
         for rec in self:
-            rec.write({'state': 'normal'})
+            rec.write({'property_state': 'normal'})
 
     def button_sold(self):
         """
@@ -667,18 +652,18 @@ class AccountAssetAsset(models.Model):
                 'price_unit': data.sale_price or 0.00,
             }
 
+            if not data.customer_id:
+                raise UserError(_('Please set a Customer before marking the property as Sold.'))
             inv_values = {
                 'ref': data.name or "",
                 'move_type': 'out_invoice',
                 'property_id': data.id,
-                'partner_id': data.customer_id.id or False,
-                'payment_id': data.payment_term.id,
+                'partner_id': data.customer_id.id,
                 'invoice_line_ids': [(0, 0, inv_line_values)],
-                'date': fields.Date.context_today(self) or False,
-                # 'number': data.code or '',
+                'invoice_date': fields.Date.context_today(self),
             }
             invoice_obj.create(inv_values)
-            data.write({'state': 'sold'})
+            data.write({'property_state': 'sold'})
         return True
 
     def button_close(self):
@@ -687,7 +672,7 @@ class AccountAssetAsset(models.Model):
         @param self: The object pointer
         """
         for rec in self:
-            rec.write({'state': 'close'})
+            rec.write({'property_state': 'close'})
 
     def button_cancel(self):
         """
@@ -695,7 +680,7 @@ class AccountAssetAsset(models.Model):
         @param self: The object pointer
         """
         for rec in self:
-            rec.write({'state': 'cancel'})
+            rec.write({'property_state': 'cancel'})
 
     def button_draft(self):
         """
@@ -703,7 +688,7 @@ class AccountAssetAsset(models.Model):
         @param self: The object pointer
         """
         for rec in self:
-            rec.write({'state': 'draft'})
+            rec.write({'property_state': 'draft'})
 
     def date_addition(self, starting_date, end_date, period):
         date_list = []

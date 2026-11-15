@@ -45,7 +45,7 @@
                                                    <t t-if="one_property_type.id not in selected_property_types">
                                                        <input type="checkbox" id="check_property" class="check_property" t-att-data-property_type_id="one_property_type.id"/>
                                                    </t>
-                                                   <t t-esc="one_property_type.name"/>
+                                                   <t t-out="one_property_type.name"/>
                                                </label>
                                            </div>
                                        </div>

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'mm_property_inherit_new',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'sequence': 1,
     'depends': ['base', 'property_management', 'account_asset', 'account', 'analytic','report_xlsx','account_reports'],
     'data': [
         'data/data2.xml',
         'data/cron.xml',
         'data/general_ledger_custom.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/res_company_views.xml',
         'views/property.xml',
         'views/property_custom.xml',

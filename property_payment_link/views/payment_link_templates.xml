@@ -33,7 +33,7 @@
                             </div>
                         </div>
                         <div class="col-12 col-md-8 order-2 order-md-1">
-                            <h4 class="payment-link-title text-center" t-esc="tenancy.company_id.name"/>
+                            <h4 class="payment-link-title text-center" t-out="tenancy.company_id.name"/>
                             <!-- JS-injected on mobile (see payment_form_extend.js) -->
                             <div id="payment-link-tenant-info" t-att-data-tenant-info="tenancy_info_json"></div>
                             <!-- Desktop: table layout -->
@@ -42,24 +42,24 @@
                                     <tbody>
                                         <tr>
                                             <td class="text-center"><span><strong>Property Manager</strong></span></td>
-                                            <td class="text-center"><span t-esc="tenancy.property_manager_id.name" /></td>
+                                            <td class="text-center"><span t-out="tenancy.property_manager_id.name" /></td>
                                             <td></td>
                                             <td class="text-center"><span><strong>Tenant</strong></span></td>
-                                            <td class="text-center"><span t-esc="tenancy.tenant_id.name"/></td>
+                                            <td class="text-center"><span t-out="tenancy.tenant_id.name"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-center"><span><strong>Tenancy</strong></span></td>
-                                            <td class="text-center"><span t-esc="tenancy.name"/></td>
+                                            <td class="text-center"><span t-out="tenancy.name"/></td>
                                             <td></td>
                                             <td class="text-center"><span><strong>Phone</strong></span></td>
-                                            <td class="text-center"><span t-esc="tenancy.tenant_id.phone"/></td>
+                                            <td class="text-center"><span t-out="tenancy.tenant_id.phone"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-center"><span><strong>Property</strong></span></td>
-                                            <td class="text-center"><span t-esc="tenancy.property_id.name"/></td>
+                                            <td class="text-center"><span t-out="tenancy.property_id.name"/></td>
                                             <td></td>
                                             <td class="text-center"><span><strong>Email</strong></span></td>
-                                            <td class="text-center"><span t-esc="tenancy.tenant_id.email"/></td>
+                                            <td class="text-center"><span t-out="tenancy.tenant_id.email"/></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -86,7 +86,7 @@
                                             <tr>
                                                 <td class="text-start"><span><strong>Total outstanding</strong></span></td>
                                                 <td class="text-end" id="TotalOutstanding">
-                                                    <span class="oe_currency_value" t-esc="'%.2f' % total_amount_due"/>
+                                                    <span class="oe_currency_value" t-out="'%.2f' % total_amount_due"/>
                                                 </td>
                                             </tr>
                                             <tr>
@@ -107,7 +107,7 @@
                                             <tr>
                                                 <td class="text-start"><span><strong>Remaining after payment</strong></span></td>
                                                 <td class="text-end" id="PartialPaymentRemaining">
-                                                    <span class="oe_currency_value" t-esc="'%.2f' % total_amount_due"/>
+                                                    <span class="oe_currency_value" t-out="'%.2f' % total_amount_due"/>
                                                 </td>
                                             </tr>
                                         </t>
@@ -132,7 +132,7 @@
                             <t t-if="allow_partial_payment and has_payable">
                                 <p class="text-muted small mb-2" id="partial_payment_helper">
                                     You can pay any amount up to
-                                    <span class="oe_currency_value" t-esc="'%.2f' % total_amount_due"/>.
+                                    <span class="oe_currency_value" t-out="'%.2f' % total_amount_due"/>.
                                 </p>
                             </t>
                             <t t-if="has_payable">
@@ -183,11 +183,11 @@
                                         <tbody>
                                             <t t-foreach="tenancy_payments_props.get('tenancy_payments_list', [])" t-as="line">
                                                 <tr>
-                                                    <td class="text-center"><span t-esc="line.get('line_label', '')"/></td>
-                                                    <td class="text-center"><span t-esc="line.get('date', '')"/></td>
-                                                    <td class="text-center"><span t-esc="line.get('invoice_name', '')"/></td>
-                                                    <td class="text-center"><span t-esc="line.get('payment_date', '')"/></td>
-                                                    <td class="text-center"><span class="oe_currency_value" t-esc="line.get('paid_amount_formatted', line.get('paid_amount', ''))"/></td>
+                                                    <td class="text-center"><span t-out="line.get('line_label', '')"/></td>
+                                                    <td class="text-center"><span t-out="line.get('date', '')"/></td>
+                                                    <td class="text-center"><span t-out="line.get('invoice_name', '')"/></td>
+                                                    <td class="text-center"><span t-out="line.get('payment_date', '')"/></td>
+                                                    <td class="text-center"><span class="oe_currency_value" t-out="line.get('paid_amount_formatted', line.get('paid_amount', ''))"/></td>
                                                     <td class="text-center">
                                                         <t t-if="line.get('line_type') != 'deposit'">
                                                             <a href="#" class="payment-receipt-view-btn" title="View"
@@ -224,8 +224,8 @@
                                                     </div>
                                                     <div class="row mb-2" dir="rtl">
                                                         <div class="col-12 text-center">
-                                                            <p class="mb-0 fw-bold" t-esc="tenancy_payments_props.get('company_name', '')"/>
-                                                            <p class="mb-0 text-muted" t-esc="tenancy_payments_props.get('company_location', '')"/>
+                                                            <p class="mb-0 fw-bold" t-out="tenancy_payments_props.get('company_name', '')"/>
+                                                            <p class="mb-0 text-muted" t-out="tenancy_payments_props.get('company_location', '')"/>
                                                         </div>
                                                     </div>
                                                     <h4 class="text-center">Payment Receipt: ايصال الدفع</h4>

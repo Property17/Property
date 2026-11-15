@@ -121,7 +121,7 @@ class DepositeReportView(models.AbstractModel):
             time.min,
         )
         locale = self.env.context.get('lang', 'en_US')
-        date_name = tools.ustr(
+        date_name = str(
             babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale)
         )
         manager = self._get_property_manager(move, tenancy, tenancy.property_id if tenancy else False)

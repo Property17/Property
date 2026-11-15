@@ -28,10 +28,10 @@ class CrmMakeSale(models.TransientModel):
         default=_selectPartner,)
         # domain=[('customer', '=', True)])
     close = fields.Boolean(
-        comodel_name='Mark Won',
+        string='Mark Won',
         default=False,
-        help='Check this to close the opportunity after \
-            having created the sales order.')
+        help='Check this to close the opportunity after '
+             'having created the sales order.')
 
     @api.model
     def view_init(self, fields_list):
@@ -86,7 +86,7 @@ class CrmMakeSale(models.TransientModel):
                     'is_property': True,
                     'opportunity_id': case.id,
                 }
-                if case.property_id.state == 'sold':
+                if case.property_id.property_state == 'sold':
                     raise ValidationError(_('Sorry! This property is \
                                             already sold!'))
                 if partner.id:
@@ -101,7 +101,7 @@ class CrmMakeSale(models.TransientModel):
                         'is_property': True,
                     }
                     # vals.update({'order_line': [(0, 0, pro_sale_vals)]})
-                    case.property_id.write({'state': 'sold'})
+                    case.property_id.write({'property_state': 'sold'})
                 new_id = order_obj.create(vals)
                 # case.write({'ref': 'sale.order,%s' % new_id.id})
                 new_ids.append(new_id.id)
@@ -115,7 +115,6 @@ class CrmMakeSale(models.TransientModel):
             if len(new_ids) <= 1:
                 value = {
                     'domain': str([('id', 'in', new_ids)]),
-                    'view_type': 'form',
                     'view_mode': 'form',
                     'res_model': 'sale.order',
                     'view_id': False,
@@ -126,8 +125,7 @@ class CrmMakeSale(models.TransientModel):
             else:
                 value = {
                     'domain': str([('id', 'in', new_ids)]),
-                    'view_type': 'form',
-                    'view_mode': 'tree,form',
+                    'view_mode': 'list,form',
                     'res_model': 'sale.order',
                     'view_id': False,
                     'type': 'ir.actions.act_window',

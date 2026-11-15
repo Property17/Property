@@ -12,7 +12,7 @@ class Recurring(models.Model):
         comodel_name='account.asset',
         string='Property',
         copy='False',
-        domain="[('state','=', 'draft')]",
+        domain="[('property_state', '=', 'draft')]",
         help='Property name')
     ground = fields.Float(
         string='Ground Rent',
@@ -108,7 +108,7 @@ class AccountAnalyticAccount(models.Model):
             if self.tenant_id:
                 property.property_id.write(
                     {'current_tenant_id': self.tenant_id.id,
-                    'state': 'book'})
+                    'property_state': 'book'})
         self.write({'state': 'book'})
 
         return True
@@ -131,7 +131,7 @@ class AccountAnalyticAccount(models.Model):
     #             if self.tenant_id:
     #                 property.property_id.write(
     #                     {'current_tenant_id': self.tenant_id.id,
-    #                      'state': 'book'})
+    #                      'property_state': 'book'})
     #             self.write({'state': 'book'})
     #     return res
 
@@ -150,7 +150,7 @@ class AccountAnalyticAccount(models.Model):
                     property[2].get('property_id'))
                 multi_prop_brw.write(
                     {'current_tenant_id': vals.get('tenant_id', False),
-                        'state': 'book'})
+                        'property_state': 'book'})
         return res
 
     def button_start(self):
@@ -187,8 +187,8 @@ class AccountAnalyticAccount(models.Model):
                     property_rec = prop.property_id
                     if vals.get('state') and vals.get('state') in ['open', 'close']:
                         state_dict = {
-                            'open': {'current_tenant_id': tenancy_rec.tenant_id.id, 'state': 'normal'},
-                            'close': {'state': 'draft', 'current_tenant_id': False}
+                            'open': {'current_tenant_id': tenancy_rec.tenant_id.id, 'property_state': 'normal'},
+                            'close': {'property_state': 'draft', 'current_tenant_id': False}
                         }
                         property_rec.write(
                             state_dict.get(vals.get('state')))

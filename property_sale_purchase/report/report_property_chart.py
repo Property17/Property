@@ -10,7 +10,7 @@ class PropertyFinanceReports(models.Model):
 
     type_id = fields.Many2one('property.type', 'Property Type')
     date = fields.Date('Purchase Date')
-    parent_id = fields.Many2one('account.asset', 'Parent Property')
+    parent_property_id = fields.Many2one('account.asset', 'Parent Property')
     name = fields.Char("Property")
     purchase_price = fields.Float('Purchase Price')
 

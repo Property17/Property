@@ -24,18 +24,18 @@
         <field name="name">services.type.tree</field>
         <field name="model">services.type</field>
         <field name="arch" type="xml">
-            <tree string="Services Type">
+            <list string="Services Type">
                 <field name="name" />
                 <field name="service_account_id" /> 
                 <field name="amount" />
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="action_services_type" model="ir.actions.act_window">
         <field name="name">Services Type</field>
         <field name="res_model">services.type</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem

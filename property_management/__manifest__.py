@@ -2,7 +2,7 @@
 
 {
     'name': 'Property Management System',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'summary': """
             Property Management System:
@@ -18,22 +18,22 @@
         'sale_crm',
         'account',
         'account_payment',
+        'web_gantt',
     ],
     'data': [
         'data/data_sequence_property.xml',
         'data/mail_tenant_rent.xml',
         'data/scheduler_email_tenant_rent.xml',
         'security/group_property_management.xml',
-        'security/ir.model.access.csv',
-        'security/rules_property_management.xml',
+        'security/ir.access.csv',
         'views/view_account_asset_asset.xml',
         'views/view_account_analytic.xml',
         'views/view_tenant_partner.xml',
         'views/view_tenancy_rent_schedule.xml',
         'views/view_property.xml',
         'views/view_account.xml',
-        'views/res_config_settings_views.xml',
         'views/menu_property_management.xml',
+        'views/res_config_settings_views.xml',
         'wizard/view_book_available_wiz.xml',
         # 'wizard/view_contract_expiry_report.xml',
         'wizard/view_crm_make_sale.xml',

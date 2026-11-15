@@ -1,7 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     'name': 'Property Booking',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'summary': """
         Property Management Booking System
@@ -22,7 +22,7 @@
     'website': 'http://serpentcs.in/product/property-management-system',
     'depends': ['property_management'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/view_property_booking.xml',
         'wizard/view_merge_property_wizard.xml',
         'wizard/view_property_book_wizard.xml',

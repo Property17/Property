@@ -5,23 +5,23 @@
         <field name="model">property.wizard</field>
         <field name="arch" type="xml">
             <form string="Property Wizzard">
-                <group col="2" colspan="2">
-                    <field name="property_id" invisible="1" context="{'tree_view_ref': 'property_management_ee.property_view_asset_tree', 'form_view_ref':'property_management_ee.property_asset_form'}"/><newline/>
+                <group>
+                    <field name="property_id" invisible="1" context="{'tree_view_ref': 'property_management_ee.property_view_asset_tree', 'form_view_ref':'property_management_ee.property_asset_form'}"/>
                 </group>
-                <group col="4" colspan="2">
-                    <field name="tower" required="1"/><newline/>
-                    <field name="newtower" invisible="1"/><newline/>
-                    <field name="floor_count" invisible="1"/><newline/>
-                    <field name="floor" required="1"/><newline/>
+                <group>
+                    <field name="tower" required="1"/>
+                    <field name="newtower" invisible="1"/>
+                    <field name="floor_count" invisible="1"/>
+                    <field name="floor" required="1"/>
                 </group>
-                <group col="2" colspan="2">
+                <group>
                     <field name="property_created_ids" invisible="1">
-                        <tree string="Properties">
+                        <list string="Properties">
                             <field name="floor"/>
                             <field name="label_id"/>
-                            <field name="state"/>
+                            <field name="property_state"/>
                             <field name="furnished"/>
-                        </tree>
+                        </list>
                     </field>
                 </group>
                 <footer>
@@ -47,22 +47,22 @@
         <field name="model">sub.wizard</field>
         <field name="arch" type="xml">
             <form string="Sub Wizzard">
-                <group col="4" colspan="2">
-                    <field name="name_prop_name" required="1" placeholder="Name Of Property"/><newline/>
-                    <field name="furnish" style="width:40%%;"/><newline/>
+                <group>
+                    <field name="name_prop_name" required="1" placeholder="Name Of Property"/>
+                    <field name="furnish" style="width:40%%;"/>
                     <field name="is_other"/>
                 </group>
-                <!-- <group col="2" colspan="2"> -->
+                <!-- <group> -->
                 <separator string="Sub Properties"/>
                 <field name="property_created_merged_ids">
-                    <tree string="Properties">
+                    <list string="Properties">
                         <field name="name"/>
                         <field name="floor" readonly="1"/>
                         <field name="property_manager"/>
                         <field name="label_id" widget="selection"/>
-                        <field name="state"/>
+                        <field name="property_state"/>
                         <field name="furnished"/>
-                    </tree>
+                    </list>
                 </field>
                 <!-- </group> -->
                 <footer>
@@ -88,20 +88,20 @@
         <field name="model">property.parent.merge.wizard</field>
         <field name="arch" type="xml">
             <form string="Property Merge">
-                <group col="2" colspan="2">
+                <group>
                     <field name="new_prop_id" invisible="1"/>
                     <field name="main_property_id" required="1" context="{'booking_new_prop_id': new_prop_id,'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
                 </group>
-                <group col="2" colspan="2">
-                    <separator string="Merge Properties"/><newline/>
+                <group>
+                    <separator string="Merge Properties"/>
                     <field name="new_property_created_ids" nolabel="1" context="{'booking_new_prop_id': new_prop_id, 'booking_main_property_id': main_property_id}">
-                        <tree string="Properties" editable="bottom">
+                        <list string="Properties" editable="bottom">
                             <field name="name"/>
                             <field name="floor" readonly="1"/>
                             <field name="property_manager"/>
                             <field name="label_id" widget="selection"/>
-                            <field name="state"/>
-                        </tree>
+                            <field name="property_state"/>
+                        </list>
                     </field>
                 </group>
                 <footer>

@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <form string="Recurring Maintenance Type">
                 <sheet>
-                    <group colspan="4" col="4">
+                    <group>
                         <separator string="Recurring Maintenance Type" colspan="4"/>
                         <field name="name" required="1"/>
                         <field name="cost" required="1"/>
@@ -22,11 +22,11 @@
         <field name="name">recurring.maintenance.type.tree</field>
         <field name="model">recurring.maintenance.type</field>
         <field name="arch" type="xml">
-            <tree string="Recurring Maintenance">
+            <list string="Recurring Maintenance">
                 <field name="name"/>
                 <field name="cost"/>
                 <field name="maintenance_team_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -46,7 +46,7 @@
         <field name="name">Recurring Maintenance Type</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">recurring.maintenance.type</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem id="menu_recurring_maintenance_type"
@@ -66,12 +66,12 @@
                 <page name="maint_rent" string="Recurring Maintenance">
                     <separator colspan="4" string="Recurring Maintenance"/>
                     <field name="maintenance_cost_ids" readonly="state in ('close','cancelled')">
-                        <tree editable="bottom">
+                        <list editable="bottom">
                             <field name="maintenance_type"/>
                             <field name="cost"/>
                             <field name="currency_id" groups="base.group_multi_currency" invisible="1"/>
                             <field name='company_id'  groups="base.group_multi_company" invisible="1"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

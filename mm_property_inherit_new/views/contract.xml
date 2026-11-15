@@ -15,11 +15,11 @@
         <field name="name">property.contract.template.tree</field>
         <field name="model">property.contract.template</field>
         <field name="arch" type="xml">
-            <tree string="Contract Template">
+            <list string="Contract Template">
                 <field name="tenancy_id"/>
                 <field name="temp_id"/>
 
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -44,7 +44,7 @@
         <field name="name">Contract</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">property.contract.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
 

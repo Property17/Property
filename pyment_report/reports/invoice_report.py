@@ -31,7 +31,7 @@ class InvReportView(models.AbstractModel):
 
                 ttyme = datetime.combine(fields.Date.from_string(account_move.invoice_date), time.min)
                 locale = self.env.context.get('lang', 'en_US')
-                date_name = tools.ustr(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
+                date_name = str(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
 
                 return {
                     'property_manager': tenancy.tenancy_id.property_manager_id.name if tenancy.tenancy_id.property_manager_id.name else " ",

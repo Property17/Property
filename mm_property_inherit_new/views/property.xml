@@ -23,9 +23,9 @@
 		<field name="name">activity.type.tree</field>
 		<field name="model">activity.type</field>
 		<field name="arch" type="xml">
-			<tree string="Activity Type">
+			<list string="Activity Type">
 				<field name="name"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -45,7 +45,7 @@
 		<field name="name">Activity Type</field>
 		<field name="type">ir.actions.act_window</field>
 		<field name="res_model">activity.type</field>
-		<field name="view_mode">tree,form</field>
+		<field name="view_mode">list,form</field>
 	</record>
 
     <!--legal Type VIEW-->
@@ -69,9 +69,9 @@
         <field name="name">legal.type.tree</field>
         <field name="model">legal.type</field>
         <field name="arch" type="xml">
-            <tree string="legal Type">
+            <list string="legal Type">
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -91,7 +91,7 @@
         <field name="name">legal Type</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">legal.type</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <record id="view_tenancy_expiration_reminder_search" model="ir.ui.view">
@@ -119,7 +119,7 @@
                 <separator />
 
                 <!-- Group By -->
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Tenant" name="group_tenant" context="{'group_by': 'partner_id'}" />
                     <filter string="State" name="group_state" context="{'group_by': 'state'}" />
                     <filter string="Expiration Date" name="group_date"
@@ -136,7 +136,7 @@
         <field name="name">Tenancy Expiration Reminder</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">account.analytic.account</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <!-- <field name="domain">
             ['|',
             '&amp;',
@@ -158,7 +158,7 @@
         <field name="search_view_id" ref="view_tenancy_expiration_reminder_search" />
         <field name="view_ids"
             eval="[(5, 0, 0),
-        (0, 0, {'view_mode': 'tree', 'view_id': ref('property_management.property_analytic_view_tree')}),
+        (0, 0, {'view_mode': 'list', 'view_id': ref('property_management.property_analytic_view_tree')}),
         (0, 0, {'view_mode': 'form', 'view_id': ref('property_management.property_analytic_view_form')})]" />
     </record>
 

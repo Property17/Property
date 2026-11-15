@@ -13,22 +13,22 @@
            <xpath expr="//page[@name='nearest_place']" position="before">
                 <page readonly="state in ('sold','close')" name="purchase_and_sale_details" string="Purchase And Sale Details">
                     <separator colspan="4" string="Payment Details" />
-                    <group readonly="state in ('sold','close')" col="4" colspan="4">
+                    <group readonly="state in ('sold','close')">
                         <field name="sale_date" />
                         <field name="sale_price" options="{'currency_field': 'currency_id'}" widget="monetary" />
                         <field name="payment_term" />
                         <field name="customer_id" />
                     </group>
-                    <newline />
-                    <group col="2" colspan="2">
+                    
+                    <group>
                         <button invisible="sale_instl_chck != False" class="oe_stat_button oe_highlight" colspan="2" name="genrate_payment_enteries" string="Create Entries" type="object" />
                         <field invisible="1" name="sale_instl_chck" />
                         <button class="oe_stat_button oe_highlight" colspan="2" name="button_sold" invisible="sale_instl_chck == False" string="Property Sold" type="object" />
                     </group>
-                    <newline />
+                    
                     <separator colspan="4" string="Sales Cost" />
                     <field readonly="state in ('sold','close')" colspan="4" name="sale_cost_ids" nolabel="1">
-                        <tree editable="bottom" string="Sale Cost Details">
+                        <list editable="bottom" string="Sale Cost Details">
                             <field name="date" />
                             <field name="currency_id" />
                             <field name="amount" />
@@ -38,9 +38,9 @@
                             <field name="rmn_amnt_per" />
                             <button invisible="move_check == True" class="fa fa-gear" name="create_invoice" type="object" title="Create Invoice"/>
                             <button invisible="move_check == False" class="fa fa-arrow-circle-o-right" name="open_invoice" type="object" title="Open Invoice"/>
-                        </tree>
+                        </list>
                         <form string="Cost Details">
-                            <group colspan="4">
+                            <group>
                                 <field name="date" />
                                 <field name="currency_id" />
                                 <field name="amount" />
@@ -53,7 +53,7 @@
                         </form>
                     </field>
                     <separator colspan="4" string="Purchase Details" />
-                    <group col="4" colspan="4">
+                    <group>
                         <field name="partner_id" readonly="0"/>
                         <field name="date" required="1" />
                         <field name="end_date" />
@@ -64,11 +64,11 @@
                         <button invisible="pur_instl_chck != False" class="oe_highlight oe_stat_button" colspan="2" name="create_purchase_installment" string="Create Installment" type="object" />
                         <field invisible="1" name="pur_instl_chck" />
                     </group>
-                    <newline />
+                    
                     <separator colspan="4" string="Purchase Cost" />
                     <field colspan="4" context="{}" name="purchase_cost_ids" nolabel="1">
                         <form string="Cost Details">
-                            <group colspan="4">
+                            <group>
                                 <field name="name" />
                                 <field name="date" />
                                 <field name="amount" />
@@ -81,7 +81,7 @@
                                 <field invisible="1" name="invoice_id" />
                             </group>
                         </form>
-                        <tree editable="bottom" string="Purchase Cost Details">
+                        <list editable="bottom" string="Purchase Cost Details">
                             <field name="date" />
                             <field name="currency_id" />
                             <field name="amount" sum="Total Cost" />
@@ -94,7 +94,7 @@
                                     invisible="move_check = True" class="fa fa-gear" name="create_invoice" type="object" title="Create Invoice"/>
                             <button
                                     invisible="move_check == False" class="fa fa-arrow-circle-o-right" name="open_invoice" type="object" title="Open Invoice"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

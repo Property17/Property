@@ -60,19 +60,19 @@ class ResPartner(models.Model):
                     if partner.user_ids.has_group(
                             'property_management.group_property_user'):
                         partner.user_ids.write(
-                            {'groups_id': [(3, tenant_group.id)]})
+                            {'group_ids': [(3, tenant_group.id)]})
                 else:
                     partner.user_ids.write(
-                        {'groups_id': [(4, tenant_group.id)]})
+                        {'group_ids': [(4, tenant_group.id)]})
             if 'agent' in vals:
                 if not partner.agent:
                     if partner.user_ids.has_group(
                             'property_management.group_property_agent'):
                         partner.user_ids.write(
-                            {'groups_id': [(3, agent_group.id)]})
+                            {'group_ids': [(3, agent_group.id)]})
                 else:
                     partner.user_ids.write(
-                        {'groups_id': [(4, agent_group.id)]})
+                        {'group_ids': [(4, agent_group.id)]})
         return res
 
 

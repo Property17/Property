@@ -2,7 +2,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     'name': 'Property Management - Odoo Community Compatible (Without Portal)',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'license': 'LGPL-3',
     'summary': """

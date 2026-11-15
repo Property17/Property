@@ -24,57 +24,47 @@ class LandlordPartner(models.Model):
         string='Partner',
         required=True,
         index=True,
-        ondelete='cascade')
+        ondelete='cascade',
+        delegate=True)
 
-    @api.model
-    def create(self, vals):
-        """
-        This Method is used to override orm create method.
-        @param self: The object pointer
-        @param vals: dictionary of fields value.
-        """
-        property_user = False
-        res = super(LandlordPartner, self).create(vals)
-        if self._context.get('is_owner'):
-            password = self.env['res.company'].browse(
-                vals.get('company_id', False)).default_password
-            if not password:
-                password = ''
-            create_user = self.env['res.users'].create({
-                'login': vals.get('email'),
-                'name': vals.get('name'),
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Create landlords and matching portal users (Odoo 20 multi-create)."""
+        records = super().create(vals_list)
+        if not self.env.context.get('is_owner'):
+            return records
+        Users = self.env['res.users'].sudo()
+        portal_group = self.env.ref('base.group_portal')
+        for landlord, vals in zip(records, vals_list):
+            login = (vals.get('email') or landlord.email or '').strip()
+            if not login:
+                continue
+            existing = Users.search([
+                '|',
+                ('login', '=', login),
+                ('partner_id', '=', landlord.parent_id.id),
+            ], limit=1)
+            if existing:
+                continue
+            company = landlord.company_id or self.env.company
+            password = company.default_password or login
+            Users.create({
+                'login': login,
+                'name': vals.get('name') or landlord.name,
                 'password': password,
-                'partner_id': res.parent_id.id,
-                'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])]
-
+                'partner_id': landlord.parent_id.id,
+                'company_id': company.id,
+                'group_ids': [(6, 0, [portal_group.id])],
             })
-            # if res.customer_rank > 0:
-            #     property_user = \
-            #         self.env.ref('property_management.group_property_user')
-            # if res.agent:
-            #     property_user = \
-            #         self.env.ref('property_management.group_property_agent')
-            # if res.is_owner:
-            #     property_user = \
-            #         self.env.ref('property_management.group_property_owner')
-            # if property_user:
-            #     property_user.write({'users': [(4, create_user.id)]})
-        return res
+        return records
 
     def unlink(self):
-        """
-        Overrides orm unlink method.
-        @param self: The object pointer
-        @return: True/False.
-        """
         running_landlord = self.env['account.analytic.account'].search(
-            [('property_owner_id', '=', self.id)])
-        for landlord_tenancy_rec in running_landlord:
-            if landlord_tenancy_rec:
-                raise UserError(
-                    _('You cannot delete landlord while there are active '
-                        'landlord tenancy.'))
-        return super(LandlordPartner, self).unlink()
+            [('property_owner_id', 'in', self.ids)])
+        if running_landlord:
+            raise UserError(
+                _('You cannot delete landlord while there are active landlord tenancy.'))
+        return super().unlink()
 
     def _message_get_suggested_recipients(self):
         recipients = super(

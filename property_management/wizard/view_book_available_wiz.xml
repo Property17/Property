@@ -6,7 +6,7 @@
 		<field name="model">book.available.wiz</field>
 		<field name="arch" type="xml">
 			<form string="Property Management System">
-				<group col="4" colspan="4">
+				<group>
 					<div>
 						<h3>Are you sure, you want to change the property status from Booked to Available ?</h3>
 					</div>

@@ -2,7 +2,7 @@
 
 {
     'name': 'Commission Management for Property Management System',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'summary': """
         property commission
@@ -24,7 +24,7 @@
     'data': [
             'data/commission_seq.xml',
             'security/res_groups.xml',
-            'security/ir.model.access.csv',
+            'security/ir.access.csv',
             'views/property_commission_view.xml',
             'views/property_res_partner_views.xml',
             'report/commission_report_template2.xml',

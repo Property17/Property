@@ -12,14 +12,14 @@
     'author': "Anas",
 
     # 'category': 'account',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
 
     # any module necessary for this one to work correctly
     'depends': ['base','property_management'],
 
     # always loaded
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'data/sequence.xml',
         'views/views.xml',
         'views/legal_case_request_view.xml',

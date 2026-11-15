@@ -12,7 +12,7 @@
                 <field name="property_id" />
                 <field name="tenancy" />
                 <field name="company_id" />
-                <group expand="0" string="Group by...">
+                <group>
                     <filter context="{'group_by': 'patner_id'}" name="partner" string="Partner" />
                     <filter context="{'group_by' : 'date'}" name="date" string="Date" />
                     <filter context="{'group_by' : 'property_id'}" name="property" string="Property" />
@@ -44,7 +44,7 @@
                             </h1>
                         </div>
                     </div>
-                    <group col="4" colspan="4">
+                    <group>
                         <field context="{'show_address':1}" default_focus="1" name="patner_id" options="{'always_reload':1}" required="1" string="Tenant" readonly="state in ['invoice','cancel']"/>
                         <field name="date" readonly="state in ['invoice','cancel']"/>
                         <field name="property_id" required="1" readonly="state in ['invoice','cancel']" context="{'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
@@ -59,7 +59,7 @@
                     <notebook>
                         <page name="commission_information" string="Commission Information">
                             <field mode="tree" name="commission_line" options="{'reload_whole_on_button': true}" readonly="state in ['invoice','cancel']">
-                                <tree editable="top" string="Commission Line">
+                                <list editable="top" string="Commission Line">
                                     <field name="name" string="Description" />
                                     <field name="commission_type" required="1" string="Commission Type" />
                                     <field name="date" />
@@ -67,9 +67,9 @@
                                     <field name="currency_id" invisible="1"/>
                                     <field name="rent_amt" string="Total Rent" options="{'currency_field': 'currency_id'}" widget="monetary"/>
                                     <field name="amount" options="{'currency_field': 'currency_id'}" widget="monetary"/>
-                                </tree>
+                                </list>
                             </field>
-                             <group class="oe_subtotal_footer oe_right" colspan="2" name="sale_total">
+                             <group class="oe_subtotal_footer oe_right" name="sale_total">
                         <div class="oe_subtotal_footer_separator oe_inline o_td_label">
                             <label for="amount_total" />
                         </div>
@@ -91,7 +91,7 @@
         <field name="name">Commissions Invoice tree</field>
         <field name="model">commission.invoice</field>
         <field name="arch" type="xml">
-            <tree string="Commissions Invoice" create='false'>
+            <list string="Commissions Invoice" create='false'>
                 <field name="number" />
                 <field name="patner_id" string="Tenant"/>
                 <field name="date" />
@@ -100,7 +100,7 @@
                 <field name="state" />
                 <field name="currency_id" invisible="1"/>
                 <field name="amount_total" options="{'currency_field': 'currency_id'}" widget="monetary"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -109,7 +109,7 @@
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">commission.invoice</field>
         <field name="search_view_id" ref="property_commission_invoice_search" />
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="oe_view_nocontent_create">
                 Click to create commission record.
@@ -127,22 +127,22 @@
         <field name="inherit_id" ref="property_management.property_analytic_view_form" />
         <field name="arch" type="xml">
             <button name="button_receive" position="after">
-                <button invisible="commission == False or commission_create == True" class="oe_inline oe_stat_button" colspan="2" icon="fa-ticket" name="create_commission" string="Commission" type="object" groups="property_commission.groups_commission_pay_manager"/>
+                <button invisible="commission == False or commission_create == True" class="oe_inline oe_stat_button" colspan="2" name="create_commission" string="Commission" type="object" groups="property_commission.groups_commission_pay_manager"/>
             </button>
             <field name="rent_entry_chck" position="after">
                 <field invisible="1" name="commission_create" />
             </field>
 
             <xpath expr="//group" position="inside">
-                <group col="4" colspan="4" name="commission_information">
+                <group name="commission_information">
                        <separator colspan="4" string="Commission Information" />
-                        <group col="4" colspan="4">
+                        <group>
                            <field name="commission" />
                            <field invisible="commission == False" required="commission == True" context="{'agent':True,'default_agent':True}" name="agent" />
                            <field invisible="commission == False" required="commission == True" name="commission_type" />
                            <field invisible="commission == False" name="total_commission" options="{'currency_field': 'currency_id'}" widget="monetary"/>
                            <field invisible="commission_type != 'fixed' or commission == False" required="commission_type == 'fixed'" name="fix_qty" />
-                           <newline />
+                           
                            <field invisible="commission_type != 'fixedcost' or commission == False" required="commission_type == 'fixedcost'" name="fix_cost" options="{'currency_field': 'currency_id'}" widget="monetary"/>
                          </group>
                 </group>
@@ -165,7 +165,7 @@
         <field name="name">Agents</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">res.partner</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="context">{"search_default_agent": 1, 'default_agent': 1, 'default_customer_rank': 0, 'default_supplier': 1}</field>
         <field name="search_view_id" ref="view_res_partner_filter" />
     </record>

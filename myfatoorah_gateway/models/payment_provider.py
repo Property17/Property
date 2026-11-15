@@ -178,7 +178,7 @@ class PaymentProvider(models.Model):
         _logger.info("Myfatoorah Api url is :\n%s", self)
         country_data = self._fetch_countries_data()
         if self:
-            if self.state == 'enabled':
+            if self.is_live:
                 return country_data[self.myfatoorah_country]['v2']
             else:
                 return country_data[self.myfatoorah_country]['testv2']
@@ -199,7 +199,7 @@ class PaymentProvider(models.Model):
     @api.onchange('myfatoorah_token')
     def _check_provider_token(self):
         for record in self:
-            if record.code == 'myfatoorah' and record.myfatoorah_token and record.myfatoorah_country and record.state not in('disabled'):
+            if record.code == 'myfatoorah' and record.myfatoorah_token and record.myfatoorah_country and record.is_published:
                 base_api_url = self._myfatoorah_get_api_url()
                 url = f"{base_api_url}/v2/InitiateSession"
                 headers = {"Content-Type": "application/json", "Authorization": "Bearer " + record.myfatoorah_token}
@@ -209,10 +209,10 @@ class PaymentProvider(models.Model):
                     raise UserError("Invalid MyFatoorah token, Please contact your account manager")
 
 
-    @api.onchange('state')
+    @api.onchange('is_live', 'is_published')
     def _check_provider_state(self):
         for record in self:
-            if record.code == 'myfatoorah' and record.myfatoorah_token and record.state not in('disabled'):
+            if record.code == 'myfatoorah' and record.myfatoorah_token and record.is_published:
                 base_api_url = self._myfatoorah_get_api_url()
                 url = f"{base_api_url}/v2/InitiateSession"
                 headers = {"Content-Type": "application/json", "Authorization": "Bearer " + record.myfatoorah_token}

@@ -8,24 +8,25 @@ from string import ascii_lowercase
 class PropertyCreated(models.Model):
     _name = "property.created"
     _description = 'Property Created'
+    _inherits = {'account.asset': 'asset_id'}
 
-    @api.depends('asset_id.child_ids')
+    @api.depends('asset_id.child_property_ids')
     def _compute_total_prop_tower(self):
         """
         This Method is used to calculate total Tower
         """
         for rec in self:
-            rec.total_prop_tower = len(rec.child_ids.ids)
+            rec.total_prop_tower = len(rec.child_property_ids.ids)
 
-    @api.depends('child_ids', 'child_ids.state')
+    @api.depends('child_property_ids', 'child_property_ids.property_state')
     def _compute_no_avl(self):
         """
         This method calculate total property available.
         @param self: The object pointer
         """
         for rec in self:
-            no_avl = len([(avl_ids.state, avl_ids.id) for avl_ids in
-                          rec.child_ids if avl_ids.state != 'book'])
+            no_avl = len([(avl_ids.property_state, avl_ids.id) for avl_ids in
+                          rec.child_property_ids if avl_ids.property_state != 'book'])
             rec.update({'no_avl': no_avl})
         return {'type': 'ir.actions.client', 'tag': 'reload'}
 
@@ -59,12 +60,12 @@ class PropertyCreated(models.Model):
     parent_related = fields.Many2one(
         comodel_name='account.asset',
         string='parent property',
-        related='asset_id.parent_id',
+        related='asset_id.parent_property_id',
         ondelete='restrict')
     parent_property_rel = fields.Many2one(
         comodel_name='account.asset',
         string='Parent Property Relation',
-        related='parent_related.parent_id',
+        related='parent_related.parent_property_id',
         ondelete='restrict')
     total_prop_tower = fields.Float(
         compute='_compute_total_prop_tower',
@@ -82,19 +83,18 @@ class PropertyCreated(models.Model):
     value = fields.Float("Value")
     
     @api.model
-    def _search(self, args, offset=0, limit=None, order=None, access_rights_uid=None):
+    def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
         context = dict(self._context) or {}
         new_property_id = context.get('booking_new_prop_id')
         main_property_id = context.get('booking_main_property_id')
+        domain = list(domain or [])
         asset_id = False
         if new_property_id:
             asset_id = self.browse(new_property_id).asset_id
-            args += [('parent_id', '=', asset_id.id), ('state', '=', 'draft')]
+            domain += [('parent_property_id', '=', asset_id.id), ('property_state', '=', 'draft')]
         if main_property_id and new_property_id:
-            args += [('parent_id', '=', asset_id.id), ('id', '!=', main_property_id)]
-        
-        # Remove the count argument
-        return super(PropertyCreated, self)._search(args, offset, limit, order, access_rights_uid=access_rights_uid)
+            domain += [('parent_property_id', '=', asset_id.id), ('id', '!=', main_property_id)]
+        return super()._search(domain, offset=offset, limit=limit, order=order, **kwargs)
 
 
     # @api.model
@@ -105,9 +105,9 @@ class PropertyCreated(models.Model):
     #     asset_id = False
     #     if new_property_id:
     #         asset_id = self.browse(new_property_id).asset_id
-    #         args += [('parent_id', '=', asset_id.id), ('state', '=', 'draft')]
+    #         args += [('parent_property_id', '=', asset_id.id), ('property_state', '=', 'draft')]
     #     if main_property_id and new_property_id:
-    #         args += [('parent_id', '=', asset_id.id),('id', '!=', main_property_id)]
+    #         args += [('parent_property_id', '=', asset_id.id),('id', '!=', main_property_id)]
     #     return super(PropertyCreated, self)._search(args, offset, limit, order, count=count, access_rights_uid=access_rights_uid)
 
     def create_property(self):
@@ -127,11 +127,11 @@ class PropertyCreated(models.Model):
                 'category_id': property_rec.category_id.id,
                 'furnished': property_rec.furnished,
                 'type_id': property_rec.type_id.id,
-                'parent_id': property_rec.asset_id.id,
+                'parent_property_id': property_rec.asset_id.id,
                 'ground_rent': property_rec.ground_rent,
                 'floor': property_rec.floor,
                 'no_of_property': 1,
-                'state': 'draft',
+                'property_state': 'draft',
                 'color': 4,
                 'lable_bool': True,
                 'is_sub_property': True,
@@ -193,14 +193,14 @@ class PropertyCreated(models.Model):
                 property_rec.write({'state': 'new_draft'})
         return True
 
-    @api.onchange('parent_id')
+    @api.onchange('parent_property_id')
     def parent_prop_change(self):
         """
         This Method is used to set parent address.
         @param self: The object pointer
         """
-        if self.parent_id:
-            parent_data = self.parent_id
+        if self.parent_property_id:
+            parent_data = self.parent_property_id
             self.street = parent_data.street or False
             self.street2 = parent_data.street2 or False
             self.township = parent_data.township or False
@@ -218,18 +218,17 @@ class PropertyCreated(models.Model):
         """
         for property_rec in self:
             acc_un_ids = self.env['account.asset'].search(
-                [('id', 'in', property_rec.child_ids.ids), ('state', '=', 'draft')])
-            property_rec.child_ids = [(5, 0,)]
+                [('id', 'in', property_rec.child_property_ids.ids), ('property_state', '=', 'draft')])
+            property_rec.child_property_ids = [(5, 0,)]
             acc_un_ids.unlink()
-            property_rec.write({'state': 'draft'})
+            property_rec.write({'property_state': 'draft'})
         return True
 
     def unlink(self):
         for property_rec in self:
             acc_un_ids = self.env['account.asset'].search(
-                [('id', 'in', property_rec.child_ids.ids), (
-                    'state', '=', 'draft')])
-            property_rec.child_ids = [(5, 0,)]
+                [('id', 'in', property_rec.child_property_ids.ids), ('property_state', '=', 'draft')])
+            property_rec.child_property_ids = [(5, 0,)]
             acc_un_ids.unlink()
         return super(PropertyCreated, self).unlink()
 
@@ -240,7 +239,7 @@ class PropertyCreated(models.Model):
         """
         rec = super(PropertyCreated, self).write(vals)
         for property_rec in self:
-            if property_rec.child_ids and property_rec.child_ids.ids:
+            if property_rec.child_property_ids and property_rec.child_property_ids.ids:
                 values = {
                     'value': property_rec.value,
                     # 'category_id': property_rec.category_id.id,
@@ -248,7 +247,7 @@ class PropertyCreated(models.Model):
                     'ground_rent': property_rec.ground_rent,
                     'type_id': property_rec.type_id.id,
                 }
-                for asset_brw in property_rec.child_ids:
+                for asset_brw in property_rec.child_property_ids:
                     asset_brw.write(values)
         return rec
 
@@ -261,7 +260,7 @@ class PropertyCreated(models.Model):
         tower = []
         for res in self:
             property_id2 = res.asset_id.id
-            prop_ids = self.search([('parent_id', '=', property_id2)])
+            prop_ids = self.search([('parent_property_id', '=', property_id2)])
             for rec in prop_ids:
                 floor.append(str(rec.floor_number))
                 tower.append(str(rec.tower_num))
@@ -294,7 +293,7 @@ class PropertyCreated(models.Model):
                 if len(proplist) > 1:
                     rec.write(
                         {
-                            'state': 'draft',
+                            'property_state': 'draft',
                             'property_manager': False,
                             'name': str(proplist[0])
                         })
@@ -375,7 +374,7 @@ class PropertyLabel(models.Model):
 class AccountAssetAsset(models.Model):
     _inherit = 'account.asset'
 
-    @api.depends('state')
+    @api.depends('child_property_ids.property_state')
     def _compute_available_property(self):
         """
         This Method is used to calculate total available Properties.
@@ -383,9 +382,9 @@ class AccountAssetAsset(models.Model):
         """
         for property_brw in self:
             property_brw.available_property = property_brw.search_count(
-                [('parent_id', '=', property_brw.id), ('state', '=', 'draft')])
+                [('parent_property_id', '=', property_brw.id), ('property_state', '=', 'draft')])
 
-    @api.depends('state')
+    @api.depends('child_property_ids.property_state')
     def _compute_book_property(self):
         """
         This Method is used to used to calculate total Booked Properties.
@@ -393,7 +392,7 @@ class AccountAssetAsset(models.Model):
         """
         for property_brw in self:
             property_brw.book_property = property_brw.search_count(
-                [('parent_id', '=', property_brw.id), ('state', '=', 'book')])
+                [('parent_property_id', '=', property_brw.id), ('property_state', '=', 'book')])
 
     label_id = fields.Many2one(
         comodel_name='property.label',
@@ -409,5 +408,5 @@ class AccountAssetAsset(models.Model):
         help='It shows how many properties are booked')
     new_child_ids = fields.One2many(
         comodel_name='account.asset',
-        inverse_name='parent_id',
+        inverse_name='parent_property_id',
         string='New Children Assets')

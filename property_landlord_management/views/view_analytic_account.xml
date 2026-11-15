@@ -4,7 +4,7 @@
         <field name="name">property.analytic.view.tree</field>
         <field name="model">account.analytic.account</field>
         <field name="arch" type="xml">
-            <tree string="Tenancy Details">
+            <list string="Tenancy Details">
                 <field name="ten_date" />
                 <field name="name" string="Tenancy Name " />
                 <field name="plan_id" />
@@ -18,7 +18,7 @@
                 <field name="total_rent" sum="Total Rent"/>
                 <field name="state"/>
                 <field invisible="1" name="currency_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -28,11 +28,10 @@
         <field name="arch" type="xml">
             <form string="Tenancy Details">
                 <header>
-                    <button colspan="2" class="oe_highlight" icon="fa-play" name="landlord_button_start" invisible="state != 'draft'" string="Start" type="object"/>
-                    <button invisible="state != 'open' or rent_entry_chck != False" colspan="2" class="oe_highlight" icon="fa-plus" name="create_rent_schedule_landlord" string=" Schedule Rent" type="object"/>
+                    <button colspan="2" class="oe_highlight" name="landlord_button_start" invisible="state != 'draft'" string="Start" type="object"/>
+                    <button invisible="state != 'open' or rent_entry_chck != False" colspan="2" class="oe_highlight" name="create_rent_schedule_landlord" string=" Schedule Rent" type="object"/>
                     <button
                         invisible="deposit_received == True"
-                        icon="fa-money"
                         name="landlord_button_deposite_pay"
                         string="Pay Deposit"
                         context="{'deposite_pay':True}"
@@ -42,34 +41,31 @@
                     <button
                         invisible="deposit_return == True or deposit_received == False"
                         context="{'deposite_received':1}"
-                        icon="fa-undo"
                         name="landlord_button_deposite_received"
                         string="Received Deposit"
                         class="oe_highlight"
                         type="object"/>
-                    <button colspan="2" class="oe_highlight" icon="fa-undo" name="button_set_to_renew" invisible="state != 'close'"  string="Renew" type="object"/>
+                    <button colspan="2" class="oe_highlight" name="button_set_to_renew" invisible="state != 'close'"  string="Renew" type="object"/>
 
                     <button
                         invisible="tenancy_cancelled != False or state != 'open'"
                         colspan="2"
                         confirm="Are you sure you want to Cancel?"
-                        icon="fa-times"
                         name="landlord_button_cancel_tenancy"
                         string="Cancel Tenancy"
                         class="oe_highlight"
                         type="object"/>
-                    <button colspan="2" icon="fa-times" class="oe_highlight" name="landlord_button_close" invisible="state != 'open'"  string="Close" type="object"/>
+                    <button colspan="2" class="oe_highlight" name="landlord_button_close" invisible="state != 'open'"  string="Close" type="object"/>
                     <field name="state" select="1" statusbar_colors="{&quot;draft&quot;:&quot;red&quot;, &quot;open&quot;:&quot;blue&quot;, &quot;close&quot;:&quot;red&quot;}" statusbar_visible="draft,open,close" widget="statusbar"/>
                 </header>
                 <sheet>
                     
                     <div class="oe_button_box" name="button_box">
-                        <!-- <button class="oe_stat_button" colspan="2" icon="fa-play" name="landlord_button_start" states="draft" string="Start" type="object"/>
-                        <button attrs="{'invisible': ['|', ('state','!=','open'),('rent_entry_chck','!=',False)]}" class="oe_stat_button" colspan="2" icon="fa-plus" name="create_rent_schedule_landlord" string=" Schedule Rent" type="object"/>
+                        <!-- <button class="oe_stat_button" colspan="2" name="landlord_button_start" states="draft" string="Start" type="object"/>
+                        <button attrs="{'invisible': ['|', ('state','!=','open'),('rent_entry_chck','!=',False)]}" class="oe_stat_button" colspan="2" name="create_rent_schedule_landlord" string=" Schedule Rent" type="object"/>
                         <button
                             attrs="{'invisible':[('deposit_received','=',True)]}"
                             class="oe_inline oe_stat_button"
-                            icon="fa-money"
                             name="landlord_button_deposite_pay"
                             string="Pay Deposit"
                             context="{'deposite_pay':True}"
@@ -78,22 +74,20 @@
                             attrs="{'invisible':['|',('deposit_return','=',True),('deposit_received','=',False)]}"
                             class="oe_inline oe_stat_button"
                             context="{'deposite_received':1}"
-                            icon="fa-undo"
                             name="landlord_button_deposite_received"
                             string="Received Deposit"
                             type="object"/>
-                        <button class="oe_stat_button" colspan="2" icon="fa-undo" name="button_set_to_renew" states="close" string="Renew" type="object"/>
+                        <button class="oe_stat_button" colspan="2" name="button_set_to_renew" states="close" string="Renew" type="object"/>
 
                         <button
                             attrs="{'invisible':['|',('tenancy_cancelled','!=',False),('state','!=','open')]}"
                             class="oe_inline oe_stat_button"
                             colspan="2"
                             confirm="Are you sure you want to Cancel?"
-                            icon="fa-times"
                             name="landlord_button_cancel_tenancy"
                             string="Cancel Tenancy"
                             type="object"/>
-                        <button class="oe_stat_button" colspan="2" icon="fa-times" name="landlord_button_close" states="open" string="Close" type="object"/> -->
+                        <button class="oe_stat_button" colspan="2" name="landlord_button_close" states="open" string="Close" type="object"/> -->
                         <field invisible="1" name="rent_entry_chck"/>
                     </div>
                     <div class="oe_title oe_left">
@@ -150,7 +144,7 @@
                         <page name="rent_schedule" string="Rent Schedule">
                             <separator colspan="4" string="Rent Schedule Details"/>
                             <field readonly="state in ('close','cancelled')" name="rent_schedule_ids" nolabel="1">
-                                <tree decoration-danger="is_invoiced == True" decoration-info="paid == True" editable="bottom" limit="12" string="Rent Schedule">
+                                <list decoration-danger="is_invoiced == True" decoration-info="paid == True" editable="bottom" limit="12" string="Rent Schedule">
                                     <field name="start_date"/>
                                     <field name="amount" sum="Total Amount"/>
                                     <field name="rent_residual"/>
@@ -168,13 +162,13 @@
                                     <button
                                             invisible="is_invoiced == False" class="fa fa-arrow-circle-o-right" name="open_landlord_invoice" type="object">
                                     </button>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page name="history" string="History">
                             <separator colspan="4" string="Account History"/>
                             <field name="account_move_line_ids" readonly="1">
-                                <tree create="false" string="Journal Items">
+                                <list create="false" string="Journal Items">
                                     <field name="date"/>
                                     <field name="name"/>
                                     <field name="ref" string="Reference"/>
@@ -187,7 +181,7 @@
                                     <field name="reconciled" invisible="1"/>
                                     <field name="company_currency_id" invisible="1"/>
                                     <field name="currency_id" groups="base.group_multi_currency" options="{'no_create': True}" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
                             <group/>
                             <group class="oe_subtotal_footer oe_right">
@@ -230,36 +224,28 @@
                 <field name="state"/>
                 <field invisible="1" name="currency_id"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div t-attf-class="oe_kanban_card oe_kanban_global_click">
-                            <div class="o_kanban_record_top mb16">
-                                <div class="o_kanban_record_headings mt4">
-                                    <strong class="o_kanban_record_title">
-                                        <span>
-                                            <strong>
-                                                [<field name="code"/>]
-                                                <t t-esc="record.name.value"/>
-                                            </strong>
-                                        </span>
-                                    </strong>
-                                </div>
-                                <strong>
-                                    <field name="total_rent" widget="monetary"/>
+                    <t t-name="card">
+                        <div class="o_kanban_record_top mb16">
+                            <div class="o_kanban_record_headings mt4">
+                                <strong class="o_kanban_record_title">
+                                    [<field name="code"/>]
+                                    <field name="name"/>
                                 </strong>
                             </div>
-                            <div class="o_kanban_record_bottom">
-                                <div class="oe_kanban_bottom_left text-muted">
-                                    <span>
-                                        <t t-esc="record.tenant_id.value"/>
-                                        <br/>
-                                        <t t-esc="record.date_start.value and record.date_start.value.split(' ')[0] or False"/>
-                                        -
-                                        <t t-esc="record.date.value and record.date.value.split(' ')[0] or False"/>
-                                    </span>
-                                </div>
-                                <div class="oe_kanban_bottom_right">
-                                    <field name="state" options="{'classes': {'draft': 'success', 'close': 'default', 'cancelled': 'danger', 'pending': 'warning'}}" widget="label_selection"/>
-                                </div>
+                            <strong>
+                                <field name="total_rent" widget="monetary"/>
+                            </strong>
+                        </div>
+                        <div class="o_kanban_record_bottom">
+                            <div class="oe_kanban_bottom_left text-muted">
+                                <field name="tenant_id"/>
+                                <br/>
+                                <field name="date_start"/>
+                                -
+                                <field name="date"/>
+                            </div>
+                            <div class="oe_kanban_bottom_right">
+                                <field name="state" widget="badge"/>
                             </div>
                         </div>
                     </t>
@@ -271,7 +257,7 @@
     <record id="action_analytic_rent_action" model="ir.actions.act_window">
         <field name="name">Landlord Tenancy</field>
         <field name="res_model">account.analytic.account</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('resident_type','=','landlord_partner')]</field>
         <field name="context">{'is_landlord_rent':True,'default_resident_type': 'landlord_partner' }</field>
     </record>
@@ -285,7 +271,7 @@
 
     <record id="action_analytic_rent_tree_view" model="ir.actions.act_window.view">
         <field eval="2" name="sequence"/>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="view_id" ref="property_landlord_management.property_analytic_view_tree_landlord"/>
         <field name="act_window_id" ref="property_landlord_management.action_analytic_rent_action"/>
     </record>

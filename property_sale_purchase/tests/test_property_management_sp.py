@@ -41,7 +41,7 @@ class PropertyManagementSPTestCase(common.TransactionCase):
                 'bathroom': self.property_demo.bathroom,
                 'gfa_meter': self.property_demo.gfa_meter,
                 'gfa_feet': self.property_demo.gfa_feet,
-                'parent_id': self.property_demo.parent_id,
+                'parent_property_id': self.property_demo.parent_id,
                 'property_manager': self.property_demo.property_manager.id,
                 'income_acc_id': self.property_demo.income_acc_id.id,
                 'expense_account_id': self.property_demo.expense_account_id.id,

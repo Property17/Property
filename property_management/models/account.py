@@ -516,7 +516,6 @@ class AccountPayment(models.Model):
     
     
     amount_due = fields.Monetary(
-        comodel_name='res.partner',
         related='partner_id.credit',
         readonly=True,
         help='Display Due amount of Customer')

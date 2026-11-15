@@ -30,7 +30,7 @@ class DocumentExpiryReport(models.TransientModel):
 
     def open_document_expiry_tree(self):
         """
-        This method is used to open record in tree view between selected dates
+        This method is used to open record in list view between selected dates
         @param self : object pointer
         """
         wiz_form_id = self.env.ref(
@@ -42,9 +42,8 @@ class DocumentExpiryReport(models.TransientModel):
                 [('expiry_date', '>=', data['start_date']),
                  ('expiry_date', '<=', data['end_date'])])
         return {'name': _('Document Expiry Report'),
-                'view_type': 'form',
                 'view_id': wiz_form_id,
-                'view_mode': 'tree',
+                'view_mode': 'list',
                 'res_model': 'property.attachment',
                 'type': 'ir.actions.act_window',
                 'target': 'current',

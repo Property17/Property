@@ -37,11 +37,11 @@
 					<field name="name"/>
 					<field name="type_id"/>
 					<field name="active"/>
-					<field name="parent_id"/>
-					<filter string="Parent Properties" name="parent" domain="[('parent_id','=',False)]"/>
-					<filter string="Child Properties" name="child" domain="[('parent_id','!=',False)]"/>
+					<field name="parent_property_id"/>
+					<filter string="Parent Properties" name="parent" domain="[('parent_property_id','=',False)]"/>
+					<filter string="Child Properties" name="child" domain="[('parent_property_id','!=',False)]"/>
 					<filter string="Active" name="active" domain="[('active','=',True)]"/>
-					<group expand="1" string="Group By">
+					<group>
 						<filter string="Property" name="Property" context="{'group_by':'name'}"/>
 						<separator/>
 						<filter string="Purchase Month" name="month" context="{'group_by':'date:month'}"/>

@@ -4,7 +4,7 @@
     'name': 'Property Management - Odoo Community Compatible (With Portal)',
     'description': 'This module will help you to manage your real estate portfolio with Property valuation, Maintenance, Insurance, Utilities and Rent management with reminders for each KPIs.',
     'category': 'Website',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'license': 'LGPL-3',
     'website': 'http://serpentcs.in/product/property-management-system',
     'author': 'Serpent Consulting Services Pvt. Ltd.',
@@ -17,7 +17,7 @@
         ],
     'data': [
         'security/website_security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/assets_views.xml',
         'views/homepage_template.xml',
         'views/crm_lead.xml',

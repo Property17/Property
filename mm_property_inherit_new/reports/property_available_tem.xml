@@ -17,18 +17,18 @@
                                         <tr>
                                             <h6>
                                                 <strong>Print Date:</strong>
-                                                <t t-esc="time.strftime('%Y-%m-%d %H:%M:%S')" />
+                                                <t t-out="time.strftime('%Y-%m-%d %H:%M:%S')" />
                                             </h6>
                                         </tr>
                                         <!-- <tr>
                                             <div style="text-align:center">
                                                 <h6>
                                                     <t t-if="form.get('from_date')">
-                                                        <t t-esc="form['from_date']" />
+                                                        <t t-out="form['from_date']" />
                                                     </t>
                                                     <strong>To</strong>
                                                     <t t-if="form.get('to_date')">
-                                                        <t t-esc="form['to_date']" />
+                                                        <t t-out="form['to_date']" />
                                                     </t>
                                                 </h6>
                                             </div>
@@ -38,17 +38,17 @@
                                                 <h6>
                                                     <t t-if="form.get('company_id')">
                                                         <strong>Company</strong>
-                                                        <t t-esc="form['company_id']" />
+                                                        <t t-out="form['company_id']" />
                                                     </t>
                                                     <br />
                                                     <t t-if="form.get('property_manager_id')">
                                                         <strong>Property Manager</strong>
-                                                        <t t-esc="form['property_manager_id']" />
+                                                        <t t-out="form['property_manager_id']" />
                                                     </t>
                                                     <br />
                                                     <t t-if="form.get('parent_property_id')">
                                                         <strong>Parent Property</strong>
-                                                        <t t-esc="form['parent_property_id']" />
+                                                        <t t-out="form['parent_property_id']" />
                                                     </t>
                                                 </h6>
                                             </div>
@@ -106,37 +106,37 @@
                                 <tr>
                                     <td style="width: 1%;">
                                         <t t-set="count" t-value="count + 1" />
-                                        <t t-esc="count" />
+                                        <t t-out="count" />
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['properties']" />
+                                            <span t-out="loc['properties']" />
                                         </n>
                                     </td>
                                     <td style="width:10%;" class="text-center">
                                         <n>
-                                            <span t-esc="loc['property_type']" />
+                                            <span t-out="loc['property_type']" />
                                         </n>
                                     </td>
                                     
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['auto_address_no']" />
+                                            <span t-out="loc['auto_address_no']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['address']" />
+                                            <span t-out="loc['address']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['last_tenancy_rant_amount']" />
+                                            <span t-out="loc['last_tenancy_rant_amount']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['Last_close_date']" />
+                                            <span t-out="loc['Last_close_date']" />
                                         </n>
                                     </td>
                                 </tr>
@@ -153,7 +153,6 @@
        <field name="model">property.available.wiz</field>
        <field name="report_type">qweb-pdf</field>
        <field name="report_name">mm_property_inherit_new.tem_property_ava_id</field>
-       <field name="report_file">mm_property_inherit_new.tem_property_ava_id</field>
        <field name="print_report_name">'Property Available'</field>
        <field name="binding_model_id" eval= "False"/>
        <field name="binding_type">report</field>

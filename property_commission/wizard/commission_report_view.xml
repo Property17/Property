@@ -7,14 +7,14 @@
         <field name="arch" type="xml">
             <form string="Commission Report">
                 <separator string="Commission Details" colspan="4" />
-                <group colspan="4" col="4">
+                <group>
                     <field name="start_date" />
                     <field name="end_date" />
                 </group>
                 <footer>
-                    <button special="cancel" string="Cancel" icon="fa-times-circle"
+                    <button special="cancel" string="Cancel"
                         class="oe_highlight oe_link" />
-                    <button name="print_report" string="Print" icon="fa-print"
+                    <button name="print_report" string="Print"
                         type="object" class="oe_highlight" />
                 </footer>
             </form>

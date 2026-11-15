@@ -30,7 +30,7 @@ class SafetyCertificateReport(models.TransientModel):
 
     def open_certificate_expiry_tree(self):
         """
-        This method is used to open record in tree view between selected dates
+        This method is used to open record in list view between selected dates
         @param self : object pointer
         """
         wiz_form_id = self.env.ref(
@@ -44,9 +44,8 @@ class SafetyCertificateReport(models.TransientModel):
                 [('expiry_date', '>=', start_date),
                  ('expiry_date', '<=', end_date)])
         return {'name': _('Safety Certificate Expiry'),
-                'view_type': 'form',
                 'view_id': wiz_form_id,
-                'view_mode': 'tree',
+                'view_mode': 'list',
                 'res_model': 'property.safety.certificate',
                 'type': 'ir.actions.act_window',
                 'target': 'current',

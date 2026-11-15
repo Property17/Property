@@ -17,18 +17,18 @@
                                         <tr>
                                             <h6>
                                                 <strong>Print Date:</strong>
-                                                <t t-esc="time.strftime('%Y-%m-%d %H:%M:%S')" />
+                                                <t t-out="time.strftime('%Y-%m-%d %H:%M:%S')" />
                                             </h6>
                                         </tr>
                                         <tr>
                                             <div style="text-align:center">
                                                 <h6>
                                                     <t t-if="form.get('from_date')">
-                                                        <t t-esc="form['from_date']" />
+                                                        <t t-out="form['from_date']" />
                                                     </t>
                                                     <strong>To</strong>
                                                     <t t-if="form.get('to_date')">
-                                                        <t t-esc="form['to_date']" />
+                                                        <t t-out="form['to_date']" />
                                                     </t>
                                                 </h6>
                                             </div>
@@ -38,12 +38,12 @@
                                                 <h6>
                                                     <t t-if="form.get('company_id')">
                                                         <strong>Company</strong>
-                                                        <t t-esc="form['company_id']" />
+                                                        <t t-out="form['company_id']" />
                                                     </t>
                                                     <br/>
                                                     <t t-if="form.get('property_manager_id')">
                                                         <strong>Property Manager</strong>
-                                                        <t t-esc="form['property_manager_id']" />
+                                                        <t t-out="form['property_manager_id']" />
                                                     </t>
                                                 </h6>
                                             </div>
@@ -94,33 +94,33 @@
                                 <tr>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['parent_property']" />
+                                            <span t-out="loc['parent_property']" />
                                         </n>
                                     </td>
                                     <td  class="text-center">
                                         <n>
-                                            <span t-esc="loc['properties']" />
+                                            <span t-out="loc['properties']" />
                                         </n>
                                     </td>
                                     
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['tenancy']" />
+                                            <span t-out="loc['tenancy']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['tenant']" />
+                                            <span t-out="loc['tenant']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['tenancy_rent']" />
+                                            <span t-out="loc['tenancy_rent']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['expiration_date']" />
+                                            <span t-out="loc['expiration_date']" />
                                         </n>
                                     </td>
                                 </tr>
@@ -137,7 +137,6 @@
        <field name="model">tenancy.expiry.wiz</field>
        <field name="report_type">qweb-pdf</field>
        <field name="report_name">mm_property_inherit_new.tem_tenancy_exp_id</field>
-       <field name="report_file">mm_property_inherit_new.tem_tenancy_exp_id</field>
        <field name="print_report_name">'Tenancy Expiry'</field>
        <field name="binding_model_id" eval= "False"/>
        <field name="binding_type">report</field>

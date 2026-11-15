@@ -159,7 +159,7 @@ class MaintenanceRequest(models.Model):
                 line.tenant_id = self.env['account.analytic.account'].search(
                     [('property_id', '=', line.property_id.id),
                      ('is_property', '=', True),
-                     ('state', '!=', 'close'),
+                     ('property_state', '!=', 'close'),
                      ('state', '!=', 'cancelled')], limit=1).tenant_id
             if line.property_id and line.property_id.maint_account_id:
                 line.account_id = line.property_id.maint_account_id.id
@@ -225,8 +225,7 @@ class MaintenanceRequest(models.Model):
             if not maintenance.property_id.id:
                 raise ValidationError(_("Please Select Property"))
             tenancy_ids = self.env['account.analytic.account'].search(
-                [('property_id', '=', maintenance.property_id.id), (
-                    'state', '!=', 'close')])
+                [('property_id', '=', maintenance.property_id.id), ('property_state', '!=', 'close')])
             if len(tenancy_ids.ids) == 0:
                 inv_line_values.append((0, 0, {
                     'name': 'Maintenance For ' + maintenance.name or "",
@@ -303,6 +302,7 @@ class MaintenanceRequest(models.Model):
 class MaintenanceStage(models.Model):
     _inherit = 'maintenance.stage'
 
+    done = fields.Boolean(string='Request Done', default=False)
     is_in_progress = fields.Boolean(
         string='In Progress',
         default=False)

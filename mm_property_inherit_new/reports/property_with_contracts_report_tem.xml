@@ -14,7 +14,7 @@
                         
                         <div class="row mb-2">
                             <div class="col-12 text-left">
-                                <p><strong>Print Date:</strong> <t t-esc="time.strftime('%m/%d/%Y')" /></p>
+                                <p><strong>Print Date:</strong> <t t-out="time.strftime('%m/%d/%Y')" /></p>
                                             </div>
                                         </div>
 
@@ -23,11 +23,11 @@
                                 <t t-if="form.get('from_date') or form.get('to_date')">
                                     <strong>Date:</strong>
                                                     <t t-if="form.get('from_date')">
-                                                        <t t-esc="form['from_date']" />
+                                                        <t t-out="form['from_date']" />
                                                     </t>
                                     <strong> TO </strong>
                                                     <t t-if="form.get('to_date')">
-                                                        <t t-esc="form['to_date']" />
+                                                        <t t-out="form['to_date']" />
                                                     </t>
                                 </t>
                             </div>
@@ -46,19 +46,19 @@
                                 <!-- Company Information Section -->
                                 <div class="row mb-2">
                                     <div class="col-12">
-                                        <p><strong>Company:</strong> <t t-esc="parent_data['company_name']" /></p>
+                                        <p><strong>Company:</strong> <t t-out="parent_data['company_name']" /></p>
                                     </div>
                                         </div>
 
                                 <div class="row mb-2">
                                     <div class="col-12">
-                                        <p><strong>Property Manager:</strong> <t t-esc="parent_data['property_manager']" /></p>
+                                        <p><strong>Property Manager:</strong> <t t-out="parent_data['property_manager']" /></p>
                                     </div>
                                 </div>
 
                                 <div class="row mb-3">
                                     <div class="col-12">
-                                        <p><strong>Parent Property:</strong> <t t-esc="parent_id" /></p>
+                                        <p><strong>Parent Property:</strong> <t t-out="parent_id" /></p>
                                     </div>
                                         </div>
                             </t>
@@ -97,47 +97,47 @@
                                             <t t-set="count" t-value="count + 1" />
                                 <tr>
                                                 <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                        <t t-esc="count" />
+                                        <t t-out="count" />
                                     </td>
                                                 <td style="text-align: left; border: 1px solid black; padding: 8px;">
-                                                    <span t-esc="doc['properties']" />
+                                                    <span t-out="doc['properties']" />
                                     </td>
                                                 <td style="text-align: left; border: 1px solid black; padding: 8px;">
-                                                    <span t-esc="doc['property_type']" />
+                                                    <span t-out="doc['property_type']" />
                                     </td>
                                                 <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                                    <span t-esc="doc['auto_address_no']" />
+                                                    <span t-out="doc['auto_address_no']" />
                                     </td>
                                                 <t t-if="doc['has_active_contract']">
                                                     <td style="text-align: left; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc['tenancy_name']" />
+                                                        <span t-out="doc['tenancy_name']" />
                                     </td>
                                                     <td style="text-align: left; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc['tenant']" />
+                                                        <span t-out="doc['tenant']" />
                                     </td>
                                                     <td style="text-align: left; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc['phone']" />
+                                                        <span t-out="doc['phone']" />
                                     </td>
                                                     <td style="text-align: right; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc['tenancy_rent']" />
+                                                        <span t-out="doc['tenancy_rent']" />
                                     </td>
                                                     <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc['tenancy_states']" />
+                                                        <span t-out="doc['tenancy_states']" />
                                     </td>
                                                     <td style="text-align: center; border: 1px solid black; padding: 8px;">
                                                         <span t-if="doc.get('legal_case')">Legal Case</span>
                                     </td>
                                                     <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc.get('tenancy_date', '')" />
+                                                        <span t-out="doc.get('tenancy_date', '')" />
                                     </td>
                                                     <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc.get('start_date', '')" />
+                                                        <span t-out="doc.get('start_date', '')" />
                                     </td>
                                                     <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc.get('expiration_date', '')" />
+                                                        <span t-out="doc.get('expiration_date', '')" />
                                     </td>
                                                     <td style="text-align: center; border: 1px solid black; padding: 8px;">
-                                                        <span t-esc="doc.get('close_date', '')" />
+                                                        <span t-out="doc.get('close_date', '')" />
                                     </td>
                                                 </t>
                                                 <t t-else="">
@@ -176,7 +176,6 @@
         <field name="model">property.contracts.report.wiz</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">mm_property_inherit_new.tem_property_contracts_report_id</field>
-        <field name="report_file">mm_property_inherit_new.tem_property_contracts_report_id</field>
         <field name="print_report_name">'Property with Contracts'</field>
         <field name="binding_model_id" eval="False" />
         <field name="binding_type">report</field>

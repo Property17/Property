@@ -278,7 +278,6 @@ class AccountPaymentInhNew(models.Model):
 
     @api.depends(
         'journal_id', 'partner_id', 'partner_type',
-        'is_internal_transfer', 'destination_journal_id',
         'is_deposit_receive', 'tenancy_id', 'mm_invoice_id',
     )
     def _compute_destination_account_id(self):
@@ -388,7 +387,7 @@ class AccountPaymentInhNew(models.Model):
                 invoice_date = fields.Date.from_string(rec.invoice_date) or fields.Date.from_string(rec.date)
                 ttyme = datetime.combine(invoice_date, time.min)
                 locale = self.env.context.get('lang', 'en_US')
-                sheet_name = tools.ustr(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
+                sheet_name = tools.str(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
                 rec.date_ch = sheet_name
 
 

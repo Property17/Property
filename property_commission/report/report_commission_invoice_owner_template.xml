@@ -49,7 +49,7 @@
                                       </td>
                                        <td class="text-right" style="border: 1px solid black" width="16%">
                                             <t t-if="o.date_invoice">
-                                                   <span t-esc="o.date_invoice"/>
+                                                   <span t-out="o.date_invoice"/>
                                             </t>
                                             <t t-if="not o.date_invoice">
                                                    <span>-</span>
@@ -57,7 +57,7 @@
                                       </td>
                                        <td class="text-right" style="border: 1px solid black" width="16%">
                                             <t t-if="o.date_due">
-                                                <span t-esc="o.date_due"/>
+                                                <span t-out="o.date_due"/>
                                             </t>
                                              <t t-if="not o.date_due">
                                                <span>-</span>
@@ -65,7 +65,7 @@
                                       </td>
                                        <td class="text-right" style="border: 1px solid black" width="17%">
                                             <t t-if="o.origin">
-                                                <span t-esc="o.origin"/>
+                                                <span t-out="o.origin"/>
                                             </t>
                                             <t t-if="not o.origin">
                                                 <span>-</span>
@@ -73,7 +73,7 @@
                                       </td>
                                       <td class="text-right" style="border: 1px solid black" width="17%">
                                             <t t-if="o.property_id.name">
-                                                <span t-esc="o.property_id.name"/>
+                                                <span t-out="o.property_id.name"/>
                                             </t>
                                       </td>
                                 </tr>
@@ -92,23 +92,23 @@
                             <tbody class="invoice_tbody">
                                 <tr t-foreach="o.invoice_line_ids" t-as="l">
                                     <td>
-                                        <span t-esc="l.name"/>
+                                        <span t-out="l.name"/>
                                     </td>
                                     <td class="hidden">
-                                         <span t-esc="l.origin"/>
+                                         <span t-out="l.origin"/>
                                     </td>
                                     <td class="text-right">
-                                        <span t-esc="l.quantity"/>
+                                        <span t-out="l.quantity"/>
                                     </td>
                                     <td class="text-right">
-                                        <span t-esc="l.price_unit"/>
+                                        <span t-out="l.price_unit"/>
                                     </td>
                                  
                                     <td class="text-right">
-                                        <span t-esc="', '.join(map(lambda x: (x.description or x.name), l.invoice_line_tax_ids))"/>
+                                        <span t-out="', '.join(map(lambda x: (x.description or x.name), l.invoice_line_tax_ids))"/>
                                     </td>
                                     <td class="text-right">
-                                        <span t-esc="l.price_subtotal"/>
+                                        <span t-out="l.price_subtotal"/>
                                     </td>
                                 </tr>
                             </tbody>
@@ -125,9 +125,9 @@
                         </tr>
                         <t t-foreach="o._get_tax_amount_by_group()" t-as="amount_by_group">
                             <tr>
-                                <td><span t-esc="amount_by_group[0] if len(o.tax_line_ids) > 1 else (o.tax_line_ids.tax_id.description or o.tax_line_ids.tax_id.name)"/></td>
+                                <td><span t-out="amount_by_group[0] if len(o.tax_line_ids) > 1 else (o.tax_line_ids.tax_id.description or o.tax_line_ids.tax_id.name)"/></td>
                                 <td class="text-right">
-                                    <span t-esc="amount_by_group[1]" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    <span t-out="amount_by_group[1]" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                 </td>
                             </tr>
                         </t>

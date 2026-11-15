@@ -32,14 +32,14 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Legal Information">
+                        <group>
                             <field name="electronic_case_number" />
                             <field name="date_of_lawsuit" />
                             <field name="case_type_id" />
                             <field name="lawyer_office_id" />
                             <field name="case_attachments" readonlt="1" string="Case Attachments" widget="many2many_binary" />     
                         </group>
-                        <group string="Tenancy Information">
+                        <group>
                             <field name="tenancy_id" />
                             <field name="properties" />
                             <field name="tenant_id" />
@@ -65,7 +65,7 @@
         <field name="name">legal.case.tree</field>
         <field name="model">legal.case</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="electronic_case_number" />
                 <field name="date_of_lawsuit" />
                 <field name="case_type_id" />
@@ -75,7 +75,7 @@
                 <field name="tenant_id" />
                 <field name="company_id" />
                 <!-- <field name="state" /> -->
-            </tree>
+            </list>
         </field>
     </record>
 </odoo>

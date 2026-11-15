@@ -22,19 +22,19 @@ class MergePropertyWizard(models.TransientModel):
             property_rec = property_obj.browse(context['active_ids'])
             for propert_brw in property_rec:
                 data_prop += propert_brw.read(
-                    ['state', 'parent_id', 'floor_number'])
+                    ['state', 'parent_property_id', 'floor_number'])
             for data in data_prop:
-                if not data['parent_id']:
+                if not data['parent_property_id']:
                     raise ValidationError(
                         _("Please select sub properties. \n \
                         Not parent property!"))
-            states = [data['state'] for data in data_prop if
-                      data['state'] != 'draft']
+            states = [data['property_state'] for data in data_prop if
+                      data['property_state'] != 'draft']
             if states:
                 raise ValidationError(
                     _("Only Available state properties are allowed to be \
                     merged!"))
-            parents = list(set([x['parent_id'][0] for x in data_prop]))
+            parents = list(set([x['parent_property_id'][0] for x in data_prop]))
             if len(parents) != 1:
                 raise ValidationError(
                     _("Please select sub properties from the same Parent \

@@ -30,7 +30,7 @@ class NetBalanceTenantsWiz(models.TransientModel):
     to_date = fields.Date('Date To')
     company_id = fields.Many2one('res.company', string='Company')
     property_manager_id = fields.Many2one('res.partner', domain="[('is_manager', '=', True), ('company_id', '=', company_id)]", string='Property Manager')
-    parent_property_id = fields.Many2one('account.asset', domain="[('parent_id', '=', False), ('property_manager', '=', property_manager_id)]", string='Parent Property')
+    parent_property_id = fields.Many2one('account.asset', domain="[('parent_property_id', '=', False), ('property_manager', '=', property_manager_id)]", string='Parent Property')
     include_initial_balance = fields.Boolean('Include initial balance')
     
     @api.onchange('from_date', 'to_date')
@@ -178,7 +178,7 @@ class NetBalanceTenantsWiz(models.TransientModel):
 
 
             for rec in docs:
-                if rec.get('parent_id') != parent_name:
+                if rec.get('parent_property_id') != parent_name:
                     continue
                 
                 total_balance = rec.get('total_balance') or 0.0
@@ -318,7 +318,7 @@ class NetBalanceTenantsReport(models.AbstractModel):
         if data['form']['from_date']:
             domains2.append(('move_id.date', '<', data['form']['from_date']))
             
-        parent_propertites = self.env['account.asset'].search([('parent_id', '=', False)])
+        parent_propertites = self.env['account.asset'].search([('parent_property_id', '=', False)])
 
         parent_dict1 = []
         parent_dict2 = []
@@ -386,7 +386,7 @@ class NetBalanceTenantsReport(models.AbstractModel):
                 'debit': debit,  # NEW
                 'credit': credit,  # NEW
                 'total_balance': opening_balance + balance,
-                'parent_id': rec.property_id.parent_id.name
+                'parent_property_id': rec.property_id.parent_id.name
 
             })
 

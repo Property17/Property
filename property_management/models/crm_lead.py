@@ -192,8 +192,7 @@ class CrmMakeContract(models.TransientModel):
                 return {'type': 'ir.actions.act_window_close'}
             value = {
                 'domain': str([('id', 'in', new_ids)]),
-                'view_type': 'form',
-                'view_mode': 'tree,form',
+                'view_mode': 'list,form',
                 'res_model': 'account.analytic.account',
                 'view_id': view_id,
                 'type': 'ir.actions.act_window',

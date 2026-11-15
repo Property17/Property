@@ -27,7 +27,7 @@ class MyfatoorahController(http.Controller):
     def _mf_exchange_list_text(self, provider):
         """GET /v2/GetCurrenciesExchangeList using this provider's token (per-company)."""
         country = provider.myfatoorah_country
-        state = provider.state
+        state = "enabled" if provider.is_live else ("test" if provider.is_published else "disabled")
         api_key = provider.myfatoorah_token
         headers = {"Content-Type": "application/json", "Authorization": "Bearer " + api_key}
         if state == 'enabled':
@@ -334,7 +334,7 @@ class MyfatoorahController(http.Controller):
             }
         api_key = provider.myfatoorah_token
         base_api_url = ''
-        state = provider.state
+        state = "enabled" if provider.is_live else ("test" if provider.is_published else "disabled")
         country = provider.myfatoorah_country
 
         if state == 'enabled':
@@ -621,7 +621,7 @@ class MyfatoorahController(http.Controller):
             if not provider:
                 return {"success": False, "message": "MyFatoorah is not configured for this company."}
             api_key = provider.myfatoorah_token
-            state = provider.state
+            state = "enabled" if provider.is_live else ("test" if provider.is_published else "disabled")
             country = provider.myfatoorah_country
 
             if state == 'enabled':
@@ -752,7 +752,7 @@ class MyfatoorahController(http.Controller):
             }
         api_key = provider.myfatoorah_token
         base_api_url = ''
-        state = provider.state
+        state = "enabled" if provider.is_live else ("test" if provider.is_published else "disabled")
         country = provider.myfatoorah_country
 
         if state == 'enabled':

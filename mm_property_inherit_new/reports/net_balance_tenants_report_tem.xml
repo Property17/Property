@@ -22,7 +22,7 @@
 
                                                 <h6>
                                                     <strong>Print Date:</strong>
-                                                <t t-esc="time.strftime('%Y-%m-%d %H:%M:%S')" />
+                                                <t t-out="time.strftime('%Y-%m-%d %H:%M:%S')" />
                                                 </h6>
                                         </div>
 
@@ -35,12 +35,12 @@
                                                     <t t-if="form.get('from_date')">
                                                     <strong>Date</strong>
 
-                                                        <t t-esc="form['from_date']" />
+                                                        <t t-out="form['from_date']" />
                                                     </t>
                                                     <t t-if="form.get('to_date')">
                                                     <strong>To</strong>
 
-                                                        <t t-esc="form['to_date']" />
+                                                        <t t-out="form['to_date']" />
                                                     </t>
                                                 </h6>
                                             </div>
@@ -53,7 +53,7 @@
 
                                             <t t-if="form.get('company_id')">
                                                 <strong>Company</strong>
-                                                <t t-esc="form['company_id']" />
+                                                <t t-out="form['company_id']" />
                                             </t>
                                             </h6>
 
@@ -66,7 +66,7 @@
                                         <h6>
                                             <t t-if="form.get('property_manager_id')">
                                                 <strong>Property Manager</strong>
-                                                    <t t-esc="form['property_manager_id']" />
+                                                    <t t-out="form['property_manager_id']" />
                                             </t>
                                             </h6>
 
@@ -80,7 +80,7 @@
 
                                             <t t-if="form.get('parent_property_id')">
                                                 <strong>Parent Property</strong>
-                                                    <t t-esc="form['parent_property_id']" />
+                                                    <t t-out="form['parent_property_id']" />
                                             </t>
                                             </h6>
 
@@ -234,7 +234,7 @@
                                 <tr>
                                 <td class="text-center" style="white-space: nowrap; text-align: center;" colspan="12">
                                         <strong>
-                                            <t t-esc="parent_id" />
+                                            <t t-out="parent_id" />
                                         </strong>
                                     </td>
                                 </tr>
@@ -248,7 +248,7 @@
                                         <tr>
                                     <td>
                                         <t t-set="count" t-value="count + 1" />
-                                        <t t-esc="count" />
+                                        <t t-out="count" />
                                         <t t-set="initial_total"
                                             t-value="initial_total + loc['initial_balance']" />
                                         <t t-set="balance_total"
@@ -269,38 +269,38 @@
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                          <span t-esc="loc['properties']" />
+                                          <span t-out="loc['properties']" />
                                         </n>
                                     </td>
 
                                     <td class="text-center">
                                         <n>
-                                                    <span t-esc="loc['tenant_id']" />
+                                                    <span t-out="loc['tenant_id']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['phone']" />
+                                            <span t-out="loc['phone']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                          <span t-esc="loc['tenancy_id']" />
+                                          <span t-out="loc['tenancy_id']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                                    <span t-esc="loc['tenancy_rent']" />
+                                                    <span t-out="loc['tenancy_rent']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                                    <span t-esc="loc['state']" />
+                                                    <span t-out="loc['state']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                                    <span t-esc="loc['close_date']" />
+                                                    <span t-out="loc['close_date']" />
                                         </n>
                                     </td>
                                    
@@ -317,40 +317,40 @@
 
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['month_due']" />
+                                            <span t-out="loc['month_due']" />
                                         </n>
                                     </td>
 
                                             <td style="width:50%;" class="text-center">
                                         <n>
-                                            <span t-esc="loc['months_string']" />
+                                            <span t-out="loc['months_string']" />
                                         </n>
                                     </td>
                                     
 
                                     <td class="text-center">
                                         <n>
-                                        <span t-esc="loc['initial_balance']" />
+                                        <span t-out="loc['initial_balance']" />
                                         </n>
                                     </td>
                                             <!-- <td class="text-center">
                                         <n>
-                                                    <span t-esc="loc['balance']" />
+                                                    <span t-out="loc['balance']" />
                                         </n>
                                     </td> -->
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['debit']" />
+                                            <span t-out="loc['debit']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['credit']" />
+                                            <span t-out="loc['credit']" />
                                         </n>
                                     </td>
                                     <td class="text-center">
                                         <n>
-                                            <span t-esc="loc['total_balance']" />
+                                            <span t-out="loc['total_balance']" />
                                         </n>
                                     </td>
                                 </tr>
@@ -362,13 +362,13 @@
                                         <strong>Totals:</strong>
                                     </td>
                                     <td class="text-center">
-                                        <span t-esc="initial_total" />
+                                        <span t-out="initial_total" />
                                     </td>
                                     <td class="text-center">
-                                        <span t-esc="balance_total" />
+                                        <span t-out="balance_total" />
                                     </td>
                                     <td class="text-center">
-                                        <span t-esc="total_balance_total" />
+                                        <span t-out="total_balance_total" />
                                     </td>
                                 </tr>
 
@@ -377,7 +377,7 @@
                                         <strong>Balance Accurate:</strong>
                                     </td>
                                     <td class="text-center">
-                                        <span t-esc="balance_accurate" />
+                                        <span t-out="balance_accurate" />
                                     </td>
                                     
                                 </tr>
@@ -387,7 +387,7 @@
                                         <strong>Balance Advanced:</strong>
                                     </td>
                                     <td class="text-center">
-                                        <span t-esc="balance_advanced" />
+                                        <span t-out="balance_advanced" />
                                     </td>
 
                                 </tr>
@@ -434,7 +434,6 @@
         <field name="model">net.balance.tenants.wiz</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">mm_property_inherit_new.tem_net_balance_ten_id</field>
-        <field name="report_file">mm_property_inherit_new.tem_net_balance_ten_id</field>
         <field name="print_report_name">'Net Balance Tenants'</field>
         <field name="binding_model_id" eval="False" />
         <field name="binding_type">report</field>

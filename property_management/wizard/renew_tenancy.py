@@ -60,7 +60,6 @@ class WizardRenewTenancy(models.TransientModel):
         return {
             'view_mode': 'form',
             'view_id': modid,
-            'view_type': 'form',
             'res_model': 'account.analytic.account',
             'type': 'ir.actions.act_window',
             'target': 'current',

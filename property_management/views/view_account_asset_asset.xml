@@ -8,24 +8,24 @@
             <form string="Property View">
                 <field name="is_property" invisible="1"/>
                 <header>
-                    <button name="open_url" string="Get Location" type="object" icon="fa-location-arrow" colspan="2" class="oe_stat_button"/>
-                    <button name="button_normal" string="Open" type="object"  invisible="state != 'draft'"  icon="fa-folder-open" colspan="2" class="oe_stat_button"/>
-                    <button name="button_close" string="Sale" type="object" invisible="state != 'normal'"  icon="fa-book" class="oe_stat_button"/>
-                    <button name="button_cancel" string="End of Cycle" type="object"  invisible="state not in ['normal','sold','close']"  icon="fa-undo" class="oe_stat_button"/>
-                    <button name="button_draft" string="Set to Available" type="object" invisible="state != 'cancel'"  icon="fa-home" colspan="2" class="oe_stat_button"/>
-                    <button name="set_to_close" invisible="state != 'open'"  string="Set to Close" type="object" icon="fa fa-close" class="oe_stat_button"/>
-                    <button name="set_to_draft" invisible="state != 'open'" string="Set to Draft" type="object" icon="fa-home" colspan="2" class="oe_stat_button"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,book,normal,close,sold,cancle" />
+                    <button name="open_url" string="Get Location" type="object" colspan="2" class="oe_stat_button"/>
+                    <button name="button_normal" string="Open" type="object"  invisible="property_state != 'draft'" colspan="2" class="oe_stat_button"/>
+                    <button name="button_close" string="Sale" type="object" invisible="property_state != 'normal'" class="oe_stat_button"/>
+                    <button name="button_cancel" string="End of Cycle" type="object"  invisible="property_state not in ['normal','sold','close']" class="oe_stat_button"/>
+                    <button name="button_draft" string="Set to Available" type="object" invisible="property_state != 'cancel'" colspan="2" class="oe_stat_button"/>
+                    <button name="action_asset_modify" invisible="state != 'open'" string="Modify Asset" type="object" class="oe_stat_button"/>
+                    <button name="set_to_draft" invisible="state != 'open'" string="Reset Depreciation" type="object" class="oe_stat_button"/>
+                    <field name="property_state" widget="statusbar" statusbar_visible="draft,book,normal,close,sold,cancle" />
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button class="oe_stat_button" colspan="2" name="open_tenancy" type="object" icon="fa-home">
+                        <button class="oe_stat_button" colspan="2" name="open_tenancy" type="object">
                             <field string="Tenancy" name="tenancy_entries_count" widget="statinfo" />
                         </button>
-                        <button class="oe_stat_button" name="open_entries" type="object" icon="fa-bars">
+                        <button class="oe_stat_button" name="open_entries" type="object">
                             <field string="Posted Entries" name="depreciation_entries_count" widget="statinfo"/>
                         </button>
-                        <!-- <button class="oe_stat_button" name="open_entries" type="object" icon="fa-pencil" invisible="entry_count == 0">
+                        <!-- <button class="oe_stat_button" name="open_entries" type="object" invisible="entry_count == 0">
                             <field string="Entries" name="entry_count" widget="statinfo" />
                         </button> -->
                     </div>
@@ -61,8 +61,8 @@
                             <field name="longitude"/>
                             <field name="acquisition_date"/>
                             <field name="prorata_date"/>
-                            <field name="no_of_towers" invisible="parent_id != False"/>
-                            <field name="floor" invisible="parent_id == False"/>
+                            <field name="no_of_towers" invisible="parent_property_id"/>
+                            <field name="floor" invisible="not parent_property_id"/>
                             <field name="gfa_feet"/>
                             <field name="gfa_meter"/>
                             <field name="unit_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
@@ -72,7 +72,7 @@
                             <field name="active" invisible="1"/>
                         </group>
                         <group>
-                            <field name="parent_id" placeholder="Parent Property" domain="[('id','!=',id)]" context="{'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+                            <field name="parent_property_id" placeholder="Parent Property" domain="[('id','!=',id)]" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
                             <field name="type_id" required="1" placeholder="Property Type"/>
                             <field name="property_manager" domain="[('is_manager', '=', True)]" required="1" placeholder="Property Manager"/>
                             <field name="furnished"/>
@@ -88,7 +88,7 @@
                             <field name="company_id" string="Property Management Company" groups="base.group_multi_company"/>
                             <field name="video_url" placeholder="//www.youtube.com/embed/mwuPTI8AT7M?rel=0"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
-                            <field name="no_of_property" invisible="parent_id == False"/>
+                            <field name="no_of_property" invisible="not parent_property_id"/>
                             <field name="simulation" invisible="1"/>
                             <field name="revenue" invisible="1"/>
                         </group>
@@ -103,11 +103,11 @@
                                 </group>
                                 <group>
                                     <field name="method"/>
-                                    <field name="method_progress_factor" invisible="method == 'linear'"  required="method == 'degressive'"/>
+                                    <field name="model_id"/>
                                     <!-- <label for="method_time"/>
                                     <div>
                                         <field name="method_time" class="oe_inline"/>
-                                        <button name="action_asset_modify_new" invisible="state != 'open'" string="Modify Depreciation" type="object" data-hotkey="e" class="oe_highlight"/>
+                                        <button name="action_asset_modify_new" invisible="property_state != 'open'" string="Modify Depreciation" type="object" data-hotkey="e" class="oe_highlight"/>
                     
                                     </div>
                                     <field name="prorata" invisible="method_time == 'end'"/>
@@ -119,31 +119,24 @@
                         </page>
 
                         <page string="Depreciation Board" name="depreciation_move_ids">
-                            <field name="depreciation_move_ids" mode="tree" options="{'reload_whole_on_button': true}" readonly="1">
-                                <tree string="Depreciation Lines" decoration-info="(to_check == False)" create="false">
+                            <field name="depreciation_move_ids" mode="list" options="{'reload_whole_on_button': true}" readonly="1">
+                                <list string="Depreciation Lines" decoration-info="state == 'draft'" create="false">
                                     <field name="date"/>
                                     <field name="name" invisible="1"/>
                                     <field name="asset_depreciated_value" readonly="1"/>
                                     <field name="amount_total"/>
                                     <field name="asset_remaining_value" readonly="1"/>
-                                    <field name="to_check"/>
-                                    <field name="posted_before" invisible="1"/>
-                                    <field name="state" invisible="1"/>
-                                    <!-- <button name="create_move"
-                                            invisible="to_check != False or state != 'draft'" class="fa fa-cog" type="object">
-                                    </button> -->
-                                     <!-- <button name="create_move"
-                                            invisible="move_check != False or parent_state != 'draft'" class="fa fa-cog" type="object">
-                                    </button> -->
-                                </tree>
+<field name="state" invisible="1"/>
+                                    
+                                     
+                                </list>
                                 <form string="Depreciation Lines">
                                     <group>
                                         <group>
                                             <field name="name"/>
                                             <field name="amount_total"/>
                                             <!-- <field name="move_id"/> -->
-                                            <field name="to_check"/>
-                                            <field name="state" invisible="1"/>
+<field name="state" invisible="1"/>
                                         </group>
                                         <group>
                                             <field name="ref"/>
@@ -155,14 +148,14 @@
                                 </form>
                             </field>
 
-                            <button type="object" name="compute_depreciation_board" string="Compute" icon="fa-asterisk" colspan="2" invisible="state == 'close'"/>
+                            <button type="object" name="compute_depreciation_board" string="Compute" colspan="2" invisible="state == 'close'"/>
                         </page>
 
                         <!-- <page string="History" name="history">
                             <separator string="Account History"/>
-                            <newline/>
+                            
                             <field name="account_move_ids" readonly="1">
-                                <tree decoration-info="state == 'draft'" string="Journal Entries">
+                                <list decoration-info="state == 'draft'" string="Journal Entries">
                                     <field name="date"/>
                                     <field name="source"/>
                                     <field name="name"/>
@@ -170,24 +163,24 @@
                                     <field name="partner_id"/>
                                     <field name="journal_id"/>
                                     <field name="amount_residual"/>
-                                    <field name="state"/>
+                                    <field name="property_state"/>
                                     <field name="currency_id" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
  -->
                         <page string="Sub Properties" name="sub_properties">
                             <separator string="Sub Properties" colspan="4"/>
-                            <field name="child_ids" readonly="state != 'draft'">
-                                <tree string="Properties">
+                            <field name="child_property_ids" readonly="property_state != 'draft'">
+                                <list string="Properties">
                                     <field name="name"/>
                                     <!-- <field name="category_id"/> -->
                                     <field name="acquisition_date"/>
                                     <field name="type_id"/>
                                     <field name="furnished"/>
                                     <field name="gross_increase_value"/>
-                                    <field name="state"/>
-                                </tree>
+                                    <field name="property_state"/>
+                                </list>
                             </field>
                             <separator string="Room Details" colspan="4"/>
                             <field name="room_ids" nolabel="1" colspan="4"/>
@@ -195,23 +188,23 @@
 
                         <page name="occupancy" string="Occupancy" readonly="state in ('sold','close')" >
                             <separator string="Occupancy &amp; Sales Income Simulation" colspan="4"/>
-                            <group colspan="4" col="4">
+                            <group>
                                 <field name="simulation_name"/>
                                 <field name="simulation_date"/>
                                 <field name="construction_cost"/>
                             </group>
                             <separator string="Phases" colspan="4"/>
                             <field name="property_phase_ids" nolabel="1" colspan="4" readonly="state in ('sold','close')">
-                                <tree string="Property Phase">
+                                <list string="Property Phase">
                                     <field name="start_date"/>
                                     <field name="end_date"/>
                                     <field name="lease_price"/>
                                     <field name="occupancy_rate"/>
                                     <field name="company_income"/>
                                     <field name="commercial_tax"/>
-                                </tree>
+                                </list>
                                 <form string="Property Phase">
-                                    <group colspan="4" col="4">
+                                    <group>
                                         <field name="start_date"/>
                                         <field name="end_date"/>
                                         <field name="lease_price"/>
@@ -222,7 +215,7 @@
                                 </form>
                             </field>
                             <separator string="Property Performance" colspan="4"/>
-                            <group name="property_performance" colspan="4" col="4">
+                            <group name="property_performance">
                                 <field name="sales_rates"/>
                                 <field name="occupancy_rates"/>
                                 <field name="roi"/>
@@ -232,10 +225,10 @@
                             </group>
                         </page>
 
-                        <!-- <page string="Property Budget" name="property_budget" attrs="{'readonly':[('state','in',('sold','close'))]}">
+                        <!-- <page string="Property Budget" name="property_budget" readonly="property_state in ('sold', 'close')">
                             <separator string="Property Budget" colspan="4"/>
-                            <field name="crossovered_budget_line_property_ids" colspan="4" nolabel="1" attrs="{'readonly':[('state','in',('sold','close'))]}">
-                                <tree string="Budget Lines">
+                            <field name="crossovered_budget_line_property_ids" colspan="4" nolabel="1" readonly="property_state in ('sold', 'close')">
+                                <list string="Budget Lines">
                                     <field name="crossovered_budget_id"/>
                                     <field name="analytic_account_id"/>
                                     <field name="general_budget_id"/>
@@ -246,7 +239,7 @@
                                     <field name="practical_amount" sum="Practical Amount"/>
                                     <field name="theoritical_amount" sum="Theoretical Amount"/>
                                     <field name="percentage"/>
-                                </tree>
+                                </list>
                                 <form string="Budget Lines">
                                     <group>
                                         <group>
@@ -271,18 +264,18 @@
                             </field>
                         </page> -->
 
-                        <!-- <page name="tenancy_history" string="Rents,Rates &amp; Tenancy" attrs="{'readonly':[('state','in',('sold','close'))]}">
-                            <group colspan="2"> -->
+                        <!-- <page name="tenancy_history" string="Rents,Rates &amp; Tenancy" readonly="property_state in ('sold', 'close')">
+                            <group> -->
                                 <!-- <separator string="Property Rent" colspan="4"/> -->
                                 <!-- <group colspan='4' col='4'>
 
                                     <field name="current_tenant_id" invisible="1"/>
                                 </group>
                             </group>
-                            <group colspan="2">
+                            <group>
                                 <separator string="Tenancy Property" colspan="4"/>
                                 <field name="tenancy_property_ids" colspan="4" readonly="1" nolabel="1" context="{'form_view_ref': 'property_management.property_analytic_view_form'}">
-                                    <tree string="Tenancy Property">
+                                    <list string="Tenancy Property">
                                         <field name="name" string="Tenancy Name"/>
                                         <field name="code" string="Code"/>
                                         <field name="tenant_id" string="Tenant Name"/>
@@ -292,7 +285,7 @@
                                         <field name="rent" sum="Total Rent"/>
                                         <field name="deposit" sum="Totoal Deposit"/>
                                         <field name="currency_id" invisible="1"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
                         </page> -->
@@ -300,14 +293,14 @@
                         <page name="utilities" string="Utility,Insurance &amp; Safety Certificate" readonly="state in ('sold','close')">
                             <separator string="Utilities" colspan="4"/>
                             <field name="utility_ids" nolabel="1">
-                                <tree string="Utility" editable="bottom">
+                                <list string="Utility" editable="bottom">
                                     <field name="utility_id" widget="selection"/>
                                     <field name="contact_id"/>
                                     <field name="ref"/>
                                     <field name="issue_date"/>
                                     <field name="expiry_date"/>
                                     <field name="note"/>
-                                </tree>
+                                </list>
                                 <form string="Utility">
                                     <group>
                                         <field name="utility_id" widget="selection"/>
@@ -322,14 +315,14 @@
 
                             <separator string="Safety Certificate" colspan="4"/>
                             <field name="safety_certificate_ids" nolabel="1">
-                                <tree string="Safety Certificate" editable="bottom">
+                                <list string="Safety Certificate" editable="bottom">
                                     <field name="name"/>
                                     <field name="contact_id" widget="selection"/>
                                     <field name="ref"/>
                                     <field name="expiry_date"/>
                                     <field name="ew"/>
                                     <field name="weeks"/>
-                                </tree>
+                                </list>
                                 <form string="Safety Certificate">
                                     <group colspan='4' col='4'>
                                         <field name="name"/>
@@ -341,7 +334,7 @@
                                     </group>
                                 </form>
                             </field>
-                            <group colspan="2">
+                            <group>
                                 <separator string="Property Insurance" colspan="4"/>
                                 <field name="property_insurance_ids" colspan="4" nolabel="1">
                                     <form string="Insurance">
@@ -358,7 +351,7 @@
                                             <field name="contract" filename="doc_name"/>
                                         </group>
                                     </form>
-                                    <tree string="Insurance">
+                                    <list string="Insurance">
                                         <field name="name"/>
                                         <field name="policy_no"/>
                                         <field name="start_date"/>
@@ -369,7 +362,7 @@
                                         <field name="contact"/>
                                         <field name="doc_name" readonly="0" invisible="1"/>
                                         <field name="contract" filename="doc_name"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
                         </page>
@@ -378,13 +371,13 @@
                             <!-- <group> -->
                                 <separator string="Nearest Property" colspan="4"/>
                                 <field name="nearby_ids" nolabel="1">
-                                    <tree editable="bottom">
+                                    <list editable="bottom">
                                         <field name="name"/>
                                         <field name="type"/>
                                         <field name="distance"/>
-                                    </tree>
+                                    </list>
                                     <form string="Documents">
-                                        <group colspan="4" col="4">
+                                        <group>
                                             <field name="name"/>
                                             <field name="distance"/>
                                             <field name="type"/>
@@ -398,13 +391,13 @@
                             <group>
                                 <separator string="Floor Plans" colspan="4"/>
                                 <field name="floor_plans_ids" nolabel="1" colspan="4">
-                                    <tree string="Property Floor Plans">
+                                    <list string="Property Floor Plans">
                                         <field name="photos_description"/>
                                         <field name="doc_name" readonly="0" invisible="1"/>
                                         <field name="photos" widget="binary"/>
-                                    </tree>
+                                    </list>
                                     <form string="Property Floor Plans">
-                                        <group colspan="4">
+                                        <group>
                                             <field name="photos_description"/>
                                             <field name="photos" filename="doc_name" required="1"/>
                                             <field name="doc_name" readonly="0" invisible="1"/>
@@ -415,13 +408,13 @@
                             <group>
                                 <separator string="Photos" colspan="4"/>
                                 <field name="property_photo_ids" nolabel="1" colspan="4">
-                                    <tree string="Photos">
+                                    <list string="Photos">
                                         <field name="photos_description"/>
                                         <field name="doc_name" readonly="0" invisible="1"/>
                                         <field name="photos" widget="binary"/>
-                                    </tree>
+                                    </list>
                                     <form string="Documents">
-                                        <group colspan="4">
+                                        <group>
                                             <field name="photos_description"/>
                                             <field name="photos" filename="doc_name" required="1"/>
                                             <field name="doc_name" readonly="0" invisible="1"/>
@@ -429,21 +422,21 @@
                                     </form>
                                 </field>
                             </group>
-                            <newline/>
+                            
                             <group>
                                 <separator string="Documents" colspan="4"/>
                                 <field name="contract_attachment_ids" nolabel="1" colspan="4">
-                                    <tree string="Documents">
+                                    <list string="Documents">
                                         <field name="name"/>
                                         <field name="expiry_date"/>
                                         <field name="doc_name" readonly="0" invisible="1"/>
                                         <field name="contract_attachment" filename="doc_name"/>
-                                    </tree>
+                                    </list>
                                     <form string="Documents">
-                                        <group colspan="4" col="4">
+                                        <group>
                                             <field name="name" colspan="2"/>
                                             <field name="expiry_date"/>
-                                            <newline/>
+                                            
                                             <field name="contract_attachment" filename="doc_name" required="1"/>
                                             <field name="doc_name" readonly="0" invisible="1"/>
                                         </group>
@@ -452,7 +445,7 @@
                             </group>
                         </page>
                     </notebook>
-                    <newline/>
+                    
                     <separator string="Notes" colspan="2"/>
                     <field name="note" nolabel="1" colspan="2"/>
                 </sheet>
@@ -465,15 +458,15 @@
         <field name="name">property.view.asset.tree</field>
         <field name="model">account.asset</field>
         <field name="arch" type="xml">
-            <tree string="Properties">
+            <list string="Properties">
                 <field name="name"/>
                 <!-- <field name="category_id"/> -->
                 <field name="acquisition_date"/>
                 <field name="type_id"/>
                 <field name="furnished"/>
                 <field name="gross_increase_value"/>
-                <field name="state"/>
-            </tree>
+                <field name="property_state"/>
+            </list>
         </field>
     </record>
 
@@ -482,13 +475,13 @@
         <field name="name">property.view.asset.tree</field>
         <field name="model">account.asset</field>
         <field name="arch" type="xml">
-            <tree string="Properties">
+            <list string="Properties">
                 <field name="name"/>
-                <field name="child_ids"/>
+                <field name="child_property_ids"/>
                 <field name="state_id"/>
                 <field name="city"/>
                 <field name="township"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -498,37 +491,36 @@
         <field name="model">account.asset</field>
         <field name="arch" type="xml">
             <search string="Property View">
-                <filter string="Active" name="active" domain="[('active','=',1)]"/>
-                <filter string="In Active" name="active" domain="[('active','!=',1)]"/>
-                <filter string="Available" name="available" domain="[('state','=','draft')]"/>
-                <filter string="On Lease" name="on_lease" domain="[('state','=','normal')]"/>
-                <filter string="Booked" name="book" domain="[('state','=','book')]"/>
-                <filter string="Cancel" name="cancel" domain="[('state','=','cancel')]"/>
-                <filter string="Sale" name="sale" domain="[('state','=','close')]"/>
-                <filter string="Sold" name="sold" domain="[('state','=','sold')]"/>
-                <filter string="Parent Property" name="property" domain="[('parent_id','=',False)]"/>
-                <filter string="Child Property" name="property" domain="[('parent_id','!=',False)]"/>
                 <field name="name"/>
                 <field name="type_id"/>
-                <field name="parent_id"/>
+                <field name="parent_property_id"/>
                 <field name="furnished"/>
                 <field name="ground_rent"/>
                 <field name="acquisition_date"/>
-                <newline/>
-                <group expand="0" string="Group By..." colspan="4" col="10">
-                    <filter string="Parent Property" name="parentproperty" icon="terp-personal" domain="[]" context="{'group_by':'parent_id'}"/>
-<!--
-                    <filter string="Analytic Account" name="analytic_account_id" icon="terp-personal" domain="[]" context="{'group_by':'analytic_account_id'}"/>
--->
-                    <filter name="property_type" string="Property Type" icon="terp-personal" domain="[]" context="{'group_by':'type_id'}"/>
-                    <filter name="furnish_type" string="Furnish Type" icon="terp-personal" domain="[]" context="{'group_by':'furnished'}"/>
-                    <filter string="State" name="grpstate" icon="terp-personal" domain="[]" context="{'group_by':'state'}"/>
-                    <filter string="Country" name="country" icon="terp-personal" domain="[]" context="{'group_by':'country_id'}"/>
-                    <filter name="acquisition_date" string="Date" context="{'group_by':'acquisition_date'}"/>
-                    <filter name="property_sale_rent" string="Property For Sale/Rent" context="{'group_by':'property_sale_rent'}"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Inactive" name="filter_inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Available" name="available" domain="[('property_state', '=', 'draft')]"/>
+                <filter string="On Lease" name="on_lease" domain="[('property_state', '=', 'normal')]"/>
+                <filter string="Booked" name="book" domain="[('property_state', '=', 'book')]"/>
+                <filter string="Cancel" name="cancel" domain="[('property_state', '=', 'cancel')]"/>
+                <filter string="Sale" name="sale" domain="[('property_state', '=', 'close')]"/>
+                <filter string="Sold" name="sold" domain="[('property_state', '=', 'sold')]"/>
+                <separator/>
+                <filter string="Parent Property" name="filter_parent_property" domain="[('parent_property_id', '=', False)]"/>
+                <filter string="Child Property" name="filter_child_property" domain="[('parent_property_id', '!=', False)]"/>
+                <group>
+                    <filter string="Parent Property" name="groupby_parent_property" context="{'group_by': 'parent_property_id'}"/>
+                    <filter name="groupby_property_type" string="Property Type" context="{'group_by': 'type_id'}"/>
+                    <filter name="groupby_furnish_type" string="Furnish Type" context="{'group_by': 'furnished'}"/>
+                    <filter string="Status" name="groupby_property_state" context="{'group_by': 'property_state'}"/>
+                    <filter string="Country" name="groupby_country" context="{'group_by': 'country_id'}"/>
+                    <filter name="groupby_acquisition_date" string="Date" context="{'group_by': 'acquisition_date'}"/>
+                    <filter name="groupby_property_sale_rent" string="Property For Sale/Rent" context="{'group_by': 'property_sale_rent'}"/>
                 </group>
-                <searchpanel view_types="kanban,tree">
-                    <field name="parent_id" filter_domain="[('child_ids', '!=', False)]"/>
+                <searchpanel view_types="kanban,list">
+                    <field name="parent_property_id" filter_domain="[('child_property_ids', '!=', False)]"/>
                 </searchpanel>
             </search>
         </field>
@@ -539,110 +531,50 @@
         <field name="name">Property Asset Kanban</field>
         <field name="model">account.asset</field>
         <field name="arch" type="xml">
-            <kanban edit="false" quick_create="false" records_draggable="false" default_group_by="state">
-                <field name="state"/>
+            <kanban edit="false" quick_create="false" records_draggable="false" default_group_by="property_state">
+                <field name="property_state"/>
                 <field name="color"/>
                 <field name="name"/>
                 <field name="id"/>
-                <field name="parent_id"/>
+                <field name="parent_property_id"/>
                 <field name="type_id"/>
                 <field name="furnished"/>
+                <field name="street"/>
                 <field name="country_id"/>
                 <field name="state_id"/>
-                 <field name="image"/>
+                <field name="image"/>
                 <field name="city"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_vignette oe_semantic_html_override oe_kanban_card oe_kanban_project oe_kanban_global_click">
-                            <table width="100%">
-                                <tr>
-                                    <td width="30%">
-                                        <a type="open">
-                                            <t t-if="record.image">
-                                                <div class="o_kanban_image">
-                                                    <img t-att-alt="record.name.raw_value" t-att-src="kanban_image('account.asset', 'image', record.id.value)" style="width:100% !important;height:150% !important;"/>
-                                                </div>
-                                            </t>
-                                            <t t-else="">
-                                                <div class="o_kanban_image">
-                                                    <img t-att-alt="record.name.raw_value" t-att-src='_s + "/base/static/img/company_image.png"' style="width:100% !important;height:150% !important;"/>
-                                                </div>
-                                            </t>
-                                        </a>
-                                    </td>
-                                    <td width="67%">
-                                        <div class="oe_kanban_details">
-                                            <h5 class="oe_partner_heading" style="padding-right: 20px;">
-                                                <a type="open">
-                                                    <field name="name"/>
-                                                </a>
-                                            </h5>
-                                            <ul>
-                                                <li t-if="record.type_id.raw_value ">
-                                                    <b>Type :
-                                                    </b>
-                                                    <field name="type_id"/>
-                                                </li>
-                                                <li t-if="record.furnished.raw_value">
-                                                    <b>Furnishing :
-                                                    </b>
-                                                    <field name="furnished"/>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </td>
-                                    <td width="3%">
-                                        <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_card oe_kanban_global_click">
-                                            <div class="o_dropdown_kanban dropdown" groups="base.group_user">
-                                                <a class="dropdown-toggle btn" role="button" data-toggle="dropdown" href="#">
-                                                    <span title="menu_toggle" class="fa fa-bars fa-lg"/>
-                                                </a>
-                                                <ul class="dropdown-menu" role="menu" aria-labelledby="dLabel">
-                                                    <t t-if="widget.editable">
-                                                        <li>
-                                                            <a type="edit">Edit</a>
-                                                        </li>
-                                                    </t>
-                                                    <t t-if="widget.deletable">
-                                                        <li>
-                                                            <a type="delete">Delete</a>
-                                                        </li>
-                                                    </t>
-                                                    <t>
-                                                        <li>
-                                                            <a name="create_tenancy" type="object">Create Tenancy</a>
-                                                        </li>
-                                                    </t>
-                                                    <li>
-                                                        <ul class="oe_kanban_colorpicker" data-field="color"/>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-                                        <ul>
-                                            <li style="margin-top:1px;">
-                                                <b>Address :
-                                                </b>
-                                            </li>
-                                            <li t-if="record.street.raw_value">
-                                                <field name="street"/>
-                                            </li>
-                                            <li t-if="record.state_id.raw_value and record.city.raw_value and record.country_id.raw_value">
-                                                <field name="city"/>
-                                                ,
-                                                <field name="state_id"/>
-                                                ,
-                                                <field name="country_id"/>
-                                            </li>
-                                        </ul>
-                                    </td>
-                                </tr>
-                            </table>
+                    <t t-name="menu" groups="base.group_user">
+                        <a role="menuitem" type="open" class="dropdown-item">Open</a>
+                        <a role="menuitem" name="create_tenancy" type="object" class="dropdown-item">Create Tenancy</a>
+                        <div role="menuitem" class="dropdown-item-text">
+                            <field name="color" widget="kanban_color_picker"/>
                         </div>
+                    </t>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image" widget="image" alt="Property" class="o_image_64_contain"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div t-if="record.type_id.raw_value" class="text-muted">
+                                Type: <field name="type_id"/>
+                            </div>
+                            <div t-if="record.furnished.raw_value" class="text-muted">
+                                Furnishing: <field name="furnished"/>
+                            </div>
+                            <div class="mt-1 small">
+                                <div t-if="record.street.raw_value"><field name="street"/></div>
+                                <div t-if="record.city.raw_value or record.state_id.raw_value or record.country_id.raw_value">
+                                    <field name="city"/>
+                                    <t t-if="record.city.raw_value and record.state_id.raw_value">, </t>
+                                    <field name="state_id"/>
+                                    <t t-if="(record.city.raw_value or record.state_id.raw_value) and record.country_id.raw_value">, </t>
+                                    <field name="country_id"/>
+                                </div>
+                            </div>
+                        </main>
                     </t>
                 </templates>
             </kanban>
@@ -675,8 +607,8 @@
     <record id="action_property_assets_view" model="ir.actions.act_window">
         <field name="name">Property</field>
         <field name="res_model">account.asset</field>
-        <!-- <field name="view_mode">kanban,tree,form,pivot</field> -->
-        <field name="view_mode">kanban,tree,form</field>
+        <!-- <field name="view_mode">kanban,list,form,pivot</field> -->
+        <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="property_management.view_account_asset_search"/>
         <field name="context">{'search_default_grpstate':1, 'default_is_property': True,}</field>
         <field name="domain">[('is_property', '=', True)]</field>
@@ -698,7 +630,7 @@
     <!--Action for Property Tenancy Tree -->
     <record id="action_property_asset_tree_view" model="ir.actions.act_window.view">
         <field eval="2" name="sequence"/>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="view_id" ref="property_view_asset_tree"/>
         <field name="act_window_id" ref="action_property_assets_view"/>
     </record>
@@ -725,15 +657,15 @@
         <field name="model">account.asset</field>
         <field name="field_parent">child_ids</field>
         <field name="arch" type="xml">
-            <tree string="Properties" create="false">
+            <list string="Properties" create="false">
                 <field name="name"/>
                  <field name="category_id"/>
                 <field name="type_id"/>
                 <field name="acquisition_date"/>
                 <field name="furnished"/>
                 <field name="gross_increase_value"/>
-                <field name="state"/>
-            </tree>
+                <field name="property_state"/>
+            </list>
         </field>
     </record> -->
 
@@ -741,15 +673,15 @@
         <field name="name">view.account.asset.hirarch.tree</field>
         <field name="model">account.asset</field>
         <field name="arch" type="xml">
-            <tree string="Properties" create="false" editable="bottom">
+            <list string="Properties" create="false" editable="bottom">
                 <field name="name"/>
                 <!-- <field name="category_id"/> -->
                 <field name="type_id"/>
                 <field name="acquisition_date"/>
                 <field name="furnished"/>
                 <field name="gross_increase_value"/>
-                <field name="state"/>
-            </tree>
+                <field name="property_state"/>
+            </list>
         </field>
     </record>
 
@@ -757,10 +689,10 @@
     <record id="action_create_hierarchy_property_id" model="ir.actions.act_window">
         <field name="name">Property Hierarchy</field>
         <field name="res_model">account.asset</field>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="view_id" ref="view_account_asset_hirarch_tree"/>
         <field name="search_view_id" ref="property_management.view_account_asset_search"/>
-        <field name="domain">[('parent_id','!=',False)]</field>
+        <field name="domain">[('parent_property_id','!=',False)]</field>
         <field name="context">{'search_default_parentproperty':1}</field>
     </record>
 

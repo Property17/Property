@@ -21,7 +21,7 @@
                 <separator />
                 <field name="name"/>
                 <field name="type_id"/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter string="Property" name="Property" context="{'group_by':'name'}"/>
                     <separator/>
                     <filter string="Purchase Month" name="month" context="{'group_by':'date:month'}"/>

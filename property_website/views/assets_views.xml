@@ -1,27 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_account_asset_asset_form_inherite" model="ir.ui.view">
         <field name="name">account.asset.form.inherit</field>
         <field name="model">account.asset</field>
         <field name="inherit_id" ref="property_management.property_asset_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='property_photo_ids']/tree" position="inside">
+            <xpath expr="//field[@name='property_photo_ids']//list" position="inside">
                 <field name="secondary_photo"/>
             </xpath>
-            <xpath expr="//field[@name='property_photo_ids']/form/group" position="inside">
+            <xpath expr="//field[@name='property_photo_ids']//form//group" position="inside">
                 <field name="secondary_photo"/>
             </xpath>
-             <page name='photos' position='inside'>
-                <group col='4' colspan='4'>
+            <page name="photos" position="inside">
+                <group>
                     <field name="cover_photos" filename="doc_name"/>
                 </group>
             </page>
             <xpath expr="//notebook" position="inside">
-                <page string='Suggested Properties'>
+                <page string="Suggested Properties">
                     <separator string="Suggested Properties" colspan="4"/>
-                    <field name="suggested_property_ids" nolabel="1" widget="one2many">
-                        <tree string="Properties" editable="true">
+                    <field name="suggested_property_ids" nolabel="1">
+                        <list string="Properties" editable="bottom">
                             <field name="other_property_id"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

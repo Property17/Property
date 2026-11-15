@@ -6,7 +6,7 @@
 		<field name="model">crm.make.sale.wiz</field>
 		<field name="arch" type="xml">
 			<form string="Convert to Quotation">
-				<group col="4">
+				<group>
 					<field name="partner_id" required="1"/>
 					<field name="close"/>
 				</group>

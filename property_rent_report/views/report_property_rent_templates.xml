@@ -39,7 +39,7 @@
                                                     <b>Receipt#:</b>
                                                 </td>
                                                 <td width="20%" style="border-bottom: 1px solid #000000;" align="center">
-                                                    <span t-esc="o.name"/>
+                                                    <span t-out="o.name"/>
                                                 </td>
                                             </tr>
 
@@ -140,7 +140,7 @@
                                                                 </b>
                                                             </td>
                                                             <td width="50%" style="border: 1px solid #000000; padding: 5px;">
-                                                                <span t-esc="get_amount(o)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                                                <span t-out="get_amount(o)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -150,7 +150,7 @@
                                                                 </b>
                                                             </td>
                                                             <td width="50%" style="border: 1px solid #000000; padding: 5px;">
-                                                                <span t-esc="get_amount_due(o)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                                                <span t-out="get_amount_due(o)" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                             </td>
                                                         </tr>
                                                     </table>

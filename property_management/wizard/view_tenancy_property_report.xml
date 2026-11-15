@@ -8,7 +8,7 @@
 			<form string="Tenancy by Property report">
 				<separator string="Tenancy By Property" colspan="4"/>
 				<group>
-					<field name="property_id" context="{'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+					<field name="property_id" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
 				</group>
 				<group>
                     <label for="start_date" string="Dates"/>
@@ -20,10 +20,10 @@
                     </div>
                 </group>
 				<footer>
-					<button special="cancel" string="Cancel" icon="fa-times-circle" class="oe_highlight"/>
-					<button name="print_report" string="Print" icon="fa-print" type="object" class="oe_highlight"/>
-					<!-- <button name="open_tenancy_by_property_gantt" string="Gantt" icon="fa-th" type="object" class="oe_highlight"/-->
-					<button name="open_tenancy_by_property_tree" icon="fa-list-alt" string="Table View" type="object" class="oe_highlight"/>
+					<button special="cancel" string="Cancel" class="oe_highlight"/>
+					<button name="print_report" string="Print" type="object" class="oe_highlight"/>
+					<!-- <button name="open_tenancy_by_property_gantt" string="Gantt" type="object" class="oe_highlight"/-->
+					<button name="open_tenancy_by_property_tree" string="Table View" type="object" class="oe_highlight"/>
 				</footer>
 			</form>
 		</field>

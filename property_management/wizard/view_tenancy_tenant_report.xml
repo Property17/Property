@@ -20,10 +20,10 @@
                     </div>
                 </group>
 				<footer>
-					<button special="cancel" string="Cancel" icon="fa-times-circle" class="oe_highlight"/>
-					<button name="print_report" string="Print" icon="fa-print" type="object" class="oe_highlight"/>
-					<!-- <button name="open_tanancy_tenant_gantt_view" string="Gantt" icon="fa-th" type="object" class="oe_highlight"/-->
-					<button name="open_tanancy_tenant_tree_view" icon="fa-list-alt" string="Table View" type="object" class="oe_highlight"/>
+					<button special="cancel" string="Cancel" class="oe_highlight"/>
+					<button name="print_report" string="Print" type="object" class="oe_highlight"/>
+					<!-- <button name="open_tanancy_tenant_gantt_view" string="Gantt" type="object" class="oe_highlight"/-->
+					<button name="open_tanancy_tenant_tree_view" string="Table View" type="object" class="oe_highlight"/>
 				</footer>
 			</form>
 		</field>

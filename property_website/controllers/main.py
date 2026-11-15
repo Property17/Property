@@ -40,11 +40,11 @@ class WebsiteHomepage(Website):
         partner = request.env.user.partner_id
         saved_assets = partner.sudo().fav_assets_ids
         lease_properties = request.env[
-            'account.asset'].sudo().search([('state', '=', 'draft'),
+            'account.asset'].sudo().search([('property_state', '=', 'draft'),
                                             ('property_sale_rent', '=', 'rent')],
                                            order='id desc', limit=4)
         sale_properties = request.env[
-            'account.asset'].sudo().search([('state', '=', 'close'),
+            'account.asset'].sudo().search([('property_state', '=', 'close'),
                                             ('property_sale_rent', '=', 'sale')],
                                            order='id desc', limit=4)
         property_types = request.env['property.type'].sudo().search([])
@@ -86,7 +86,7 @@ class PaypalController(PaypalController):
         if reference:
             tx = request.registry['payment.transaction'].search(
                 [('reference', '=', reference)])
-        paypal_urls = request.registry['payment.acquirer']._get_paypal_urls(
+        paypal_urls = request.registry['payment.provider']._get_paypal_urls(
             tx and tx.acquirer_id and tx.acquirer_id.environment or 'prod')
         validate_url = paypal_urls['paypal_form_url']
         resp = requests.post(validate_url, data=werkzeug.url_encode(new_post))
@@ -116,7 +116,7 @@ class PaypalController(PaypalController):
             str(datetime.now().strftime("%Y-%m-%d_%H:%M:%S"))
         # Create new transaction in odoo
         new_transaction_id = request.env['payment.transaction'].create({
-            'acquirer_id': request.env['payment.acquirer'].search([('name', '=', 'Paypal')])[0],
+            'acquirer_id': request.env['payment.provider'].search([('name', '=', 'Paypal')])[0],
             'type': 'form',
             'amount': float(post.get('mc_gross')),
             'currency_id': request.env['res.currency'].search([('name', '=', str(post.get('mc_currency')))])[0],
@@ -148,10 +148,10 @@ class PropertyWebsite(http.Controller):
         if 'rent_sale_type' in post:
             domain += [('property_sale_rent', '=', post.get('rent_sale_type'))]
             if post.get('rent_sale_type') == 'sale':
-                domain += [('state', '=', 'close')]
+                domain += [('property_state', '=', 'close')]
             else:
-                domain += [('state', '=', 'draft')]
-            domain += [('state', '=', 'draft')]
+                domain += [('property_state', '=', 'draft')]
+            domain += [('property_state', '=', 'draft')]
         property_type_list = []
         if post.get('type_id'):
             property_type_list = ast.literal_eval(post.get('type_id'))
@@ -303,7 +303,7 @@ class PropertyWebsite(http.Controller):
         PPP = 9 #property per page
         partner = request.env.user.partner_id
         saved_assets = partner.sudo().fav_assets_ids
-        domain = [('state', '=', 'draft')]
+        domain = [('property_state', '=', 'draft')]
         values = {}
         asset_obj = request.env['account.asset']
         lease_count = asset_obj.sudo().search_count(domain)
@@ -470,8 +470,7 @@ class PropertyWebsite(http.Controller):
     
     @http.route(['/sale'], type='http', auth="public", website=True)
     def sell_properties_onload(self, **kwargs):
-        account_asset_sold = request.env['account.asset'].search([(
-        'state', '=', 'sold')], limit=6, order='write_date desc')
+        account_asset_sold = request.env['account.asset'].search([('property_state', '=', 'sold')], limit=6, order='write_date desc')
         countries = request.env['res.country'].search([])
         partner = request.env.user.partner_id
         saved_assets = partner.sudo().fav_assets_ids

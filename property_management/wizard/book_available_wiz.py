@@ -14,4 +14,4 @@ class BookAvailableWiz(models.TransientModel):
         asset_rec = self.env['account.asset'].browse(
             self._context.get('active_id'))
         if asset_rec and asset_rec.state in ('book', 'normal', 'close', 'sold'):
-            asset_rec.write({'state': 'draft', 'property_manager': False})
+            asset_rec.write({'property_state': 'draft', 'property_manager': False})

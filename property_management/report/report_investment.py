@@ -9,7 +9,7 @@ class InvestmentAnalysisReport(models.Model):
     _auto = False
 
     active = fields.Boolean('Active')
-    parent_id = fields.Many2one('account.asset', 'Parent Property')
+    parent_property_id = fields.Many2one('account.asset', 'Parent Property')
     type_id = fields.Many2one('property.type', 'Property Type')
     date = fields.Date('Purchase Date')
     purchase_price = fields.Float('Purchase Price')
@@ -17,8 +17,8 @@ class InvestmentAnalysisReport(models.Model):
     name = fields.Char('Property Name')
 
     def init(self):
-        tools.drop_view_if_exists(self._cr, 'investment_analysis_report')
-        self._cr.execute(
+        tools.drop_view_if_exists(self.env.cr, 'investment_analysis_report')
+        self.env.cr.execute(
             """CREATE or REPLACE VIEW investment_analysis_report as
-            SELECT id, name, active, type_id, parent_id, original_value, date, 
+            SELECT id, name, active, type_id, parent_property_id, original_value, date, 
             roi FROM account_asset""")

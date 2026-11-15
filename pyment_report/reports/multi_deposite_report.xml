@@ -69,19 +69,19 @@
                                                 رقم الايصال
                                             </th>
                                             <td style="text-align: right;width:17%;">
-                                                <span t-esc="doc1['name']"/>
+                                                <span t-out="doc1['name']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;width:12%;">
                                                 رقم العقد
                                             </th>
                                             <td style="text-align: right;width:22%;">
-                                                <span t-esc="doc1['contract_no']"/>
+                                                <span t-out="doc1['contract_no']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;width:16%;">
                                                 تاريخ الاستحقاق
                                             </th>
                                             <td style="text-align: right;width:18%;">
-                                                <span t-esc="doc1['invoice_date']"/>
+                                                <span t-out="doc1['invoice_date']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -89,13 +89,13 @@
                                                 رقم الوحدة
                                             </th>
                                             <td colspan="3" style="text-align: right;">
-                                                <span t-esc="doc1['properitis']" />
+                                                <span t-out="doc1['properitis']" />
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 الرقم الالي
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['auto_add_no']"/>
+                                                <span t-out="doc1['auto_add_no']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -103,7 +103,7 @@
                                                 وصلنا من السيد
                                             </th>
                                             <td colspan="5" style="text-align: right;">
-                                                <span t-esc="doc1['partner_id']"/>
+                                                <span t-out="doc1['partner_id']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -119,18 +119,18 @@
                                                 المبلغ المدفوع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['amount_paid']"/>
-                                                <span t-esc="doc1['currency_id']"/>
+                                                <span t-out="doc1['amount_paid']"/>
+                                                <span t-out="doc1['currency_id']"/>
                                             </td>
                                             <td colspan="2" style="text-align: right;">
-                                                <span t-esc="doc1['num_word']"/>
+                                                <span t-out="doc1['num_word']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 قيمة التأمين
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['rent']"/>
-                                                <span t-esc="doc1['currency_id']"/>
+                                                <span t-out="doc1['rent']"/>
+                                                <span t-out="doc1['currency_id']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -138,22 +138,22 @@
                                                 تاريخ الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['paid_date']"/>
+                                                <span t-out="doc1['paid_date']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 طريقة الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['payment_method_line_id']" />
+                                                <span t-out="doc1['payment_method_line_id']" />
                                             </td>
                                         <!-- <td style="text-align: right;">
-                                                <span t-esc="doc1['payment_journal_id']" />
+                                                <span t-out="doc1['payment_journal_id']" />
                                             </td> -->
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 تفاصيل الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['cheque_detail']"/>
+                                                <span t-out="doc1['cheque_detail']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -161,7 +161,7 @@
                                                 اسم المحصل
                                             </th>
                                             <td colspan="3" style="text-align: right;">
-                                                <span t-esc="doc1['invoice_user_id']" />
+                                                <span t-out="doc1['invoice_user_id']" />
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 التوقيع / الختم
@@ -193,10 +193,10 @@
                                         </tr>
                                     </table>
                                     <div style="text-align: right;direction: ltr;">
-                                        <span t-esc="doc1['property_manager']"/>
+                                        <span t-out="doc1['property_manager']"/>
                                         <br/>
-                                        <span t-esc="doc1['company_st']"/>-<span t-esc="doc1['company_st2']"/>-<span t-esc="doc1['company_city']"/>-
-                                        <span t-esc="doc1['country_name']"/>
+                                        <span t-out="doc1['company_st']"/>-<span t-out="doc1['company_st2']"/>-<span t-out="doc1['company_city']"/>-
+                                        <span t-out="doc1['country_name']"/>
                                     </div>
                                     <table style="text-align: center;width:100%;border:1px solid #ffffff;">
                                         <tr>
@@ -211,19 +211,19 @@
                                                 رقم الايصال
                                             </th>
                                             <td style="text-align: right;width:17%;">
-                                                <span t-esc="doc1['name']"/>
+                                                <span t-out="doc1['name']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;width:12%;">
                                                 رقم العقد
                                             </th>
                                             <td style="text-align: right;width:22%;">
-                                                <span t-esc="doc1['contract_no']"/>
+                                                <span t-out="doc1['contract_no']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;width:16%;">
                                                 تاريخ الاستحقاق
                                             </th>
                                             <td style="text-align: right;width:18%;">
-                                                <span t-esc="doc1['invoice_date']"/>
+                                                <span t-out="doc1['invoice_date']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -231,13 +231,13 @@
                                                 رقم الوحدة
                                             </th>
                                             <td colspan="3" style="text-align: right;">
-                                                <span t-esc="doc1['properitis']" />
+                                                <span t-out="doc1['properitis']" />
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 الرقم الالي
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['auto_add_no']"/>
+                                                <span t-out="doc1['auto_add_no']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -245,7 +245,7 @@
                                                 وصلنا من السيد
                                             </th>
                                             <td colspan="5" style="text-align: right;">
-                                                <span t-esc="doc1['partner_id']"/>
+                                                <span t-out="doc1['partner_id']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -261,18 +261,18 @@
                                                 المبلغ المدفوع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['amount_paid']"/>
-                                                <span t-esc="doc1['currency_id']"/>
+                                                <span t-out="doc1['amount_paid']"/>
+                                                <span t-out="doc1['currency_id']"/>
                                             </td>
                                             <td colspan="2" style="text-align: right;">
-                                                <span t-esc="doc1['num_word']"/>
+                                                <span t-out="doc1['num_word']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 قيمة التأمين
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['rent']"/>
-                                                <span t-esc="doc1['currency_id']"/>
+                                                <span t-out="doc1['rent']"/>
+                                                <span t-out="doc1['currency_id']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -280,22 +280,22 @@
                                                 تاريخ الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['paid_date']"/>
+                                                <span t-out="doc1['paid_date']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 طريقة الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['payment_method_line_id']" />
+                                                <span t-out="doc1['payment_method_line_id']" />
                                             </td>
                                         <!-- <td style="text-align: right;">
-                                            <span t-esc="doc1['journal_id']" />
+                                            <span t-out="doc1['journal_id']" />
                                         </td> -->
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 تفاصيل الدفع
                                             </th> 
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['cheque_detail']"/>
+                                                <span t-out="doc1['cheque_detail']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -303,7 +303,7 @@
                                                 اسم المحصل
                                             </th>
                                             <td colspan="3" style="text-align: right;">
-                                                <span t-esc="doc1['invoice_user_id']" />
+                                                <span t-out="doc1['invoice_user_id']" />
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 التوقيع / الختم
@@ -335,10 +335,10 @@
                                         </tr>
                                     </table>
                                     <div style="text-align: right;direction: ltr;">
-                                        <span t-esc="doc1['property_manager']"/>
+                                        <span t-out="doc1['property_manager']"/>
                                         <br/>
-                                        <span t-esc="doc1['company_st']"/>-<span t-esc="doc1['company_st2']"/>-<span t-esc="doc1['company_city']"/>-
-                                        <span t-esc="doc1['country_name']"/>
+                                        <span t-out="doc1['company_st']"/>-<span t-out="doc1['company_st2']"/>-<span t-out="doc1['company_city']"/>-
+                                        <span t-out="doc1['country_name']"/>
                                     </div>
                                     <table style="text-align: center;width:100%;border:1px solid #ffffff;">
                                         <tr>
@@ -353,19 +353,19 @@
                                                 رقم الايصال
                                             </th>
                                             <td style="text-align: right;width:17%;">
-                                                <span t-esc="doc1['name']"/>
+                                                <span t-out="doc1['name']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;width:12%;">
                                                 رقم العقد
                                             </th>
                                             <td style="text-align: right;width:22%;">
-                                                <span t-esc="doc1['contract_no']"/>
+                                                <span t-out="doc1['contract_no']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;width:16%;">
                                                 تاريخ الاستحقاق
                                             </th>
                                             <td style="text-align: right;width:18%;">
-                                                <span t-esc="doc1['invoice_date']"/>
+                                                <span t-out="doc1['invoice_date']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -373,13 +373,13 @@
                                                 رقم الوحدة
                                             </th>
                                             <td colspan="3" style="text-align: right;">
-                                                <span t-esc="doc1['properitis']" />
+                                                <span t-out="doc1['properitis']" />
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 الرقم الالي
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['auto_add_no']"/>
+                                                <span t-out="doc1['auto_add_no']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -387,7 +387,7 @@
                                                 وصلنا من السيد
                                             </th>
                                             <td colspan="5" style="text-align: right;">
-                                                <span t-esc="doc1['partner_id']"/>
+                                                <span t-out="doc1['partner_id']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -403,18 +403,18 @@
                                                 المبلغ المدفوع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['amount_paid']"/>
-                                                <span t-esc="doc1['currency_id']"/>
+                                                <span t-out="doc1['amount_paid']"/>
+                                                <span t-out="doc1['currency_id']"/>
                                             </td>
                                             <td colspan="2" style="text-align: right;">
-                                                <span t-esc="doc1['num_word']"/>
+                                                <span t-out="doc1['num_word']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 قيمة التأمين
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['rent']"/>
-                                                <span t-esc="doc1['currency_id']"/>
+                                                <span t-out="doc1['rent']"/>
+                                                <span t-out="doc1['currency_id']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -422,22 +422,22 @@
                                                 تاريخ الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['paid_date']"/>
+                                                <span t-out="doc1['paid_date']"/>
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 طريقة الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['payment_method_line_id']" />
+                                                <span t-out="doc1['payment_method_line_id']" />
                                             </td>
                                             <!-- <td style="text-align: right;">
-                                                <span t-esc="doc1['journal_id']"/>
+                                                <span t-out="doc1['journal_id']"/>
                                             </td> -->
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 تفاصيل الدفع
                                             </th>
                                             <td style="text-align: right;">
-                                                <span t-esc="doc1['cheque_detail']"/>
+                                                <span t-out="doc1['cheque_detail']"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -445,7 +445,7 @@
                                                 اسم المحصل
                                             </th>
                                             <td colspan="3" style="text-align: right;">
-                                                <span t-esc="doc1['invoice_user_id']" />
+                                                <span t-out="doc1['invoice_user_id']" />
                                             </td>
                                             <th style="background-color:#D8D8D8;text-align: right;">
                                                 التوقيع / الختم

@@ -1,27 +1,24 @@
 # Copyright (C) 2017 Creu Blanca
 # Copyright 2021 ForgeFlow S.L.
-# License AGPL-3.0 or later (https://www.gnuorg/licenses/agpl.html).
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
 import json
 import logging
 
 from werkzeug.urls import url_decode
 
-from odoo.http import (
-    content_disposition,
-    request,
-    route,
-    serialize_exception as _serialize_exception,
-)
+from odoo.http import request, route
+from odoo.http.dispatcher import serialize_exception as _serialize_exception
+from odoo.http.stream import content_disposition
 from odoo.tools import html_escape
 from odoo.tools.safe_eval import safe_eval, time
 
-from odoo.addons.web.controllers import main as report
+from odoo.addons.web.controllers.report import ReportController
 
 _logger = logging.getLogger(__name__)
 
 
-class ReportController(report.ReportController):
+class ReportControllerXlsx(ReportController):
     @route()
     def report_routes(self, reportname, docids=None, converter=None, **data):
         if converter == "xlsx":
@@ -38,18 +35,15 @@ class ReportController(report.ReportController):
             xlsxhttpheaders = [
                 (
                     "Content-Type",
-                    "application/vnd.openxmlformats-"
-                    "officedocument.spreadsheetml.sheet",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 ),
                 ("Content-Length", len(xlsx)),
             ]
             return request.make_response(xlsx, headers=xlsxhttpheaders)
-        return super(ReportController, self).report_routes(
-            reportname, docids, converter, **data
-        )
+        return super().report_routes(reportname, docids, converter, **data)
 
     @route()
-    def report_download(self, data, context=None):
+    def report_download(self, data, context=None, token=None, readonly=True):
         requestcontent = json.loads(data)
         url, report_type = requestcontent[0], requestcontent[1]
         if report_type == "xlsx":
@@ -60,27 +54,21 @@ class ReportController(report.ReportController):
                 if "/" in reportname:
                     reportname, docids = reportname.split("/")
                 if docids:
-                    # Generic report:
                     response = self.report_routes(
                         reportname, docids=docids, converter="xlsx", context=context
                     )
                 else:
-                    # Particular report:
-                    data = dict(
-                        url_decode(url.split("?")[1]).items()
-                    )  # decoding the args represented in JSON
-                    if "context" in data:
-                        context, data_context = json.loads(context or "{}"), json.loads(
-                            data.pop("context")
+                    data_args = dict(url_decode(url.split("?")[1]).items())
+                    if "context" in data_args:
+                        context_obj, data_context = json.loads(context or "{}"), json.loads(
+                            data_args.pop("context")
                         )
-                        context = json.dumps({**context, **data_context})
+                        context = json.dumps({**context_obj, **data_context})
                     response = self.report_routes(
-                        reportname, converter="xlsx", context=context, **data
+                        reportname, converter="xlsx", context=context, **data_args
                     )
 
-                report = request.env["ir.actions.report"]._get_report_from_name(
-                    reportname
-                )
+                report = request.env["ir.actions.report"]._get_report_from_name(reportname)
                 filename = "%s.%s" % (report.name, "xlsx")
 
                 if docids:
@@ -101,4 +89,4 @@ class ReportController(report.ReportController):
                 se = _serialize_exception(e)
                 error = {"code": 200, "message": "Odoo Server Error", "data": se}
                 return request.make_response(html_escape(json.dumps(error)))
-        return super(ReportController, self).report_download(data, context)
+        return super().report_download(data, context=context, token=token, readonly=readonly)

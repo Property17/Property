@@ -2,7 +2,7 @@
 
 {
     'name': 'Property Maintenance',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'author': 'Serpent Consulting Services Pvt. Ltd.',
     'summary': """
@@ -19,7 +19,7 @@
     'depends': ['property_management','base','maintenance'],
     'data': [
         'security/maint_security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'data/maintenanse_data_stage.xml',
         'data/mail_maintenance_template.xml',
         'views/asset_management_view.xml',

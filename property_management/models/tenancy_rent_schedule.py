@@ -161,7 +161,6 @@ class TenancyRentSchedule(models.Model):
             inv_form_id = self.env.ref('account.view_move_form').id
 
         return {
-            'view_type': 'form',
             'view_id': inv_form_id,
             'view_mode': 'form',
             'res_model': 'account.move',
@@ -192,7 +191,6 @@ class TenancyRentSchedule(models.Model):
             api.multi
         """
         return {
-            'view_type': 'form',
             'view_id': self.env.ref('account.view_move_form').id,
             'view_mode': 'form',
             'res_model': 'account.move',

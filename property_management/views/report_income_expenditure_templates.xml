@@ -68,6 +68,5 @@
 		<field name="model">account.asset</field>
 		<field name="report_type">qweb-pdf</field>
 		<field name="report_name">property_management.report_income_expenditure</field>
-		<field name="report_file">property_management.report_income_expenditure</field>
 	</record>
 </odoo>

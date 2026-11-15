@@ -20,9 +20,9 @@
         <field name="name">request.type.tree</field>
         <field name="model">request.type</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -46,9 +46,9 @@
         <field name="name">case.type.tree</field>
         <field name="model">case.type</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -72,9 +72,9 @@
         <field name="name">lawyer.office.tree</field>
         <field name="model">lawyer.office</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
-            </tree>
+            </list>
         </field>
     </record>
 

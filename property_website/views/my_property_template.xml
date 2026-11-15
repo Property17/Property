@@ -1,7 +1,7 @@
 <odoo>
 
 	<template id="my_property_link" name="Link to frontend portal" inherit_id="portal.user_dropdown">
-        <xpath expr="//a[@id='o_logout']" position="before">
+        <xpath expr="//*[@id='o_logout_divider']" position="before">
             <a href="/my_properties" role="menuitem" class="dropdown-item">My Property</a>
         </xpath>
     </template>

@@ -11,7 +11,7 @@ class ResConfigSettings(models.TransientModel):
         string='Deposit Receivable Account',
         config_parameter='property_management.deposit_receivable_account_id',
         check_company=False,
-        domain="[('account_type', '=', 'asset_receivable'), ('deprecated', '=', False)]",
+        domain="[('account_type', '=', 'asset_receivable'), ('active', '=', True)]",
         help='Single debit account for all companies on deposit receive invoices (e.g. Deposit Receivable / ذمم التأمينات).',
     )
 

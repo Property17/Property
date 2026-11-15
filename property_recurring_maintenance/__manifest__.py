@@ -1,7 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     'name': 'Property Recurring Maintenance',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'summary': """
         This module allows to manage the Recurring Maintenance
@@ -15,7 +15,7 @@
     'website': 'https://www.serpentcs.in/product/property-management-system',
     'depends': ['property_maintenance'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/property_recuring_maintenance_view.xml'
     ],
     'images': ['static/description/Property-Recuring-Maintenance-banner.png'],

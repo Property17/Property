@@ -3,7 +3,7 @@
 {
     'name': 'MyFatoorah Payment Gateway',
     'category': 'Accounting/Payment Acquirers',
-    'version': '2.1',
+    'version': '20.0.1.0.0',
     'sequence': 1,
     'sequence': 1,
     'Summary': "MyFatoorah Payment Gateway.",
@@ -16,8 +16,8 @@
     'data': [
         'views/direct_template.xml',
         'views/payment_provider.xml',
-        'data/payment_method_data.xml',
         'data/payment_provider_data.xml',
+        'data/payment_method_data.xml',
     ],
     'assets': {
         'web.assets_frontend': [

@@ -44,7 +44,7 @@
         <field name="name">discount.rent.tree</field>
         <field name="model">discount.rent</field>
         <field name="arch" type="xml">
-            <tree string="Tenancy Discount Details">
+            <list string="Tenancy Discount Details">
                 <field name="tenancy_id" />
                 <field name="properties" />
                 <field name="tenant_id" />
@@ -56,14 +56,14 @@
                 <field name="discount_amount" />
                 <field name="discount" />
                 <field name="status" />
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="action_discount_rent" model="ir.actions.act_window">
         <field name="name">Tenancy Discount Details</field>
         <field name="res_model">discount.rent</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <menuitem

@@ -66,7 +66,7 @@
         <field name="name">legal.case.request.tree</field>
         <field name="model">legal.case.request</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="request_type_id" />
                 <field name="request_date" />
                 <field name="tenancy_id" />
@@ -77,7 +77,7 @@
                 <field name="lawyer_office_id" />
                 <field name="state" />
 
-            </tree>
+            </list>
         </field>
     </record>
 </odoo>

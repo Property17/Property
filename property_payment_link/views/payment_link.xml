@@ -15,7 +15,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_tenancy" type="object" 
-                                class="oe_stat_button" icon="fa-building">
+                                class="oe_stat_button">
                             <field name="tenancy_id" widget="statinfo" string="Tenancy"/>
                         </button>
                     </div>
@@ -74,7 +74,7 @@
         <field name="name">tenant.payment.link.view.tree</field>
         <field name="model">property.payment.link</field>
         <field name="arch" type="xml">
-            <tree string="Tenant Details"> 
+            <list string="Tenant Details"> 
                  <field name="company_id" />
                  <field name="property_manager_id" />
                 <field name="tenancy_id"/>
@@ -87,7 +87,7 @@
                 <field name="flexible_payment"/>
                 <field name="allow_partial_payment"/>
                 <field name="block_payment"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -105,7 +105,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_tenancy" type="object" 
-                                class="oe_stat_button" icon="fa-building">
+                                class="oe_stat_button">
                             <field name="tenancy_id" widget="statinfo" string="Tenancy"/>
                         </button>
                     </div>
@@ -168,7 +168,7 @@
         <field name="name">tenant.payment.link.sent.view.tree</field>
         <field name="model">property.payment.link</field>
         <field name="arch" type="xml">
-            <tree string="Payment Links Sent" create="false">
+            <list string="Payment Links Sent" create="false">
                 <field name="company_id" />
                 <field name="property_manager_id" />
                 <field name="tenancy_id" />
@@ -181,7 +181,7 @@
                 <field name="tenancy_status" />
                 <field name="flexible_payment" />
                 <field name="block_payment" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -210,7 +210,7 @@
                     domain="[('flexible_payment', '=', True)]"/>
                 <filter string="Block Payments" name="filter_block_payment"
                     domain="[('block_payment', '=', True)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
                     <filter string="Property Manager" name="group_property_manager"
                         context="{'group_by': 'property_manager_id'}"/>
@@ -234,10 +234,10 @@
         <field name="name">Tenant Payment Link</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">property.payment.link</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="tenant_payment_link_view_search"/>
         <field name="view_ids" eval="[(5, 0, 0),
-                                       (0, 0, {'view_mode': 'tree', 'view_id': ref('tenant_payment_link_view_tree')}),
+                                       (0, 0, {'view_mode': 'list', 'view_id': ref('tenant_payment_link_view_tree')}),
                                        (0, 0, {'view_mode': 'form', 'view_id': ref('tenant_payment_link_view_form')})]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -251,11 +251,11 @@
         <field name="name">Tenant Payment Link Sent</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">property.payment.link</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('has_sent_payment_link', '=', True)]</field>
         <field name="search_view_id" ref="tenant_payment_link_view_search"/>
         <field name="view_ids" eval="[(5, 0, 0),
-                                       (0, 0, {'view_mode': 'tree', 'view_id': ref('tenant_payment_link_sent_view_tree')}),
+                                       (0, 0, {'view_mode': 'list', 'view_id': ref('tenant_payment_link_sent_view_tree')}),
                                        (0, 0, {'view_mode': 'form', 'view_id': ref('tenant_payment_link_sent_view_form')})]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

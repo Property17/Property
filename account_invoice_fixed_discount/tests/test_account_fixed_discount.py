@@ -10,7 +10,7 @@ class TestInvoiceFixedDiscount(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.env.user.groups_id |= cls.env.ref("account.group_account_invoice")
+        cls.env.user.group_ids |= cls.env.ref("account.group_account_invoice")
         cls.partner = cls.env["res.partner"].create({"name": "Test"})
         cls.product = cls.env.ref("product.product_product_3")
         cls.account = cls.env["account.account"].search(

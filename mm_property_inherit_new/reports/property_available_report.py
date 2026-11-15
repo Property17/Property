@@ -16,7 +16,7 @@ class PropertyAvailableWiz(models.TransientModel):
 
     company_id = fields.Many2one('res.company', string='Company')
     property_manager_id = fields.Many2one('res.partner', domain="[('is_manager', '=', True), ('company_id', '=', company_id)]", string='Property Manager')
-    parent_property_id = fields.Many2one('account.asset', domain="[('parent_id', '=', False), ('property_manager', '=', property_manager_id)]", string='Parent Property')
+    parent_property_id = fields.Many2one('account.asset', domain="[('parent_property_id', '=', False), ('property_manager', '=', property_manager_id)]", string='Parent Property')
 
 
   
@@ -34,14 +34,14 @@ class PropertyAvailableWiz(models.TransientModel):
     
     
     def get_tree_report(self):
-        domains = [('state', '=', 'draft')] 
+        domains = [('property_state', '=', 'draft')] 
 
         if self.company_id:
             domains.append(('company_id', '=', self.company_id.id))
         if self.property_manager_id:
             domains.append(('property_manager', '=', self.property_manager_id.id))
         if self.parent_property_id:
-            domains.append(('parent_id', '=', self.parent_property_id.id))
+            domains.append(('parent_property_id', '=', self.parent_property_id.id))
 
         return {
             'type': 'ir.actions.act_window',

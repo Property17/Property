@@ -3,7 +3,6 @@ import time
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
-from odoo.tools import ustr
 
 
 class TenancyDetailByTenant(models.AbstractModel):
@@ -32,8 +31,8 @@ class TenancyDetailByTenant(models.AbstractModel):
                 'property_id': data.property_id.name,
                 'date_start': date_start,
                 'date': date,
-                'rent': cur + ustr(data.rent),
-                'deposit': cur + ustr(data.deposit),
+                'rent': cur + str(data.rent),
+                'deposit': cur + str(data.deposit),
                 'rent_type_id': data.rent_type_id.name,
                 'rent_type_month': data.rent_type_id.renttype,
                 'state': data.state

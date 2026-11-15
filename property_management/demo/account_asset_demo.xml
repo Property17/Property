@@ -181,7 +181,7 @@
     <record id="property1" model="account.asset">
         <field name="name">Golden Villa</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-6.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Lincoln Avenue</field>
         <field name="township"></field>
@@ -212,7 +212,7 @@
     <record id="childproperty1" model="account.asset">
         <field name="name">Grimfield</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-9.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Lincoln Avenue</field>
         <field name="city">Salinas</field>
@@ -232,7 +232,7 @@
         <field name="bathroom">2</field>
         <field name="gfa_meter">9.29</field>
         <field name="gfa_feet">100.00</field>
-        <field name="parent_id" ref="property1"></field>
+        <field name="parent_property_id" ref="property1"></field>
         <field name="property_manager" ref="base.res_partner_1"/>
         <!-- <field name='property_owner' ref="base.res_partner_1"/> -->
         <field name="income_acc_id" ref='property_asset_account'/>
@@ -244,7 +244,7 @@
     <record id="property2" model="account.asset">
         <field name="name">Diamond Crest</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-7.jpg"></field>
-        <field name="state">book</field>
+        <field name="property_state">book</field>
         <field name="color">2</field>
         <field name="street">Mortensen Avenue</field>
         <field name="city">Salinas</field>
@@ -274,7 +274,7 @@
     <record id="childproperty2" model="account.asset">
         <field name="name">Dawson Drive</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-10.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Mortensen Avenue</field>
         <field name="city">Salinas</field>
@@ -294,7 +294,7 @@
         <field name="bathroom">2</field>
         <field name="gfa_meter">9.29</field>
         <field name="gfa_feet">100.00</field>
-        <field name="parent_id" ref="property2"></field>
+        <field name="parent_property_id" ref="property2"></field>
         <field name="property_manager" ref="base.res_partner_1"/>
         <!-- <field name='property_owner' ref="base.res_partner_1"/> -->
         <field name="income_acc_id" ref='property_asset_account'/>
@@ -306,7 +306,7 @@
     <record id="property3" model="account.asset">
         <field name="name">Royal Manor</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-8.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Rea Avenue</field>
         <field name="city">California City</field>
@@ -337,7 +337,7 @@
         <field name="name">Glohork Villa</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-11.jpg"></field>
         <!-- <field name="category_id" ref="account_asset_category_fixedassets_1"/> -->
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Rea Avenue</field>
         <field name="city">California City</field>
@@ -355,7 +355,7 @@
         <field name="bathroom">2</field>
         <field name="gfa_meter">9.29</field>
         <field name="gfa_feet">100.00</field>
-        <field name="parent_id" ref="property3"></field>
+        <field name="parent_property_id" ref="property3"></field>
         <field name="property_manager" ref="base.res_partner_1"/>
         <!-- <field name='property_owner' ref="base.res_partner_1"/> -->
         <field name="income_acc_id" ref='property_asset_account'/>
@@ -367,7 +367,7 @@
     <record id="property_4" model="account.asset">
         <field name="name">Cloud Haven</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-1.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Chestnut Avenue</field>
         <field name="city">Oakland</field>
@@ -397,7 +397,7 @@
     <record id="childproperty4" model="account.asset">
         <field name="name">Cleveland</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-13.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Chestnut Avenue</field>
         <field name="city">Oakland</field>
@@ -417,7 +417,7 @@
         <field name="bathroom">2</field>
         <field name="gfa_meter">9.29</field>
         <field name="gfa_feet">100.00</field>
-        <field name="parent_id" ref="property_4"></field>
+        <field name="parent_property_id" ref="property_4"></field>
         <field name="property_manager" ref="base.res_partner_1"/>
         <!-- <field name='property_owner' ref="base.res_partner_1"/> -->
         <field name="income_acc_id" ref='property_asset_account'/>
@@ -429,7 +429,7 @@
     <record id="property_5" model="account.asset">
         <field name="name">Trek Rise</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-2.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">West Alisal St</field>
         <field name="city">Salinas</field>
@@ -459,7 +459,7 @@
     <record id="childproperty5" model="account.asset">
         <field name="name">New Plazza</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-12.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">West Alisal St</field>
         <field name="city">Salinas</field>
@@ -478,7 +478,7 @@
         <field name="bathroom">2</field>
         <field name="gfa_meter">9.29</field>
         <field name="gfa_feet">100.00</field>
-        <field name="parent_id" ref="property_5"></field>
+        <field name="parent_property_id" ref="property_5"></field>
         <field name="property_manager" ref="base.res_partner_1"/>
         <!-- <field name='property_owner' ref="base.res_partner_1"/> -->
         <field name="income_acc_id" ref='property_asset_account'/>
@@ -490,7 +490,7 @@
     <record id="property_6" model="account.asset">
         <field name="name">White Villa</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-3.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Adams Avenue</field>
         <field name="city">San Diego</field>
@@ -519,7 +519,7 @@
     <record id="property_7" model="account.asset">
         <field name="name">Silver Rock</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-4.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">Adams Avenue</field>
         <field name="city">San Diego</field>
@@ -544,13 +544,13 @@
         <field name="expense_account_id" ref='prop_expense'/>
         <field name="rent_type_id" ref="rent_type1"></field>
         <field name="ground_rent">8000</field>
-        <field name="parent_id" ref="property_6"></field>
+        <field name="parent_property_id" ref="property_6"></field>
         <field name="is_property">True</field>
     </record>
     <record id="property_8" model="account.asset">
         <field name="name">Siddhraj Zavod</field>
         <field name="image" type="base64" file="property_management/static/src/img/home-5.jpg"></field>
-        <field name="state">draft</field>
+        <field name="property_state">draft</field>
         <field name="color">4</field>
         <field name="street">301, Siddhraj Zavod,</field>
         <field name="street2">Sargasan Road</field>
@@ -1285,7 +1285,7 @@
         <field name="date_start" eval="DateTime.now()"></field>
         <field name="date" eval="(DateTime.now() + relativedelta(months=6))"></field>
         <field name="rent_type_id" ref="rent_type1"></field>
-        <field name="state">open</field>
+        <field name="property_state">open</field>
         <field name="name">Tenancy For Diamond Crest</field>
         <field name="property_id" ref="property2"/>
         <field name="tenant_id" ref="tenant1"/>

@@ -10,15 +10,15 @@ class GfaAnalysisReport(models.Model):
 
     name = fields.Char('Property Name')
     active = fields.Boolean('Active')
-    parent_id = fields.Many2one(
+    parent_property_id = fields.Many2one(
         'account.asset', string='Parent Property')
     type_id = fields.Many2one('property.type', string='Property Type')
     gfa_feet = fields.Float('GFA(Sqft)')
     date = fields.Date('Purchase Date')
 
     def init(self):
-        tools.drop_view_if_exists(self._cr, 'gfa_analysis_report')
-        self._cr.execute(
+        tools.drop_view_if_exists(self.env.cr, 'gfa_analysis_report')
+        self.env.cr.execute(
             """CREATE or REPLACE VIEW gfa_analysis_report as
-            SELECT id,name,active,parent_id,type_id,gfa_feet
+            SELECT id,name,active,parent_property_id,type_id,gfa_feet
             FROM account_asset """)

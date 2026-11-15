@@ -47,7 +47,6 @@ class TenancyTenantReport(models.TransientModel):
                  ('date_start', '>=', data['start_date']),
                  ('date_start', '<=', data['end_date'])])
             return {
-                'view_type': 'form',
                 'view_id': wiz_form_id,
                 'view_mode': 'gantt',
                 'res_model': 'account.analytic.account',
@@ -59,7 +58,7 @@ class TenancyTenantReport(models.TransientModel):
 
     def open_tanancy_tenant_tree_view(self):
         """
-        This method is used to open record in tree view between selected dates
+        This method is used to open record in list view between selected dates
         @param self : object pointer
         """
         wiz_form_id = self.env.ref(
@@ -72,9 +71,8 @@ class TenancyTenantReport(models.TransientModel):
                  ('date_start', '>=', data['start_date']),
                  ('date_start', '<=', data['end_date'])])
             return {'name': _('Tenancy Report By Tenant'),
-                    'view_type': 'form',
                     'view_id': wiz_form_id,
-                    'view_mode': 'tree',
+                    'view_mode': 'list',
                     'res_model': 'account.analytic.account',
                     'type': 'ir.actions.act_window',
                     'target': 'current',

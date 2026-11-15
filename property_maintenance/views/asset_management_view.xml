@@ -10,7 +10,7 @@
                 <field name="maint_account_id" required='1'/>
             </field>
             <xpath expr="//button[@name='open_entries']" position="after">
-                <button class="oe_inline oe_stat_button" name="open_maintenance" type="object" icon="fa-wrench">
+                <button class="oe_inline oe_stat_button" name="open_maintenance" type="object">
                     <field string="Maintenance Requeted" name="maint_request" widget="statinfo"/>
                 </button>
             </xpath>

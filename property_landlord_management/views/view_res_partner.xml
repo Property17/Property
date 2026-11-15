@@ -5,9 +5,9 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
-            <field name="property_supplier_payment_term_id" position="before">
+            <xpath expr="//page[@name='sales_purchases']/group/group[@name='sale']/field[@name='user_id']" position="before">
                 <field name="is_owner"/>
-            </field>
+            </xpath>
         </field>
     </record>
 
@@ -28,7 +28,7 @@
         <field name="arch" type="xml">
             <form string="Landlord">
                 <sheet>
-                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_medium', 'size': [90, 90]}"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128', 'size': [90, 90]}"/>
                     <div class="oe_title">
                         <h1>
                             <field name="name" required='True' default_focus="1" placeholder="Owner Name" widget="field_partner_autocomplete"/>
@@ -59,7 +59,6 @@
                             <field name="email" widget="email" required='True'/>
                             <field name="website" widget="url" placeholder="e.g. www.odoo.com"/>
                             <field name="occupation"/>
-                            <field name="title" options="{'no_open': True}" can_create="true" can_write="true"/>
                             <!-- <field name="lang"/> -->
                             <!-- <field name="category_id" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': True}" placeholder="Tags..." can_create="true" can_write="true"/> -->
                         </group>
@@ -68,32 +67,32 @@
                         <page string="Landlord Details">
                                 <separator string="Landlord Details"/>
                                 <field name="owner_tenancy_ids" readonly="1" nolabel="1" context="{'form_view_ref': 'property_management.property_analytic_view_form'}">
-                                    <tree string="Tenancy Details">
+                                    <list string="Tenancy Details">
                                         <field name="ten_date"/>
                                         <field name="name" string="Tenancy Name "/>
                                         <field name="code" string="Code"/>
-                                        <field name="property_id" context="{'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+                                        <field name="property_id" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
                                         <field name="date_start"/>
                                         <field name="date"/>
                                         <field name="rent_type_id"/>
                                         <field name="total_rent" sum="Total Rent"/>
                                         <field name="state"/>
                                         <field name="currency_id" invisible="1"/>
-                                    </tree>
+                                    </list>
                                 </field>
                         </page>
                         <page name="sales_purchases" string="Sales &amp; Purchases">
                             <group name="container_row_2">
-                                <group string="Sales" name="sale" priority="1">
+                                <group name="sale" priority="1">
                                     <!-- <field name="customer"/> -->
                                     <!-- <field name="tenant" string="Is a Tenant"/> -->
                                     <field name="user_id" can_create="true" can_write="true"/>
                                 </group>
-                                <group string="Purchase" name="purchase" priority="2">
+                                <group name="purchase" priority="2">
                                     <!-- <field name="supplier"/> -->
                                     <field name="is_owner"/>
                                 </group>
-                                <group string="Misc">
+                                <group>
                                     <field name="ref"/>
                                     <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
                                 </group>
@@ -101,7 +100,7 @@
                         </page>
                         <page string="Invoicing" name="accounting">
                                 <field name="bank_ids" nolabel="1"/>
-                                <group string="Accounting Entries" name="accounting_entries">
+                                <group name="accounting_entries">
                                     <field name="property_account_receivable_id" can_create="true" can_write="true"/>
                                     <field name="property_account_payable_id" can_create="true" can_write="true"/>
                                 </group>
@@ -122,11 +121,11 @@
         <field name="name">landlord.partner.tree</field>
         <field name="model">landlord.partner</field>
         <field name="arch" type="xml">
-            <tree string="Landlord Details">
+            <list string="Landlord Details">
                 <field name="name"/>
                 <field name="phone"/>
                 <field name="email"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -138,7 +137,6 @@
                     <field name="id"/>
                     <field name="color"/>
                     <field name="display_name"/>
-                    <field name="title"/>
                     <field name="email"/>
                     <field name="parent_id"/>
                     <field name="is_company"/>
@@ -155,7 +153,7 @@
                     <field name="image_128"/>
                     <field name="type"/>
                     <templates>
-                        <t t-name="kanban-box">
+                        <t t-name="card">
                             <div class="oe_kanban_global_click o_kanban_record_has_image_fill o_res_partner_kanban">
                                 <t t-if="!record.is_company.raw_value">
                                     <t t-if="record.type.raw_value === 'delivery'" t-set="placeholder" t-value="'/base/static/img/truck.png'"/>
@@ -198,7 +196,7 @@
         <field name="name">Landlord Details</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">landlord.partner</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="context">{'is_owner':True,'default_is_owner': True,'default_supplier': True,'default_customer':False}</field>
         <field name="domain">[('is_owner','=',True)]</field>
         <field name="help" type="html">
@@ -230,7 +228,7 @@
     <!--Action For Tenant Partner Tree Views -->
     <record id="action_landlord_detail_view_tree" model="ir.actions.act_window.view">
         <field eval="2" name="sequence"/>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="view_id" ref="property_landlord_view_tree"/>
         <field name="act_window_id" ref="action_landlord_view_id"/>
     </record>

@@ -4,7 +4,7 @@
     'summary': "Odoo OWL JS",
     'description': "Odoo OWL JS",
     'author': "Anas",
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'sequence': 1,
     'depends': ['web','property_management','mm_property_inherit_new'],
     'data': [

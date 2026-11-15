@@ -19,7 +19,6 @@
         <field name="model">account.payment</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">pyment_report.report_payment_deposite_document</field>
-        <field name="report_file">pyment_report.report_payment_deposite_document</field>
         <field name="paperformat_id" ref="paperformat_payment_report"/>
         <field name="binding_model_id" ref="account.model_account_payment"/>
         <field name="binding_type">report</field>
@@ -58,10 +57,10 @@
                             }
                         </style>
         <!--                <div style="text-align: right;direction: ltr;">
-                            <span t-esc="o.property_id.property_manager.name"/>
+                            <span t-out="o.property_id.property_manager.name"/>
                             <br/>
-                            <span t-esc="o.mm_move_id.property_manager_id.street"/>-<span t-esc="o.mm_move_id.property_manager_id.street2"/>-<span t-esc="o.mm_move_id.property_manager_id.city"/>-
-                            <span t-esc="o.mm_move_id.property_manager_id.country_id.name"/>
+                            <span t-out="o.mm_move_id.property_manager_id.street"/>-<span t-out="o.mm_move_id.property_manager_id.street2"/>-<span t-out="o.mm_move_id.property_manager_id.city"/>-
+                            <span t-out="o.mm_move_id.property_manager_id.country_id.name"/>
                         </div>-->
                         <br/>
                         <br/>
@@ -80,7 +79,7 @@
                                 <td style="text-align: right;width:17%;">
                                     <span t-field="o.name" />
                                     <!-- <t t-foreach="o.reconciled_invoice_ids" t-as="line">
-                                        <span t-esc="line.name"/>
+                                        <span t-out="line.name"/>
                                     </t> -->
                                 </td>
                                 <th style="background-color:#D8D8D8;text-align: right;width:12%;">
@@ -253,7 +252,7 @@
                                 <td style="text-align: right;width:17%;">
                                     <span t-field="o.name" />
                                     <!-- <t t-foreach="o.reconciled_invoice_ids" t-as="line">
-                                        <span t-esc="line.name"/>
+                                        <span t-out="line.name"/>
                                     </t> -->
                                 </td>
                                 <th style="background-color:#D8D8D8;text-align: right;width:12%;">
@@ -427,7 +426,7 @@
                                 <td style="text-align: right;width:17%;">
                                     <span t-field="o.name" />
                                     <!-- <t t-foreach="o.reconciled_invoice_ids" t-as="line">
-                                        <span t-esc="line.name"/>
+                                        <span t-out="line.name"/>
                                     </t> -->
                                 </td>
                                 <th style="background-color:#D8D8D8;text-align: right;width:12%;">

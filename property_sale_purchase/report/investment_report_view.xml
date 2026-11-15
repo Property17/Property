@@ -37,12 +37,12 @@
                 <field name="roi" />
                 <field name="return_period" />
                 <field name="type_id" />
-                <field name="parent_id" />
+                <field name="parent_property_id" />
                 <field name="active" />
-                <filter domain="[('parent_id','=',False)]" name="parent" string="Parent Properties" />
-                <filter domain="[('parent_id','!=',False)]" name="child" string="Child Properties" />
+                <filter domain="[('parent_property_id','=',False)]" name="parent" string="Parent Properties" />
+                <filter domain="[('parent_property_id','!=',False)]" name="child" string="Child Properties" />
                 <filter domain="[('active','=',True)]" name="active" string="Active" />
-                <group expand="1" string="Group By">
+                <group>
                     <filter context="{'group_by':'name'}" name="Property" string="Property" />
                     <separator/>
                     <filter context="{'group_by':'acquisition_date:month'}" name="purchase_month" string="Purchase Month" />

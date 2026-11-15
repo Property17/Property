@@ -20,9 +20,9 @@
 		<field name="name">property.type.tree</field>
 		<field name="model">property.type</field>
 		<field name="arch" type="xml">
-			<tree string="Property Type">
+			<list string="Property Type">
 				<field name="name"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -42,7 +42,7 @@
 		<field name="name">Property Type</field>
 		<field name="type">ir.actions.act_window</field>
 		<field name="res_model">property.type</field>
-		<field name="view_mode">tree,form</field>
+		<field name="view_mode">list,form</field>
 	</record>
 
 	<!-- ################################################################### RENT TYPE VIEW ################################################################### -->
@@ -69,11 +69,11 @@
 		<field name="name">rent.type.tree</field>
 		<field name="model">rent.type</field>
 		<field name="arch" type="xml">
-			<tree string="Rent Type">
+			<list string="Rent Type">
 				<field name="name"/>
 				<field name="renttype"/>
 				<field name="sequence_in_view"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -94,7 +94,7 @@
 		<field name="name">Rent Type</field>
 		<field name="type">ir.actions.act_window</field>
 		<field name="res_model">rent.type</field>
-		<field name="view_mode">tree,form</field>
+		<field name="view_mode">list,form</field>
 	</record>
 
 	<!-- ################################################################### ROOM TYPE VIEW ################################################################### -->
@@ -119,9 +119,9 @@
 		<field name="name">room.type.tree</field>
 		<field name="model">room.type</field>
 		<field name="arch" type="xml">
-			<tree string="Room Type">
+			<list string="Room Type">
 				<field name="name"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -141,7 +141,7 @@
 		<field name="name">Room Type</field>
 		<field name="type">ir.actions.act_window</field>
 		<field name="res_model">room.type</field>
-		<field name="view_mode">tree,form</field>
+		<field name="view_mode">list,form</field>
 	</record>
 
 	<!-- ################################################################### UTILITY VIEW ################################################################### -->
@@ -166,9 +166,9 @@
 		<field name="name">utility.tree</field>
 		<field name="model">utility</field>
 		<field name="arch" type="xml">
-			<tree string="Room Type">
+			<list string="Room Type">
 				<field name="name"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -188,7 +188,7 @@
 		<field name="name">Utility Type</field>
 		<field name="type">ir.actions.act_window</field>
 		<field name="res_model">utility</field>
-		<field name="view_mode">tree,form</field>
+		<field name="view_mode">list,form</field>
 	</record>
 
 	<!-- ################################################################### PLACE TYPE VIEW ################################################################### -->
@@ -224,9 +224,9 @@
 		<field name="name">place.type.tree</field>
 		<field name="model">place.type</field>
 		<field name="arch" type="xml">
-			<tree string="Place Type">
+			<list string="Place Type">
 				<field name="name"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -235,7 +235,7 @@
 		<field name="name">Place Type</field>
 		<field name="type">ir.actions.act_window</field>
 		<field name="res_model">place.type</field>
-		<field name="view_mode">tree,form</field>
+		<field name="view_mode">list,form</field>
 	</record>
 
 	<!-- ################################################################### PROPERTY ROOM VIEW ################################################################### -->
@@ -257,7 +257,7 @@
 							<field name="name" default_focus="1" placeholder="Name" required='1'/>
 						</h1>
 					</div>
-					<group colspan="4" col='4'>
+					<group col='4'>
 						<field name="length"/>
 						<field name="type_id" widget="selection"/>
 						<field name="width"/>
@@ -267,7 +267,7 @@
 					<notebook colspan="4">
 						<page string="Room Details">
 							<field name="assets_ids" colspan="4" nolabel="1"/>
-							<newline/>
+							
 							<separator string="Notes" colspan="4"/>
 							<field name="note" colspan="4" nolabel="1"/>
 						</page>
@@ -282,13 +282,13 @@
 		<field name="name">property.room.tree</field>
 		<field name="model">property.room</field>
 		<field name="arch" type="xml">
-			<tree string="Rooms">
+			<list string="Rooms">
 				<field name="name"/>
 				<field name="type_id"/>
 				<field name="length" string="Length (m)"/>
 				<field name="width" string="Width (m)"/>
 				<field name="height" string="Height (m)"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -301,7 +301,7 @@
 		<field name="arch" type="xml">
 			<form string="Room Assets">
 				<sheet>
-					<group colspan="4" col='4'>
+					<group col='4'>
 						<field name="type"/>
 						<field name="qty"/>
 						<field name="name"/>
@@ -317,12 +317,12 @@
 		<field name="name">room.assets.tree</field>
 		<field name="model">room.assets</field>
 		<field name="arch" type="xml">
-			<tree string="Room Assets" editable="bottom">
+			<list string="Room Assets" editable="bottom">
 				<field name="type"/>
 				<field name="name"/>
 				<field name="qty"/>
 				<field name="date"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -332,14 +332,14 @@
 	<record id="property_certificate_view_tree" model="ir.ui.view">
 		<field name="name">property.certificate.tree</field>
 		<field name="model">property.safety.certificate</field>
-		<field name="type">tree</field>
+		<field name="type">list</field>
 		<field name="arch" type="xml">
-			<tree string="Property Certificate Details" editable="bottom">
+			<list string="Property Certificate Details" editable="bottom">
 				<field name="name"/>
 				<field name="expiry_date"/>
 				<field name="property_id"/>
 				<field name="contact_id"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -349,13 +349,13 @@
 	<record id="property_attachment_view_tree" model="ir.ui.view">
 		<field name="name">property.attachment.tree</field>
 		<field name="model">property.attachment</field>
-		<field name="type">tree</field>
+		<field name="type">list</field>
 		<field name="arch" type="xml">
-			<tree string="Property Attachment Details" create="false">
+			<list string="Property Attachment Details" create="false">
 				<field name="name"/>
 				<field name="expiry_date"/>
 				<field name="property_id"/>
-			</tree>
+			</list>
 		</field>
 	</record>
 
@@ -365,7 +365,7 @@
 		<field name="model">account.invoice</field>
 		<field name="inherit_id" ref="account.invoice_form"/>
 		<field name="arch" type="xml">
-			<xpath expr="/form/sheet/notebook/page/field[@name='invoice_line_ids']/tree/field[@name='name']" position="attributes">
+			<xpath expr="/form/sheet/notebook/page/field[@name='invoice_line_ids']/list/field[@name='name']" position="attributes">
 				<attribute name="required">False</attribute>
 			</xpath>
 		</field>

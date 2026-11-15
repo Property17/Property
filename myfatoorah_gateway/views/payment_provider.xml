@@ -5,12 +5,10 @@
         <field name="model">payment.provider</field>
         <field name="inherit_id" ref="payment.payment_provider_form"/>
         <field name="arch" type="xml">
-            <group name="provider_credentials" position='inside'>
-                <group invisible="code != 'myfatoorah'">
-                    <field name="myfatoorah_token" required="code == 'myfatoorah' and state != 'disabled'"/>
-                    <field name="myfatoorah_country" required="code == 'myfatoorah' and state != 'disabled'"/>
-                    <field name="myfatoorah_webhook"/>
-                </group>
+            <group name="provider_credentials" position="inside">
+                <field name="myfatoorah_token" invisible="code != 'myfatoorah'" required="code == 'myfatoorah' and is_published" widget="password"/>
+                <field name="myfatoorah_country" invisible="code != 'myfatoorah'" required="code == 'myfatoorah' and is_published"/>
+                <field name="myfatoorah_webhook" invisible="code != 'myfatoorah'"/>
             </group>
         </field>
     </record>

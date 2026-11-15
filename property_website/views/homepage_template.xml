@@ -43,7 +43,7 @@
                                                         <option t-att-data-tokens="p_type.id"
                                                                 t-att-value="p_type.id"
                                                                 t-att-selected="p_type.id == property.type_id.id if property and property.type_id else None">
-                                                            <t t-esc="p_type.name"/>
+                                                            <t t-out="p_type.name"/>
                                                         </option>
                                                     </t>
                                                 </select>

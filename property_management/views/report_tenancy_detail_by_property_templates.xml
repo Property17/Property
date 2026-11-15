@@ -57,6 +57,5 @@
 		<field name="model">account.asset</field>
 		<field name="report_type">qweb-pdf</field>
 		<field name="report_name">property_management.report_tenancy_by_property</field>
-		<field name="report_file">property_management.report_tenancy_by_property</field>
 	</record>
 </odoo>

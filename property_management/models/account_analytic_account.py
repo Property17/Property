@@ -22,51 +22,26 @@ class AccountMoveLine(models.Model):
     
     @api.depends('debit', 'credit', 'date', 'analytic_account_id')
     def _compute_cumulative_balance(self):
-        for rec in self:
-            rec.cumulative_balance = 0.0  # Ensure a default value is always set
-            
-            if not rec.analytic_account_id:
-                continue
-            
-            # Get all lines linked to the same analytic account
-            all_lines = rec.env['account.move.line'].search([
-                ('analytic_account_id', '=', rec.analytic_account_id.id)
-            ]).sorted(lambda l: (l.date, l.id))
-
-            # Compute cumulative balance
-            running_balance = 0.0
-            for line in all_lines:
-                running_balance += line.debit - line.credit
-                if line.id == rec.id:
-                    rec.cumulative_balance = running_balance
-                    break
-
-    
-    # @api.depends('debit', 'credit', 'date', 'analytic_account_id')
-    # def _compute_cumulative_balance(self):
-    #     for rec in self:
-    #         rec.cumulative_balance = 0.0  # Ensure default assignment
-
-    #         if not rec.analytic_account_id:
-    #             continue
-
-    #         # Get all lines linked to the same analytic account
-    #         all_lines = rec.env['account.move.line'].search([
-    #             ('analytic_account_id', '=', rec.analytic_account_id.id)
-    #         ]).sorted(lambda l: (l.date, l.id))
-
-    #         # Compute cumulative balance
-    #         running_balance = 0.0
-    #         for line in all_lines:
-    #             running_balance -= line.debit - line.credit
-    #             if line.id == rec.id:
-    #                 rec.cumulative_balance = running_balance
-    #                 break
+        """Running balance per analytic account; one search per analytic group."""
+        self.cumulative_balance = 0.0
+        lines_with_analytic = self.filtered('analytic_account_id')
+        if not lines_with_analytic:
+            return
+        analytic_ids = lines_with_analytic.mapped('analytic_account_id').ids
+        all_lines = self.env['account.move.line'].search(
+            [('analytic_account_id', 'in', analytic_ids)],
+            order='analytic_account_id, date, id',
+        )
+        running = {}
+        balances = {}
+        for line in all_lines:
+            aid = line.analytic_account_id.id
+            running[aid] = running.get(aid, 0.0) + (line.debit - line.credit)
+            balances[line.id] = running[aid]
+        for rec in lines_with_analytic:
+            rec.cumulative_balance = balances.get(rec.id, 0.0)
 
 
-  
-    
-    
 class AccountAnalyticAccount(models.Model):
     _name = "account.analytic.account"
     _description = 'Tenant Tenancy'
@@ -429,7 +404,7 @@ class AccountAnalyticAccount(models.Model):
         for record in self:
             if record.property_manager_id:
                 draft_properties = record.property_manager_id.properties.filtered(
-                    lambda p: p.state == 'draft'
+                    lambda p: p.property_state == 'draft'
                 )
                 record.property_ids_domain = draft_properties
             else:
@@ -482,7 +457,7 @@ class AccountAnalyticAccount(models.Model):
             if vals.get('resident_type') == 'tenant_tenancy':
                 prop_brw.write(
                     {'current_tenant_id': vals.get('tenant_id', False),
-                     'state': 'book'})
+                     'property_state': 'book'})
         return super(AccountAnalyticAccount, self).create(vals)
 
     def write(self, vals):
@@ -496,8 +471,8 @@ class AccountAnalyticAccount(models.Model):
         for tenancy_rec in self:
             if tenancy_rec.resident_type == 'tenant_tenancy' and vals.get('state') in ['open', 'close']:
                 state_dict = {
-                    'open': {'current_tenant_id': tenancy_rec.tenant_id.id, 'state': 'normal'},
-                    'close': {'state': 'draft', 'current_tenant_id': False}
+                    'open': {'current_tenant_id': tenancy_rec.tenant_id.id, 'property_state': 'normal'},
+                    'close': {'property_state': 'draft', 'current_tenant_id': False}
                     }
                 tenancy_rec.property_id.write(state_dict.get(vals.get('state')))
         return rec
@@ -540,7 +515,7 @@ class AccountAnalyticAccount(models.Model):
                     new_ids.write(
                         {'tenant_ids': [(3, tenancy_rec.tenant_id.id)]})
             tenancy_rec.property_id.write(
-                {'state': 'draft', 'current_tenant_id': False})
+                {'property_state': 'draft', 'current_tenant_id': False})
         return super(AccountAnalyticAccount, self).unlink()
     
     @api.depends('invoice_id.payment_state')
@@ -654,7 +629,6 @@ class AccountAnalyticAccount(models.Model):
         if self.acc_pay_dep_rec_id:  # Check if an invoice already exists.
             return {
                 'type': 'ir.actions.act_window',
-                'view_type': 'form',
                 'view_mode': 'form',
                 'res_model': 'account.payment',
                 'res_id': self.acc_pay_dep_rec_id.id,
@@ -696,7 +670,6 @@ class AccountAnalyticAccount(models.Model):
         return {
             'view_mode': 'form',
             'view_id': acc_pay_form.id,
-            'view_type': 'form',
             'res_id': payment_id and payment_id.id,
             'res_model': 'account.payment',
             'type': 'ir.actions.act_window',
@@ -785,7 +758,6 @@ class AccountAnalyticAccount(models.Model):
         if self.invoice_id:  # Check if an invoice already exists.
             return {
                 'type': 'ir.actions.act_window',
-                'view_type': 'form',
                 'view_mode': 'form',
                 'res_model': 'account.move',
                 'res_id': self.invoice_id.id,
@@ -830,7 +802,6 @@ class AccountAnalyticAccount(models.Model):
         self.write({'invoice_id': acc_id.id})
 
         return {
-            'view_type': 'form',
             'view_id': wiz_form_id,
             'view_mode': 'form',
             'res_model': 'account.move',
@@ -844,7 +815,6 @@ class AccountAnalyticAccount(models.Model):
     def button_open_recived(self):
         wiz_form_id = self.env.ref('account.view_move_form').id
         return {
-            'view_type': 'form',
             'view_id': wiz_form_id,
             'view_mode': 'form',
             'res_model': 'account.move',
@@ -870,7 +840,7 @@ class AccountAnalyticAccount(models.Model):
                 prop_brw = self.env['account.asset'].browse(tenancy_rec.property_id.id)
                 prop_brw.write(
                     {'current_tenant_id': tenancy_rec.tenant_id.id,
-                     'state': 'book'})
+                     'property_state': 'book'})
         return self.write({'state': 'book'})
 
     def button_start(self):
@@ -932,7 +902,6 @@ class AccountAnalyticAccount(models.Model):
             'type': 'ir.actions.act_window',
             'view_id': False,
             'view_mode': 'form',
-            'view_type': 'form',
             'target': 'new',
             'context': {'default_start_date': self.date}
         }
@@ -952,7 +921,7 @@ class AccountAnalyticAccount(models.Model):
         for tncy_data in tncy_rec:
             if tncy_data.property_id and tncy_data.property_id.id:
                 tncy_data.property_id.write(
-                    {'state': 'normal', 'color': 7})
+                    {'property_state': 'normal', 'color': 7})
         return True
 
     # @api.model
@@ -1174,7 +1143,7 @@ class AccountAnalyticAccount(models.Model):
             record.write(
                 {'state': 'cancelled', 'tenancy_cancelled': True})
             record.property_id.write(
-                {'state': 'draft'})
+                {'property_state': 'draft'})
             rent_ids = self.env['tenancy.rent.schedule'].search(
                 [('tenancy_id', '=', record.id),
                  ('paid', '=', False),

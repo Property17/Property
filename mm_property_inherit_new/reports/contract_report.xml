@@ -20,7 +20,6 @@
             <field name="model">property.contract.template</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">mm_property_inherit_new.mm_contract_report_new</field>
-            <field name="report_file">mm_property_inherit_new.mm_contract_report_new</field>
             <field name="binding_model_id"
                 ref="mm_property_inherit_new.model_property_contract_template" />
             <field name="binding_type">report</field>
@@ -51,7 +50,7 @@
                                 <br />
                                 <br />
                                 <br />
-                                <span t-esc="temp" class="font_tajawal" />
+                                <span t-out="temp" class="font_tajawal" />
                             </div>
                         </div>
                     </div>
@@ -62,7 +61,7 @@
         <template id="internal_layout_report_header_inh" inherit_id="web.internal_layout">
             <!-- <xpath expr="//div/div[1]" position="replace">
                 <div class="col-2 offset-2 text-center">
-                    <span t-esc="company.name" />
+                    <span t-out="company.name" />
                 </div>
             </xpath> -->
             <xpath expr="//div[2]" position="replace">
@@ -71,7 +70,7 @@
             </xpath>
             <xpath expr="//div[3]" position="replace">
                 <div class="col-2 offset-2 text-center">
-                    <!-- <span t-esc="company.name" /> -->
+                    <!-- <span t-out="company.name" /> -->
                 </div>
             </xpath>
             
@@ -82,10 +81,10 @@
                     <div class="row">
                         <div class="col-3">
                             <span
-                                t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')" />
+                                t-out="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')" />
                         </div>
                         <div class="col-2 offset-2 text-center">
-                            <!-- <span t-esc="company.name" /> -->
+                            <!-- <span t-out="company.name" /> -->
                         </div>
                         <div class="col-2 offset-3 text-end">
                             <ul class="list-inline">
@@ -131,7 +130,7 @@
                                 <br/>
                                 <br/>
                                 <br/>
-                                <span t-esc="temp"/>
+                                <span t-out="temp"/>
                             </div>
                         </div>
 

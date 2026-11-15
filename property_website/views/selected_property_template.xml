@@ -22,7 +22,7 @@
                                 <a href="/">Home</a>
                             </li>
                             <li>Properties /
-                                <t t-esc="account_asset_property_obj.name"/></li>
+                                <t t-out="account_asset_property_obj.name"/></li>
                         </ul>
                     </div>
                 </div>
@@ -43,7 +43,7 @@
 	                </div>
 	                <div class="card-list-container">
 	                    <div class="card-text">
-	                        <span class="card-big"><t t-esc="account_asset_property_obj.property_manager.name"/></span>
+	                        <span class="card-big"><t t-out="account_asset_property_obj.property_manager.name"/></span>
 	                    </div>
 	                </div>
 	            </div> -->
@@ -69,7 +69,7 @@
 	                </div>
 	                <div class="card-list-container">
 	                    <div class="card-text">
-	                        <span class="card-big"><t t-esc="'{0:,.2f}'.format(float(account_asset_property_obj.gfa_feet))"/>
+	                        <span class="card-big"><t t-out="'{0:,.2f}'.format(float(account_asset_property_obj.gfa_feet))"/>
 	                            SqFt</span>
 	                    </div>
 	                </div>
@@ -123,7 +123,7 @@
 	                </div>
 	                <div class="card-list-container">
 	                    <div class="card-text">
-	                        <span class="card-big"><t t-esc="account_asset_property_obj.parking"/>
+	                        <span class="card-big"><t t-out="account_asset_property_obj.parking"/>
 	                            Parking</span>
 	                    </div>
 	                </div>
@@ -144,7 +144,7 @@
                                             <i class="fa fa fa-home"></i>
                                         </span>
                                         <span class="title-property">
-                                            <strong><t t-esc="account_asset_property_obj.name"/></strong>
+                                            <strong><t t-out="account_asset_property_obj.name"/></strong>
                                         </span>
                                     </h4>
                                 </div>
@@ -195,25 +195,25 @@
 							    <div class="property_address col-12">
 							        <div class="float-left" style="font-size: 15px;line-height: 20px;">
 							            <div t-att-data-lease_id="account_asset_property_obj.id" class="property_name_selected_property col-xs-12 mt32">
-						                    <t t-esc="account_asset_property_obj.name" />
+						                    <t t-out="account_asset_property_obj.name" />
 						                </div>
 						                <div id="pro_street" t-att-data-street="account_asset_property_obj.street" class="col-xs-12">
-						                    <t t-esc="account_asset_property_obj.street" />
+						                    <t t-out="account_asset_property_obj.street" />
 						                </div>
 						                <div id="pro_street2" t-att-data-street2="account_asset_property_obj.street2" class="col-xs-12">
-						                    <t t-esc="account_asset_property_obj.street2" />
+						                    <t t-out="account_asset_property_obj.street2" />
 						                </div>
 						                <div id="pro_city" t-att-data-city="account_asset_property_obj.city" class="col-xs-12">
-						                    <t t-esc="account_asset_property_obj.city" />
+						                    <t t-out="account_asset_property_obj.city" />
 						                </div>
 						                <div id="pro_state" t-att-data-state="account_asset_property_obj.state_id.name" class="col-xs-12">
-						                    <t t-esc="account_asset_property_obj.state_id.name" />
+						                    <t t-out="account_asset_property_obj.state_id.name" />
 						                </div>
 						                <div id="pro_country" t-att-data-country="account_asset_property_obj.country_id.name" class="col-xs-12">
-						                    <t t-esc="account_asset_property_obj.country_id.name" />
+						                    <t t-out="account_asset_property_obj.country_id.name" />
 						                </div>
 						                <div id="pro_zip" t-att-data-zip="account_asset_property_obj.zip" class="col-xs-12">
-						                    <t t-esc="account_asset_property_obj.zip" />
+						                    <t t-out="account_asset_property_obj.zip" />
 						                </div>
 	                          		</div>
 	                      		</div>
@@ -224,7 +224,7 @@
                         <div class="lease_property-details col-12">
                             <h2>Property Description</h2>
                             <p>
-                                <t t-esc="account_asset_property_obj.note"/>
+                                <t t-out="account_asset_property_obj.note"/>
                             </p>
                             <hr/>
                         </div>
@@ -236,29 +236,29 @@
 <!--                                     <div class='row'> -->
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-overview'>
-                                                Type:<span class='property-overview-info'><t t-esc="account_asset_property_obj.type_id.name"/></span>
+                                                Type:<span class='property-overview-info'><t t-out="account_asset_property_obj.type_id.name"/></span>
                                             </div>
                                         </div>
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-overview'>
-                                                Parking:<span class='property-overview-info'><t t-esc="account_asset_property_obj.parking"/></span>
+                                                Parking:<span class='property-overview-info'><t t-out="account_asset_property_obj.parking"/></span>
                                             </div>
                                         </div>
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-overview'>
-                                                Bedrooms:<span class='property-overview-info'><t t-esc="account_asset_property_obj.bedroom"/></span>
+                                                Bedrooms:<span class='property-overview-info'><t t-out="account_asset_property_obj.bedroom"/></span>
                                             </div>
                                         </div>
 <!--                                     </div> -->
 <!--                                     <div class='row'> -->
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-overview'>
-                                                No of Towers:<span class='property-overview-info'><t t-esc="account_asset_property_obj.no_of_towers"/></span>
+                                                No of Towers:<span class='property-overview-info'><t t-out="account_asset_property_obj.no_of_towers"/></span>
                                             </div>
                                         </div>
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-overview'>
-                                                Floor:<span class='property-overview-info'><t t-esc="account_asset_property_obj.floor"/></span>
+                                                Floor:<span class='property-overview-info'><t t-out="account_asset_property_obj.floor"/></span>
                                             </div>
                                         </div>
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
@@ -276,7 +276,7 @@
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-overview'>
                                                 Facing:<span class='property-overview-info'>
-                                                    <t t-esc="account_asset_property_obj.facing"/></span>
+                                                    <t t-out="account_asset_property_obj.facing"/></span>
                                             </div>
                                         </div>
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
@@ -306,7 +306,7 @@
                                         <div class="col-lg-4 col-md-6 col-sm-6 col-12">
                                             <div class='property-amenities'>
                                             	<i class="fa fa-check-square"></i>
-                                                <span class='amenities-info'><t t-esc="u.utility_id.name"/></span>
+                                                <span class='amenities-info'><t t-out="u.utility_id.name"/></span>
                                             </div>
                                         </div>
                                     </t>
@@ -451,7 +451,7 @@
                                     <div class="manager-header">
                                         <div class="manager-img" t-if="account_asset_property_obj.property_manager.image_1920">
                                             <img t-att-src="image_data_uri(account_asset_property_obj.property_manager.image_1920)"  class="img img-responsive" /></div>
-                                        <h5 class="manager-title"><t t-esc="account_asset_property_obj.property_manager.name"/></h5>
+                                        <h5 class="manager-title"><t t-out="account_asset_property_obj.property_manager.name"/></h5>
                                     </div>
                                 </div>
                             </div>
@@ -461,7 +461,7 @@
                                     <div class="manager-header">
                                         <div class="manager-img" t-if="account_asset_property_obj.property_owner.image_1920">
                                             <img t-att-src="'data:image/jpeg;base64,%s' %to_text(account_asset_property_obj.property_owner.image_1920)" class="img img-responsive" /></div>
-                                        <h5 class="manager-title"><t t-esc="account_asset_property_obj.property_owner.name"/></h5>
+                                        <h5 class="manager-title"><t t-out="account_asset_property_obj.property_owner.name"/></h5>
                                     </div>
                                 </div>
                             </div> -->
@@ -484,18 +484,18 @@
 							                    <div class="suggested-content">
 							                        <h6 class="suggested-title">
 							                            <span class='suggested-title-name'>
-							                                <t t-esc="p.name"/>
+							                                <t t-out="p.name"/>
 							                            </span>
 							                            <br/>
-							                            <t t-esc='p.street'/>
-							                            <t t-esc='p.street2'/>
+							                            <t t-out='p.street'/>
+							                            <t t-out='p.street2'/>
 							                            <br/>
-							                            <t t-esc='p.township'/>
-							                            <t t-esc='p.city'/>
-							                            <t t-esc='p.state_id.name'/>
+							                            <t t-out='p.township'/>
+							                            <t t-out='p.city'/>
+							                            <t t-out='p.state_id.name'/>
 							                            <br/>
-							                            <t t-esc='p.country_id.name'/>
-							                            <t t-esc='p.zip'/>
+							                            <t t-out='p.country_id.name'/>
+							                            <t t-out='p.zip'/>
 							                        </h6>
 							                    </div>
 							                </div>

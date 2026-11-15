@@ -3,7 +3,7 @@ import odoo
 from odoo.http import request
 from odoo import http, SUPERUSER_ID
 from odoo.tools.translate import _
-from odoo.addons.web.controllers.main import ensure_db
+from odoo.addons.web.controllers.utils import ensure_db
 
 
 db_list = http.db_list
@@ -18,7 +18,7 @@ def db_info():
     }
 
 
-class PropertyManagementLogin(odoo.addons.web.controllers.main.Home):
+class PropertyManagementLogin(odoo.addons.web.controllers.home.Home):
 
     @http.route()
     def web_login(self, redirect=None, *args, **kw):

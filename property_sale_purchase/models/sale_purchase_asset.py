@@ -69,53 +69,65 @@ class AccountAsset(models.Model):
     @api.constrains('property_sale_rent')
     def _constraint_property_sale_rent(self):
         for property_sale in self:
-            if property_sale.state == 'normal' and property_sale.property_sale_rent == 'sale':
+            if property_sale.property_state == 'normal' and property_sale.property_sale_rent == 'sale':
                 raise UserError(_('You cannot change property in On Lease state!'))
 
-    @api.model
-    def create(self, values):
-        res = super(AccountAsset, self).create(values)
-        self._create_product_for_property_sale()
-        return res
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._create_product_for_property_sale()
+        return records
 
     def write(self, vals):
-        res = super(AccountAsset, self).write(vals)
+        res = super().write(vals)
+        # Only run sale/rent side-effects when those fields actually change.
+        # Nested writes during asset create (model_id, main_variant_id, …)
+        # must not hit invoice/sale-order searches.
+        sale_rent_changed = 'property_sale_rent' in vals
+        if sale_rent_changed or 'sale_price' in vals or 'name' in vals:
+            self._create_product_for_property_sale()
+        if not sale_rent_changed:
+            return res
         for property_sale in self:
-            property_sale._create_product_for_property_sale()
-            move = self.env['account.move'].search(
-                [('property_id', '=', property_sale.id), ('state', '=', 'draft')])
-            order_line = self.env['sale.order.line'].search(
-                [('product_id.product_tmpl_id.property_id', '=', property_sale.id)])
-            if vals.get('property_sale_rent') and property_sale.state not in ['draft', 'close']:
+            # property_state lives on account.asset; invoice uses account.move.state
+            move = self.env['account.move'].search([
+                ('property_id', '=', property_sale.id),
+                ('state', '=', 'draft'),
+            ], limit=1)
+            order_line = self.env['sale.order.line'].search([
+                ('product_id.product_tmpl_id.property_id', '=', property_sale.id),
+            ], limit=1)
+            if property_sale.property_state not in ('draft', 'close'):
                 raise UserError(
                     _('Selected property already tenancy created, first cancel tenancy or you can close the contract!'))
-            elif order_line and vals.get('property_sale_rent') == 'rent':
+            if order_line and vals.get('property_sale_rent') == 'rent':
                 raise UserError(
                     _('You cannot change property, Sale order found!'))
-            elif move and vals.get('property_sale_rent') == 'rent':
+            if move and vals.get('property_sale_rent') == 'rent':
                 raise UserError(
                     _('You cannot change property, Invoice already genrated!'))
-            if vals.get('property_sale_rent') and vals.get('property_sale_rent') == 'sale':
-                self.button_close()
-            if vals.get('property_sale_rent') and vals.get('property_sale_rent') == 'rent':
-                self.button_draft()
+            if vals.get('property_sale_rent') == 'sale':
+                property_sale.button_close()
+            elif vals.get('property_sale_rent') == 'rent':
+                property_sale.button_draft()
         return res
 
     def _create_product_for_property_sale(self):
+        ProductTemplate = self.env['product.template'].with_context(active_test=False)
         for property_sale in self:
-            product_tmpl = self.env['product.template'].with_context(active_test=False).search([('property_id', '=',property_sale.id)])
+            product_tmpl = ProductTemplate.search([('property_id', '=', property_sale.id)])
             if property_sale.property_sale_rent == 'sale' and not product_tmpl:
-                product_tmpl = self.env['product.template'].create({
+                ProductTemplate.create({
                     'name': property_sale.name,
-                    'detailed_type': 'consu',
+                    'type': 'consu',
                     'list_price': property_sale.sale_price,
-                    'standard_price': property_sale.value,
+                    'standard_price': property_sale.original_value or 0.0,
                     'sale_ok': True,
                     'property_id': property_sale.id,
                 })
             elif product_tmpl and property_sale.property_sale_rent == 'rent':
                 product_tmpl.action_archive()
-            else:
+            elif product_tmpl:
                 product_tmpl.action_unarchive()
 
     @api.constrains('sale_price')
@@ -228,7 +240,7 @@ class AccountAsset(models.Model):
                     'date': line[0],
                     'property_id': data.id,
                     'amount': lst,
-                    'remaining_amount': remain_amnt,''
+                    'remaining_amount': remain_amnt,
                     'rmn_amnt_per': remain_amnt_per,
                 }))
                 amount = amount - lst
@@ -244,7 +256,7 @@ class AccountAsset(models.Model):
         @param self: The object pointer
         """
         for rec in self:
-            rec.write({'state': 'sold'})
+            rec.write({'property_state': 'sold'})
 
     def button_close(self):
         """
@@ -252,4 +264,4 @@ class AccountAsset(models.Model):
         @param self: The object pointer
         """
         for rec in self:
-            rec.write({'state': 'close'})
+            rec.write({'property_state': 'close'})

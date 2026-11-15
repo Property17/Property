@@ -1,7 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     'name': 'Multiple Property Rent',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
     'category': 'Real Estate',
     'license': 'LGPL-3',
     'summary': """
@@ -11,7 +11,7 @@
     'website': 'https://www.serpentcs.in/product/property-management-system',
     'depends': ['property_management','account'],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/multiple_property_rent_view.xml'
     ],
     'images': ['static/description/Multiple Property Rant_banner.png'],

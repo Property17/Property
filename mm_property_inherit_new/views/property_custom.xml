@@ -61,7 +61,7 @@
         <field name="model">account.payment</field>
         <field name="inherit_id" ref="account.view_account_payment_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='ref']" position="attributes">
+            <xpath expr="//field[@name='memo']" position="attributes">
                 <attribute name="required">1</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="before">
@@ -272,17 +272,17 @@
             <xpath expr="//field[@name='manager_id']" position="after">
                 <!-- <field name="analytic_account_id" required="1" placeholder="Analytic Account" readonly="0"/> -->
             </xpath>
-            <xpath expr="//page/field[@name='rent_schedule_ids']/tree//field[@name='is_readonly']" position="after">
+            <xpath expr="//page/field[@name='rent_schedule_ids']//field[@name='is_readonly']" position="after">
                 <field name="is_blocked" invisible="1"/>
                 <field name="is_created" invisible="1"/>
             </xpath>
-            <xpath expr="//page/field[@name='rent_schedule_ids']/tree//button[@name='create_invoice']" position="after">
+            <xpath expr="//page/field[@name='rent_schedule_ids']//button[@name='create_invoice']" position="after">
                 <button name="print_invoice_report" class="fa fa-print" type="object"
                         invisible="is_blocked == True"/>
             </xpath>
 
             <xpath
-                expr="//page/field[@name='rent_schedule_ids']/tree//field[@name='amount']"
+                expr="//page/field[@name='rent_schedule_ids']//field[@name='amount']"
                 position="after">
                  <field name="service_amount" readonly="1" />
                 <field name="discount_amount" readonly="1"/>
@@ -290,13 +290,13 @@
 
             
             <xpath expr="//field[@name='rent_entry_chck']" position="after">
-                <button name="open_mm_contract" type="object" class="oe_stat_button" icon="fa-bars">
+                <button name="open_mm_contract" type="object" class="oe_stat_button">
                     <field name="contract_count" string="Contract" widget="statinfo"/>
                 </button>
             </xpath>
 
             <xpath expr="//group" position="inside">
-                <group colspan='4' col='4' string="Legal Information">
+                <group colspan='4' col='4'>
                     <field name="legal"/>
                     <field name="legal_type_id"/>
                     <field name="legal_case"/>
@@ -313,7 +313,7 @@
 
             <xpath expr="//header/button[@name='button_set_to_renew']" position="replace">
                 <button name="button_set_to_renew" string="Renew" type="object"
-                    invisible="state != 'close' and show_renew_button != True" icon="fa-undo"
+                    invisible="state != 'close' and show_renew_button != True"
                     class="oe_highlight" colspan="2"
                     groups="property_management.group_property_user,property_management.group_property_manager" />
             </xpath>
@@ -343,18 +343,18 @@
                 <page name="service_schedule_ids" string="Service Schedule">
                     <separator string="Service Schedule" />
                     <field name="service_schedule_ids">
-                        <tree string="Service Schedule" editable="bottom" default_order="date asc">
+                        <list string="Service Schedule" editable="bottom" default_order="date asc">
                             <field name="tenancy_rent_id" column_invisible="1" />
                             <field name="tenancy_id" column_invisible="1" />
                             <field name="service_type_id" />
                             <field name="amount" />
-                        </tree>
+                        </list>
                     </field>
                 </page>
                 <page name="discount" string="Discount Details">
                 <separator string="Discount Details" />
                     <field name="discount_ids">
-                        <tree string="Discounts"  default_order="date asc">
+                        <list string="Discounts"  default_order="date asc">
                         <field name="tenancy_rent_id" column_invisible="1" />
                         <field name="tenancy_id" column_invisible="1" />
                         <field name="date" readonly="status == 'active'" />
@@ -379,13 +379,13 @@
                         <button name="apply_discount_to_rent" string="Activate"
                             class="btn btn-secondary" type="object"
                             invisible="status == 'active'" /> -->
-                    </tree>
+                    </list>
                 </field>
             </page>
                 <page name="services" string="Service Details">
                     <separator string="Service Details" />
                     <field name="service_ids">
-                        <tree string="Services" editable="bottom" default_order="date asc">
+                        <list string="Services" editable="bottom" default_order="date asc">
                             <field name="tenancy_rent_id" column_invisible="1" />
                             <field name="tenancy_id" column_invisible="1" />
                             <field name="date" />
@@ -412,7 +412,7 @@
                             </button>
                             <!-- <button name="print_invoice_report" class="fa fa-print" type="object"
                                 invisible="is_invoiced == False" /> -->
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

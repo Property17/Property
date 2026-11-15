@@ -32,7 +32,7 @@ class CrmLead(models.Model):
                 values.update({'agent': True})
                 groups.append(self.env.ref('property_management.group_property_agent').id)
             values.update({'company_id': self.company_id and self.company_id.id,
-                           'groups_id': [(6, 0, groups)],
+                           'group_ids': [(6, 0, groups)],
                            'login': self.email_from,
             })
             values.pop('user_id', '')

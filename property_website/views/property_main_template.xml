@@ -5,29 +5,29 @@
             <div class="rent-content">
                 <h4 class="property_name" t-att-data-lease_id="account_asset_one_lease.id">
                     <a t-att-href="'/properties/' + slug(account_asset_one_lease)">
-                    	<t t-esc="account_asset_one_lease.name" />
+                    	<t t-out="account_asset_one_lease.name" />
                     </a>
                 </h4>
                 <p>
-                    <i class="fa fa-map-marker"></i><![CDATA[&nbsp;]]><t t-esc="account_asset_one_lease.street" /><t t-esc="account_asset_one_lease.city" /></p>
+                    <i class="fa fa-map-marker"></i><![CDATA[&nbsp;]]><t t-out="account_asset_one_lease.street" /><t t-out="account_asset_one_lease.city" /></p>
                 <div class="property-details-sf">
                     <ul class="property-sf-ul">
                         <li t-if="account_asset_one_lease.gfa_feet">
                             <i class="fa fa-object-ungroup" style="color: coral !important;" />
                             <a href="#" class="active">
-                                <t t-esc="'{0:,.2f}'.format(float(account_asset_one_lease.gfa_feet))" />
+                                <t t-out="'{0:,.2f}'.format(float(account_asset_one_lease.gfa_feet))" />
                             </a>
                         </li>
                         <li t-if="account_asset_one_lease.bedroom">
                             <i class="fa fa-bed" style="color: coral;" />
                             <a href="#" class="active">
-                                <t t-esc="account_asset_one_lease.bedroom" />
+                                <t t-out="account_asset_one_lease.bedroom" />
                             </a>
                         </li>
                         <li t-if="account_asset_one_lease.bathroom">
                             <i class="fa fa-shower" style="color: coral;" />
                             <a href="#" class="active">
-                                <t t-esc="account_asset_one_lease.bathroom" />
+                                <t t-out="account_asset_one_lease.bathroom" />
                             </a>
                         </li>
                     </ul>
@@ -85,7 +85,7 @@
                     </t>
                 </div>
                 <!-- <div class="rent-price" t-if="account_asset_one_lease.ground_rent">
-                    <t t-esc="account_asset_one_lease.currency_id.symbol"/> <t t-esc="'{0:,.2f}'.format(float(account_asset_one_lease.ground_rent))" />
+                    <t t-out="account_asset_one_lease.currency_id.symbol"/> <t t-out="'{0:,.2f}'.format(float(account_asset_one_lease.ground_rent))" />
                 </div> -->
             </div>
         </div>

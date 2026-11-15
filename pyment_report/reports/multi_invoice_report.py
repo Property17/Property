@@ -84,7 +84,7 @@ class InvReportView(models.AbstractModel):
 
                 ttyme = datetime.combine(fields.Date.from_string(move.invoice_date), time.min)
                 locale = self.env.context.get('lang', 'en_US')
-                date_name = tools.ustr(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
+                date_name = str(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
                 paid_date = move.paid_date
                 if not paid_date and first_widget_line:
                     paid_date = self._format_widget_payment_date(first_widget_line.get('date'))

@@ -121,7 +121,6 @@
 		<field name="binding_model_id" ref="model_account_move"/>
 		<field name="report_type">qweb-pdf</field>
 		<field name="report_name">property_management.report_acc_move_prop</field>
-		<field name="report_file">property_management.report_acc_move_prop</field>
 	</record>
 
 </odoo>

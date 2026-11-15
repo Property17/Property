@@ -6,7 +6,6 @@
         <field name="model">account.payment</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">pyment_report.report_payment_deposite_document_portal</field>
-        <field name="report_file">pyment_report.report_payment_deposite_document_portal</field>
         <field name="paperformat_id" ref="pyment_report.paperformat_payment_report"/>
     </record>
 

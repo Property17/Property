@@ -67,7 +67,6 @@
 		<field name="model">account.asset</field>
 		<field name="report_type">qweb-pdf</field>
 		<field name="report_name">property_management.report_contract_expiry</field>
-		<field name="report_file">property_management.report_contract_expiry</field>
 	</record>
 
 </odoo>

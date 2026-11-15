@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_request_type,request.type,request.type,,crud,
+access_case_type,case.type,case.type,,crud,
+access_lawyer_office,lawyer.office,lawyer.office,,crud,
+access_legal_case_request,legal.case.request,legal.case.request,,crud,
+access_legal_case,legal.case,legal.case,,crud,

@@ -30,7 +30,7 @@ class PropertyContractsReportWiz(models.TransientModel):
     to_date = fields.Date('Date To')
     company_id = fields.Many2one('res.company', string='Company')
     property_manager_id = fields.Many2one('res.partner', domain="[('is_manager', '=', True), ('company_id', '=', company_id)]", string='Property Manager')
-    parent_property_id = fields.Many2one('account.asset', domain="[('parent_id', '=', False), ('property_manager', '=', property_manager_id)]", string='Parent Property')
+    parent_property_id = fields.Many2one('account.asset', domain="[('parent_property_id', '=', False), ('property_manager', '=', property_manager_id)]", string='Parent Property')
 
 
     def print_report(self):
@@ -405,7 +405,7 @@ class PropertyContractsReport(models.AbstractModel):
                 docs.append({
                         'doc_ids': data.get('ids', []),
                         'doc_model': data.get('model', ''),
-                        'parent_id': parent_name,
+                        'parent_property_id': parent_name,
                         'company_name': group_info['company_name'],
                         'property_manager': group_info['property_manager'],
                         'properties': prop['property_name'],
