@@ -257,58 +257,42 @@
         <field name="model">account.analytic.account</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='tenant_id']" position="before"> 
+            <xpath expr="//field[@name='tenant_id']" position="before">
                 <field name="property_manager_id"
                     domain="[('is_manager', '=', True),('company_id', '=', company_id)]"
-                    placeholder="Property Manager" required="1" />
+                    placeholder="Property Manager" required="1"/>
                 <field name="run_comp" invisible="1"/>
             </xpath>
-            <xpath expr="//label[@for='name']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='name']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='manager_id']" position="after">
-                <!-- <field name="analytic_account_id" required="1" placeholder="Analytic Account" readonly="0"/> -->
-            </xpath>
             <xpath expr="//page/field[@name='rent_schedule_ids']//field[@name='is_readonly']" position="after">
-                <field name="is_blocked" invisible="1"/>
-                <field name="is_created" invisible="1"/>
+                <field name="is_blocked" column_invisible="1"/>
+                <field name="is_created" column_invisible="1"/>
             </xpath>
             <xpath expr="//page/field[@name='rent_schedule_ids']//button[@name='create_invoice']" position="after">
-                <button name="print_invoice_report" class="fa fa-print" type="object"
-                        invisible="is_blocked == True"/>
+                <button name="print_invoice_report" type="object" icon="print" title="Print Invoice"
+                        invisible="is_blocked or not invoice_id"/>
             </xpath>
-
-            <xpath
-                expr="//page/field[@name='rent_schedule_ids']//field[@name='amount']"
-                position="after">
-                 <field name="service_amount" readonly="1" />
-                <field name="discount_amount" readonly="1"/>
+            <xpath expr="//page/field[@name='rent_schedule_ids']//field[@name='amount']" position="after">
+                <field name="service_amount" string="Service" readonly="1" optional="show"/>
+                <field name="discount_amount" string="Discount" readonly="1" optional="show"/>
             </xpath>
-
-            
-            <xpath expr="//field[@name='rent_entry_chck']" position="after">
-                <button name="open_mm_contract" type="object" class="oe_stat_button">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="open_mm_contract" type="object" class="oe_stat_button" icon="description">
                     <field name="contract_count" string="Contract" widget="statinfo"/>
                 </button>
             </xpath>
-
-            <xpath expr="//group" position="inside">
-                <group colspan='4' col='4'>
+            <xpath expr="//group[@name='contract_info']" position="after">
+                <group string="Legal Information" name="legal_info">
                     <field name="legal"/>
                     <field name="legal_type_id"/>
                     <field name="legal_case"/>
-                    <field name="legal_date" required="0"/>
+                    <field name="legal_date"/>
                     <field name="legal_attachment" widget="many2many_binary"/>
                 </group>
             </xpath>
             <xpath expr="//field[@name='rent_type_id']" position="after">
-                <!-- <field name="activity_type_lo_id"/> -->
-                <field name="activity_type_name" />
+                <field name="activity_type_name"/>
                 <field name="close_date"/>
-                <field name="show_renew_button" invisible="1" />
+                <field name="show_renew_button" invisible="1"/>
             </xpath>
 
             <xpath expr="//header/button[@name='button_set_to_renew']" position="replace">
@@ -399,19 +383,10 @@
                             <field name="is_invoiced" column_invisible="1" />
                             <field name="service_account_id" column_invisible="1" />
 
-                            <!-- column_invisible="is_invoiced == True or is_readonly == True" -->
-                            <button name="create_invoice"
-                                invisible="is_invoiced == True"
-                                class="fa fa-gear" type="object"
-                                context="{'asset':1,'is_tenancy':1}">
-                            </button>
-                            <!-- column_invisible="is_invoiced == False" -->
-                            <button name="open_invoice" invisible="is_invoiced == False"
-                                class="fa fa-arrow-circle-o-right" type="object"
-                                context="{'openinvoice':1}">
-                            </button>
-                            <!-- <button name="print_invoice_report" class="fa fa-print" type="object"
-                                invisible="is_invoiced == False" /> -->
+                            <button name="create_invoice" type="object" icon="receipt_long" title="Create Invoice"
+                                invisible="is_invoiced" context="{'asset': 1, 'is_tenancy': 1}"/>
+                            <button name="open_invoice" type="object" icon="open_in_new" title="Open Invoice"
+                                invisible="not is_invoiced" context="{'openinvoice': 1}"/>
                         </list>
                     </field>
                 </page>

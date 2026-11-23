@@ -11,7 +11,7 @@ class AccountMoveLine(models.Model):
             move
             and getattr(move, 'is_deposit_receive', False)
             and move.move_type == 'out_invoice'
-            and not move.payment_id
+            and not move.origin_payment_id
         )
 
     @api.model_create_multi
@@ -22,7 +22,7 @@ class AccountMoveLine(models.Model):
             if not move:
                 continue
             # Deposit payment: never carry tenancy analytic on journal items.
-            payment = move.payment_id
+            payment = move.origin_payment_id
             if payment and getattr(payment, 'is_deposit_receive', False):
                 vals.pop('analytic_account_id', None)
                 vals.pop('analytic_distribution', None)
@@ -102,7 +102,7 @@ class AccountMoveLine(models.Model):
     def _mm_apply_payment_tenancy_analytic(self):
         """Payment moves: tenancy analytic on credit line only (never on bank/debit)."""
         for line in self:
-            payment = getattr(line, 'payment_id', False) or line.move_id.payment_id
+            payment = getattr(line, 'payment_id', False) or line.move_id.origin_payment_id
             if not payment:
                 continue
             tenancy = getattr(payment, 'tenancy_id', False)
@@ -130,16 +130,16 @@ class AccountMove(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if vals.get('payment_id') or vals.get('line_ids'):
+        if vals.get('origin_payment_id') or vals.get('line_ids'):
             self.filtered(
-                lambda m: m.payment_id and getattr(m.payment_id, 'tenancy_id', False)
+                lambda m: m.origin_payment_id and getattr(m.origin_payment_id, 'tenancy_id', False)
             )._mm_propagate_payment_tenancy_to_lines()
         return res
 
     def _mm_propagate_payment_tenancy_to_lines(self):
         Line = self.env['account.move.line']
         for move in self:
-            payment = move.payment_id
+            payment = move.origin_payment_id
             if not payment or not payment.tenancy_id:
                 continue
             is_deposit_receive = Line._mm_payment_is_deposit_receive(payment)

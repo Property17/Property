@@ -32,7 +32,7 @@ class AccountPaymentInherit(models.Model):
 
     def _compute_mm_move_id(self):
         for rec in self:
-            mm_move_id = self.env['account.move'].search([('name', '=', rec.ref)])
+            mm_move_id = self.env['account.move'].search([('name', '=', rec.memo)])
             if mm_move_id:
                 for move in mm_move_id:
                     if move:

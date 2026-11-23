@@ -300,7 +300,7 @@ class NetBalanceTenantsReport(models.AbstractModel):
         if data['form']['property_manager_id']:
             domains.append(('property_manager_id.name', '=', data['form']['property_manager_id']))
         if data['form']['parent_property_id']:
-            domains.append(('property_id.parent_id.name', '=', data['form']['parent_property_id']))
+            domains.append(('property_id.parent_property_id.name', '=', data['form']['parent_property_id']))
         
         from_date_str = data['form'].get('from_date')
         to_date_str = data['form'].get('to_date')
@@ -324,7 +324,7 @@ class NetBalanceTenantsReport(models.AbstractModel):
         parent_dict2 = []
 
         for rec in records:
-            parent_dict1.append(rec.property_id.parent_id.name)
+            parent_dict1.append(rec.property_id.parent_property_id.name)
 
         for rec2 in parent_propertites:
             if rec2.name in parent_dict1:
@@ -386,7 +386,7 @@ class NetBalanceTenantsReport(models.AbstractModel):
                 'debit': debit,  # NEW
                 'credit': credit,  # NEW
                 'total_balance': opening_balance + balance,
-                'parent_property_id': rec.property_id.parent_id.name
+                'parent_property_id': rec.property_id.parent_property_id.name
 
             })
 

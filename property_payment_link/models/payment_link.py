@@ -91,7 +91,7 @@ class PropertyPaymentLink(models.Model):
             url = (
                 self.env['ir.config_parameter']
                 .sudo()
-                .get_param(_PAYMENT_LINK_PORTAL_BASE_URL_PARAM)
+                .get_str(_PAYMENT_LINK_PORTAL_BASE_URL_PARAM)
                 or ''
             ).strip().rstrip('/')
         if url:

@@ -18,7 +18,7 @@ class ResConfigSettings(models.TransientModel):
     @api.model
     def _get_deposit_receivable_account(self):
         """Read global deposit receivable account (same account for every company)."""
-        param = self.env['ir.config_parameter'].sudo().get_param(
+        param = self.env['ir.config_parameter'].sudo().get_str(
             'property_management.deposit_receivable_account_id'
         )
         if not param:

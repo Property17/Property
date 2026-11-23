@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useRef, EventBus, useSubEnv, useState} from "@odoo/owl";
+import { Component, useRef, EventBus, useSubEnv } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 

@@ -66,15 +66,12 @@ class LandlordPartner(models.Model):
                 _('You cannot delete landlord while there are active landlord tenancy.'))
         return super().unlink()
 
-    def _message_get_suggested_recipients(self):
-        recipients = super(
-            LandlordPartner, self)._message_get_suggested_recipients()
-        for partner in self:
-            if partner.parent_id:
-                partner._message_add_suggested_recipient(
-                    recipients, partner=partner.parent_id,
-                    reason=_('Partner ''Profile'))
-        return recipients
+    def _message_add_suggested_recipients(self, force_primary_email=False):
+        suggested = super()._message_add_suggested_recipients(force_primary_email=force_primary_email)
+        for landlord in self:
+            if landlord.parent_id:
+                suggested[landlord.id]['partners'] |= landlord.parent_id
+        return suggested
 
 
 class ResPartner(models.Model):

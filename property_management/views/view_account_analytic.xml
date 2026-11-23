@@ -141,7 +141,7 @@
                             class="oe_highlight"
                             colspan="2"
                         />
-                    <field name="state" widget="statusbar" statusbar_visible="draft,open,close" statusbar_colors='{"draft":"red", "open":"blue", "close":"red"}' select="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,book,open,blocked,close"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name='button_box'>
@@ -149,98 +149,89 @@
                         <button name="action_open_deposit_receive_payment"
                             type="object"
                             class="oe_stat_button"
+                            icon="payments"
                             invisible="not acc_pay_dep_rec_id"
                             string="Open Deposit Payment"/>
                         <button name="action_open_deposit_receive_invoice"
                             type="object"
                             class="oe_stat_button"
+                            icon="edit_square"
                             invisible="not acc_inv_dep_rec_id"
                             string="Open Deposit Invoice"/>
                     </div>
-                    <div class="oe_title oe_left">
-                        <label for="name" class="oe_edit_only" string='Tenancy'/>
+                    <div class="oe_title">
+                        <label for="name" string="Tenancy"/>
                         <h1>
-                            <field name="name" default_focus="1" placeholder="Tenancy Name" class="oe_inline"/>
+                            <field name="name" default_focus="1" placeholder="Tenancy Name"/>
                         </h1>
-                        <label for="code" string="Tenancy #" class="oe_edit_only"/>
                         <h4>
-                            <field name="code" readonly="1"/>
+                            <field name="code" readonly="1" placeholder="Tenancy #"/>
                         </h4>
                     </div>
-                    <group readonly="state == 'close'">
-                        <group>
-                            <separator string="Property Information"/>
-                            <field name="tenant_id" placeholder="Tenant Name" required="1" readonly="state != 'draft'" context="{'default_tenant':True,}"/>
-                            <field name="property_id" domain="[('id', 'in', property_ids_domain)]" placeholder="Property Name"  readonly="state != 'draft' and multi_prop == True"  required="multi_prop == False" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+                    <group>
+                        <group string="Property Information" name="property_info">
+                            <field name="tenant_id" placeholder="Tenant Name" required="1" readonly="state != 'draft'" context="{'default_tenant': True}"/>
+                            <field name="property_id" domain="[('id', 'in', property_ids_domain)]" placeholder="Property Name" readonly="state != 'draft' and multi_prop" required="not multi_prop" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
                             <field name="plan_id"/>
                             <field name="manager_id"/>
-                            <field name="property_ids_domain" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="property_ids_domain" invisible="1"/>
                             <field name="multi_prop" invisible="1"/>
                             <field name="is_property" invisible="1"/>
                             <field name="tenancy_cancelled" invisible="1"/>
                             <field name="invoice_id" invisible="1"/>
                         </group>
-                        <group  readonly="state == 'close'">
-                            <separator string="Tenancy Information" />
-                            <field name="rent" force_save="1" readonly="state != 'draft'" />
-                            <field name="ten_date" required="1" />
-                            <field name="deposit" string="Amount Deposit"
-                                readonly="deposit_received == True" />
-                            <field name="deposit_received" readonly="1" />
-                            <field name="amount_return" readonly="1" />
-                            <!-- <field name="deposit_received" readonly="1" string="Deposit Paid" /> -->
+                        <group string="Tenancy Information" name="tenancy_info">
+                            <field name="rent" force_save="1" readonly="state != 'draft'"/>
+                            <field name="ten_date" required="1"/>
+                            <field name="deposit" string="Amount Deposit" readonly="deposit_received"/>
+                            <field name="deposit_received" readonly="1"/>
+                            <field name="amount_return" readonly="1"/>
                             <field name="deposit_return"/>
-                            <!-- <field name="deposit_return" string="Deposit Received" /> -->
-
-                            <!-- <field name="deposit_scheme_type" colspan="2"/> -->
-                            <field name="contact_id" />
-                            <field name="main_cost" invisible="1" />
-                            <field name="acc_pay_dep_rec_id" invisible="1" />
-                            <field name="acc_inv_dep_rec_id" invisible="1" />
-                            <field name="acc_pay_dep_ret_id" invisible="1" />
-                            <field name="company_id" invisible="1"/>
-                            <field name="partner_id" invisible="1" />
-
+                            <field name="contact_id"/>
+                            <field name="main_cost" invisible="1"/>
+                            <field name="acc_pay_dep_rec_id" invisible="1"/>
+                            <field name="acc_inv_dep_rec_id" invisible="1"/>
+                            <field name="acc_pay_dep_ret_id" invisible="1"/>
+                            <field name="partner_id" invisible="1"/>
                         </group>
-                        <group >
-                            <separator string="Contract Information" />
-                            <field name="date_start"  required="True" readonly="state != 'draft'"/>
-                            <field name="duration" required="True" readonly="state != 'draft'"/>
-                            <field name="date" placeholder="End Date"  required="True" readonly="state != 'draft'"/>
-                            <field name="rent_type_id" widget="selection" required="True"/>
-                            <field name="schedule_start_from" widget="radio" />
+                    </group>
+                    <group>
+                        <group string="Contract Information" name="contract_info">
+                            <field name="date_start" required="1" readonly="state != 'draft'"/>
+                            <field name="duration" required="1" readonly="state != 'draft'"/>
+                            <field name="date" placeholder="End Date" required="1" readonly="state != 'draft'"/>
+                            <field name="rent_type_id" required="1"/>
+                            <field name="schedule_start_from" widget="radio"/>
                             <field name="chosen_date" invisible="schedule_start_from != 'chosen_date'"/>
                             <field name="total_rent"/>
                             <field name="contract_attachment"/>
                         </group>
-                        <!-- <group colspan='4' col='4' name="commission_information" invisible="1"> <separator string="Commission Information" colspan="4" /> <field name="commission" /> </group> -->
                     </group>
                     <notebook>
                         <page string="Rent Schedule" name="rent_schedule">
                             <separator string="Rent Schedule Details" />
-                            <field name="rent_schedule_ids" nolabel="1">
+                            <field name="rent_schedule_ids" nolabel="1"
+                                   readonly="state in ('open', 'pending', 'blocked', 'close', 'cancelled')">
                                 <list string="Rent Schedule" editable="bottom" limit="12" decoration-danger="paid == True" decoration-info="is_invoiced == True">
-                                    <field name="start_date" />
-                                    <field name="amount" sum="Total Amount" />
-                                    <field name="rent_residual" />
-                                    <field name="cheque_detail" />
-                                    <field name="invoice_id" readonly="1"/>
-                                    <field name="note" />
-                                    <field name="paid" readonly='True' track_visibility='onchange'/>
-                                    <field name="move_check" readonly='True' track_visibility='onchange'/>
+                                    <field name="start_date" width="100px"/>
+                                    <field name="amount" sum="Total Amount"/>
+                                    <field name="rent_residual" sum="Total Pending"/>
+                                    <field name="invoice_id" readonly="1" optional="show"/>
+                                    <field name="cheque_detail" optional="show"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="paid" readonly="1" width="60px"/>
+                                    <field name="move_check" readonly="1" width="70px"/>
+                                    <field name="has_created" optional="hide" width="100px"/>
                                     <field name="is_invoiced" column_invisible="1"/>
-                                    <field name="company_id" column_invisible="1" />
-                                    <field name="currency_id" column_invisible="1" />
-                                    <field name="is_readonly" column_invisible="1" />
-                                    <field name="has_created" />
-                                    <button name="create_invoice"
-                                            column_invisible="is_invoiced == True or is_readonly == True" class="fa fa-gear" type="object" context="{'asset':1,'is_tenancy':1}">
-                                    </button>
-                                    <button name="open_invoice"
-                                            column_invisible="is_invoiced == False"  class="fa fa-arrow-circle-o-right" type="object" context="{'openinvoice':1}">
-                                    </button>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="is_readonly" column_invisible="1"/>
+                                    <button name="create_invoice" type="object" icon="receipt_long" title="Create Invoice"
+                                            invisible="is_invoiced or is_readonly" context="{'asset': 1, 'is_tenancy': 1}"/>
+                                    <button name="open_invoice" type="object" icon="open_in_new" title="Open Invoice"
+                                            invisible="not is_invoiced" context="{'openinvoice': 1}"/>
                                 </list>
                             </field>
                         </page>
@@ -310,12 +301,8 @@
                     <separator string="Notes" />
                     <field name="duration_cover" placeholder="Additional notes..." nolabel="1" />
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
-            </form>
+                <chatter/>
+</form>
         </field>
     </record>
 

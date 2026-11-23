@@ -42,7 +42,7 @@ class AccountMove(models.Model):
         return (
             self.is_deposit_receive
             and self.move_type == 'out_invoice'
-            and not self.payment_id
+            and not self.origin_payment_id
         )
 
     @api.depends('partner_id', 'is_deposit_receive', 'move_type')
@@ -416,7 +416,7 @@ class AccountPaymentRegister(models.TransientModel):
             'amount': batch_values['source_amount_currency'],
             'payment_type': batch_values['payment_type'],
             'partner_type': batch_values['partner_type'],
-            'ref': self.communication,
+            'memo': self.communication,
             'journal_id': self.journal_id.id,
             'company_id': self.company_id.id,
             'currency_id': batch_values['source_currency_id'],
@@ -620,7 +620,7 @@ class AccountPayment(models.Model):
             )
             if not invoices:
                 continue
-            ref = (pay.payment_transaction_id.provider_reference if pay.payment_transaction_id.provider_reference else pay.ref or pay.name or '').strip()
+            ref = (pay.payment_transaction_id.provider_reference if pay.payment_transaction_id.provider_reference else pay.memo or pay.name or '').strip()
             collector = getattr(pay, 'user_id', False) or pay.create_uid
             for inv in invoices:
                 vals = {}
@@ -651,7 +651,7 @@ class AccountPayment(models.Model):
             self.mm_move_id.payment_method_line_id = self.payment_method_line_id.id
             self.mm_move_id.payment_journal_id = self.journal_id.id
             self.mm_move_id.invoice_user_id = self.user_id.id
-            self.mm_move_id.payment_reference = self.ref
+            self.mm_move_id.payment_reference = self.memo
         else:
             self.tenancy_id = False
             self.property_id = False

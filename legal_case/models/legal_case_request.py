@@ -68,8 +68,10 @@ class LegalCaseRequest(models.Model):
     
             
     
-    @api.model
-    def create(self, vals):
-        if vals.get('name', 'New') == 'New':
-            vals['name'] = self.env['ir.sequence'].next_by_code('legal.case.request') or 'New'
-        return super(LegalCaseRequest, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        seq = self.env['ir.sequence']
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = seq.next_by_code('legal.case.request') or 'New'
+        return super().create(vals_list)

@@ -210,7 +210,7 @@ class PaymentTransaction(models.Model):
             self._set_pending()
 
     def _prepare_myfatoorah_invoice_link_payload(self, processing_values):
-        odoo_base_url = self.env['ir.config_parameter'].get_param('web.base.url')
+        odoo_base_url = self.env['ir.config_parameter'].get_str('web.base.url')
         language = 'ar' if self.partner_lang == 'ar_001' or self.partner_lang == 'ar_SY' else 'en'
         payload = {
             # required fields

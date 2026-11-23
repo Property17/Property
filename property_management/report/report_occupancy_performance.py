@@ -19,5 +19,5 @@ class OccupancyPerformanceReport(models.Model):
         tools.drop_view_if_exists(self.env.cr, 'occupancy_performance_report')
         self.env.cr.execute(
             """CREATE or REPLACE VIEW occupancy_performance_report as
-            SELECT id,name,type_id,active,parent_property_id,occupancy_rates,acquisition_date
+            SELECT id,name,type_id,active,parent_property_id,occupancy_rates,acquisition_date AS date
             FROM account_asset""")

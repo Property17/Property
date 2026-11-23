@@ -205,17 +205,17 @@ class CommissionInvoice(models.Model):
             'context': context,
         }
 
-    @api.model
-    def create(self, vals):
-        """
-        This Method is used to create sequence for commission.
-        ------------------------------------------------------------
-        @param self: The object pointer
-        """
-        res = super(CommissionInvoice, self).create(vals)
-        if res:
-            res.number = self.env['ir.sequence'].get('commission.invoice')
-        return res
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Assign commission invoice sequence numbers."""
+        records = super().create(vals_list)
+        seq = self.env['ir.sequence']
+        for record in records:
+            record.number = (
+                seq.next_by_code('commission.invoice')
+                or seq.get('commission.invoice')
+            )
+        return records
 
     def button_close(self):
         """

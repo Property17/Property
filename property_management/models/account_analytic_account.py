@@ -439,26 +439,20 @@ class AccountAnalyticAccount(models.Model):
                 raise ValidationError(
                     _('Deposit amount should be positive.'))
 
-    @api.model
-    def create(self, vals):
-        """
-        This Method is used to overrides orm create method,
-        to change state and tenant of related property.
-        @param self: The object pointer
-        @param vals: dictionary of fields value.
-        """
-        # if 'resident_type' in vals:
-        vals['code'] = self.env['ir.sequence'].next_by_code(
-            'account.analytic.account')
-            # vals.update({'is_property': True})
-        if 'property_id' in vals:
-            prop_brw = self.env['account.asset'].browse(
-                vals['property_id'])
-            if vals.get('resident_type') == 'tenant_tenancy':
-                prop_brw.write(
-                    {'current_tenant_id': vals.get('tenant_id', False),
-                     'property_state': 'book'})
-        return super(AccountAnalyticAccount, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Assign tenancy sequence and book related property on create."""
+        seq = self.env['ir.sequence']
+        Asset = self.env['account.asset']
+        for vals in vals_list:
+            vals['code'] = seq.next_by_code('account.analytic.account')
+            property_id = vals.get('property_id')
+            if property_id and vals.get('resident_type') == 'tenant_tenancy':
+                Asset.browse(property_id).write({
+                    'current_tenant_id': vals.get('tenant_id', False),
+                    'property_state': 'book',
+                })
+        return super().create(vals_list)
 
     def write(self, vals):
         """
@@ -656,7 +650,7 @@ class AccountAnalyticAccount(models.Model):
                 'partner_type': 'customer',
                 'journal_id': account_jrnl_obj.id,
                 'payment_type': 'inbound',
-                'ref': 'Deposit Received',
+                'memo': 'Deposit Received',
                 'tenancy_id': tenancy_rec.id,
                 'amount': tenancy_rec.deposit,
                 'property_id': tenancy_rec.property_id.id,

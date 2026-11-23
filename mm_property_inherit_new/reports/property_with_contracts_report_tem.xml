@@ -37,7 +37,7 @@
                         <t t-foreach="parent_dict2" t-as="parent_id">
                             <t t-set="parent_data" t-value="False" />
                             <t t-foreach="docs" t-as="doc">
-                                <t t-if="doc['parent_id'] == parent_id and not parent_data">
+                                <t t-if="doc['parent_property_id'] == parent_id and not parent_data">
                                     <t t-set="parent_data" t-value="doc" />
                                 </t>
                             </t>
@@ -93,7 +93,7 @@
                         <tbody>
                                 <t t-set="count" t-value="0" />
                                     <t t-foreach="docs" t-as="doc">
-                                        <t t-if="doc['parent_id'] == parent_id">
+                                        <t t-if="doc['parent_property_id'] == parent_id">
                                             <t t-set="count" t-value="count + 1" />
                                 <tr>
                                                 <td style="text-align: center; border: 1px solid black; padding: 8px;">

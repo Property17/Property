@@ -3,12 +3,13 @@
 import { ListController } from "@web/views/list/list_controller";
 import { registry } from "@web/core/registry";
 import { listView } from "@web/views/list/list_view";
-import { useState } from "@odoo/owl";
+import { proxy } from "@odoo/owl";
 
 export class OdooOWLListController extends ListController {
     setup() {
         super.setup();
-        this.customState = useState({
+        // Owl 3: useState was removed; proxy provides reactive state.
+        this.customState = proxy({
             showReminderButton: true,
         });
     }
@@ -25,6 +26,7 @@ export class OdooOWLListController extends ListController {
     }
 }
 
+// Named js_class only — do not replace the default "list" view.
 registry.category("views").add("owl_list_controller", {
     ...listView,
     Controller: OdooOWLListController,

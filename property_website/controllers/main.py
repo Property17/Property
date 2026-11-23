@@ -281,8 +281,8 @@ class PropertyWebsite(http.Controller):
             'account_asset_all_sale_cookie_obj': saved_assets,
             'product_ids_from_cookies_list': saved_assets.ids,
             'page_of_saved': 'saved page',
-            'facebook_share': request.env['ir.config_parameter'].get_param('property_share_kay_facebook'),
-            'twitter_share': request.env['ir.config_parameter'].get_param('property_share_kay_twitter'),
+            'facebook_share': request.env['ir.config_parameter'].get_str('property_share_kay_facebook'),
+            'twitter_share': request.env['ir.config_parameter'].get_str('property_share_kay_twitter'),
         }
         return request.render('property_website.allsavedsales_onload', values)
     
@@ -451,8 +451,8 @@ class PropertyWebsite(http.Controller):
             domain += [('type_id', 'in', property_list)]
 
         values.update({'selected_property_types': property_list,
-            'facebook_share': request.env['ir.config_parameter'].get_param('property_share_kay_facebook'),
-                       'twitter_share': request.env['ir.config_parameter'].get_param('property_share_kay_twitter')})
+            'facebook_share': request.env['ir.config_parameter'].get_str('property_share_kay_facebook'),
+                       'twitter_share': request.env['ir.config_parameter'].get_str('property_share_kay_twitter')})
         return {'domain': domain, 'values': values}
 
     @http.route(['/min_max_price'], type='json', auth='public', website=True)
@@ -479,8 +479,8 @@ class PropertyWebsite(http.Controller):
             'countries': countries,
             'all_property_objs': account_asset_sold,
             'product_ids_from_cookies_list': saved_assets.ids,
-            'facebook_share': request.env['ir.config_parameter'].get_param('property_share_kay_facebook'),
-            'twitter_share': request.env['ir.config_parameter'].get_param('property_share_kay_twitter'),
+            'facebook_share': request.env['ir.config_parameter'].get_str('property_share_kay_facebook'),
+            'twitter_share': request.env['ir.config_parameter'].get_str('property_share_kay_twitter'),
         }
         return request.render("property_website.sell_properties", vals)
 
@@ -555,8 +555,8 @@ class PropertyWebsite(http.Controller):
             vals.update({
                 'all_property_objs': all_property_objs,
                 'product_ids_from_cookies_list': get_cookie_list(),
-                'facebook_share': request.env['ir.config_parameter'].get_param('property_share_kay_facebook'),
-                'twitter_share': request.env['ir.config_parameter'].get_param('property_share_kay_twitter'),
+                'facebook_share': request.env['ir.config_parameter'].get_str('property_share_kay_facebook'),
+                'twitter_share': request.env['ir.config_parameter'].get_str('property_share_kay_twitter'),
             })
 
         return request.render("property_website.my_properties_onload", vals)

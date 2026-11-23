@@ -106,7 +106,7 @@ class CommissionInvoiceOwner(models.TransientModel):
     @api.model
     def message_get_reply_to(self, res_ids, default=None):
         model_name = self.env.context.get('thread_model') or self._name
-        alias_domain = self.env['ir.config_parameter'].get_param(
+        alias_domain = self.env['ir.config_parameter'].get_str(
             "mail.catchall.domain")
         res = dict.fromkeys(res_ids, False)
 
@@ -133,7 +133,7 @@ class CommissionInvoiceOwner(models.TransientModel):
             left_ids = set(res_ids).difference(set(aliases.keys()))
             if left_ids:
                 catchall_alias = self.env[
-                    'ir.config_parameter'].get_param("mail.catchall.alias")
+                    'ir.config_parameter'].get_str("mail.catchall.alias")
                 if catchall_alias:
                     aliases.update(dict((
                         res_id, '%s@%s' % (

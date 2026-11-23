@@ -66,7 +66,7 @@ class AccountPayment(models.Model):
             self.mm_move_id.payment_method_line_id = self.payment_method_line_id.id
             self.mm_move_id.payment_journal_id = self.journal_id.id
             self.mm_move_id.invoice_user_id = self.user_id.id
-            self.mm_move_id.payment_reference = self.payment_transaction_id.provider_reference if self.payment_transaction_id.provider_reference else self.ref
+            self.mm_move_id.payment_reference = self.payment_transaction_id.provider_reference if self.payment_transaction_id.provider_reference else self.memo
         else:
             self.tenancy_id = False
             self.property_id = False

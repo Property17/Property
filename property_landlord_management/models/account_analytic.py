@@ -129,26 +129,21 @@ class AccountAnalyticAccount(models.Model):
                     })
         return self.write({'rent_entry_chck': True})
 
-    @api.model
-    def create(self, vals):
-        """
-        This Method is used to overrides orm create method,
-        to change state and tenant of related property.
-        ---------------------------------------------------
-        @param self: The object pointer
-        @param vals: dictionary of fields value.
-        """
-        res = super(AccountAnalyticAccount, self).create(vals)
-        if self._context.get('is_landlord_rent'):
-            res.code = self.env['ir.sequence'].next_by_code(
-                'landlord.rent')
-            if 'property_id' in vals:
-                prop_brw = self.env['account.asset'].browse(
-                    vals['property_id'])
-                if not prop_brw.property_owner:
-                    prop_brw.write(
-                        {'property_owner': vals.get('property_owner_id')})
-        return res
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Assign landlord sequence and set property owner when needed."""
+        records = super().create(vals_list)
+        if not self._context.get('is_landlord_rent'):
+            return records
+        seq = self.env['ir.sequence']
+        for record, vals in zip(records, vals_list):
+            record.code = seq.next_by_code('landlord.rent')
+            property_id = vals.get('property_id')
+            if property_id:
+                prop = self.env['account.asset'].browse(property_id)
+                if not prop.property_owner:
+                    prop.write({'property_owner': vals.get('property_owner_id')})
+        return records
 
     def unlink(self):
         """
@@ -223,7 +218,7 @@ class AccountAnalyticAccount(models.Model):
                 'partner_type': 'supplier',
                 'journal_id': account_jrnl_obj.id,
                 'payment_type': 'outbound',
-                'ref': 'Deposit Received',
+                'memo': 'Deposit Received',
                 'tenancy_id': tenancy_rec.id,
                 'amount': tenancy_rec.deposit,
                 'property_id': tenancy_rec.property_id.id,
@@ -280,7 +275,7 @@ class AccountAnalyticAccount(models.Model):
                 'partner_type': 'customer',
                 'journal_id': account_jrnl_obj.id,
                 'payment_type': 'inbound',
-                'ref': 'Deposit Received',
+                'memo': 'Deposit Received',
                 'tenancy_id': tenancy_rec.id,
                 'amount': tenancy_rec.deposit,
                 'property_id': tenancy_rec.property_id.id,

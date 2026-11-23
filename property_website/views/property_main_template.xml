@@ -41,7 +41,7 @@
                             <ul class="dropdown-menu" style="padding: 12px;background-color: #FFF;box-shadow: 0px 6px 12px 0px rgba(0, 0, 0, 0.176);z-index: 5;border: 1px solid rgba(0, 0, 0, 0.15);margin-top:5px;">
                                 <li>
                                     <div style="cursor:pointer;">
-                                    	<t t-set="base_url" t-value="request.env['ir.config_parameter'].sudo().get_param('web.base.url')"/>
+                                    	<t t-set="base_url" t-value="request.env['ir.config_parameter'].sudo().get_str('web.base.url')"/>
                                         
                                         <ul class="rrssb-buttons clearfix" style="padding: 2%;" t-att-data-url="base_url">
                                             <li class="rrssb-facebook col-xs-4">

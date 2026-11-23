@@ -23,9 +23,9 @@ def _stamp_data_uri(env, move=None, tenancy=None, payment=None):
 
 def _move_and_tenancy_from_payment(env, payment):
     move = payment.mm_move_id or payment.mm_invoice_id
-    if not move and payment.ref:
+    if not move and payment.memo:
         move = env['account.move'].search([
-            ('name', '=', payment.ref),
+            ('name', '=', payment.memo),
             ('company_id', '=', payment.company_id.id),
         ], limit=1)
     if not move and payment.reconciled_invoice_ids:

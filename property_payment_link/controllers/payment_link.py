@@ -297,7 +297,7 @@ def _build_payment_receipt_line(
     collector_name = ''
     if payment:
         collector_name = (payment.create_uid.name or '') if payment.create_uid else ''
-    ref = payment_entry.get('ref', '') or (payment.ref if payment else '') or ''
+    ref = payment_entry.get('ref', '') or (payment.memo if payment else '') or ''
     residual = _residual_after_payment_entry(inv, rent_schedule, payment_index)
     is_deposit = bool(
         getattr(inv, 'is_deposit_receive', False)

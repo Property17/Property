@@ -15,7 +15,7 @@
                     <div class="oe_button_box" name="button_box">
                         <button type="object"
                                 class="oe_stat_button"
-                                icon="fa-pencil-square-o"
+                                icon="edit_square"
                                 name="action_view_tenant_invoices"
                                 context="{'default_parent_id': parent_id}">
                             <field name="total_invoiced" widget="statinfo" string="Invoiced"/>
@@ -149,18 +149,33 @@
                 <field name="id"/>
                 <field name="display_name"/>
                 <field name="email"/>
-                <field name="parent_id"/>
                 <field name="phone"/>
                 <field name="mobile"/>
                 <field name="city"/>
                 <field name="country_id"/>
+                <field name="image_128"/>
                 <templates>
-                    <t t-name="card">
-                        <field name="display_name" class="fw-bold"/>
-                        <field name="email"/>
-                        <field name="phone"/>
-                        <field name="city"/>
-                        <field name="country_id"/>
+                    <t t-name="card" class="o_res_partner_kanban_card flex-row gap-2">
+                        <main class="gap-2">
+                            <field name="display_name" class="fw-bold"/>
+                            <div t-if="record.email.raw_value" class="text-truncate">
+                                <i class="oi oi-fw oi-filled me-1 text-muted" data-icon="mail" title="Email"/>
+                                <field name="email"/>
+                            </div>
+                            <div t-if="record.phone.raw_value" class="d-flex align-items-baseline">
+                                <i class="oi oi-fw oi-filled me-1 text-muted" data-icon="phone" title="Phone"/>
+                                <field name="phone"/>
+                            </div>
+                            <div t-if="record.city.raw_value or record.country_id.raw_value">
+                                <i class="oi oi-fw me-1" data-icon="location_on" title="Location"/>
+                                <field name="city"/>
+                                <span t-if="record.city.raw_value and record.country_id.raw_value">, </span>
+                                <field name="country_id"/>
+                            </div>
+                        </main>
+                        <aside>
+                            <field name="image_128" class="w-100 m-0" widget="image" options="{'img_class': 'w-100 rounded border object-fit-contain'}"/>
+                        </aside>
                     </t>
                 </templates>
             </kanban>

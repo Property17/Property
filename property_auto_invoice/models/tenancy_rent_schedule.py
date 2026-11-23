@@ -11,7 +11,7 @@ class TenancyRentSchedule(models.Model):
     failed_to_create = fields.Boolean('Failed To Create')
     
     def create_auto_invoice_rent_schedule(self):
-        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_param(
+        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_str(
             'property_auto_invoice.inv_type')
         if property_inv_type_param == 'automatic':
             today = fields.Date.context_today(self)
@@ -48,7 +48,7 @@ class TenancyRentSchedule(models.Model):
     # def create_auto_invoice_rent_schedule_new(self):
     #     """Automatically create invoices for unpaid rent schedules starting on or before today."""
     #     # Check if auto-invoicing is enabled
-    #     property_inv_type_param = self.env['ir.config_parameter'].sudo().get_param('property_auto_invoice.inv_type')
+    #     property_inv_type_param = self.env['ir.config_parameter'].sudo().get_str('property_auto_invoice.inv_type')
     #     if property_inv_type_param != 'automatic':
     #         return
 
@@ -106,7 +106,7 @@ class TenancyRentSchedule(models.Model):
     # def create_auto_invoice_rent_schedule_new(self):
     #     """Automatically create invoices for unpaid rent schedules starting on or before today."""
     #     # Check if auto-invoicing is enabled
-    #     property_inv_type_param = self.env['ir.config_parameter'].sudo().get_param('property_auto_invoice.inv_type')
+    #     property_inv_type_param = self.env['ir.config_parameter'].sudo().get_str('property_auto_invoice.inv_type')
     #     if property_inv_type_param != 'automatic':
     #         _logger.info("Auto invoice creation disabled by configuration.")
     #         return
@@ -158,7 +158,7 @@ class TenancyRentSchedule(models.Model):
     
     def create_auto_invoice_rent_schedule_new(self):
         """Automatically create invoices for unpaid rent schedules starting on or before today."""
-        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_param('property_auto_invoice.inv_type')
+        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_str('property_auto_invoice.inv_type')
         if property_inv_type_param != 'automatic':
             return
 
@@ -201,7 +201,7 @@ class TenancyRentSchedule(models.Model):
             
     def create_auto_invoice_failed_rent_schedule_new(self):
         """Automatically create invoices for unpaid rent schedules starting on or before today."""
-        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_param('property_auto_invoice.inv_type')
+        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_str('property_auto_invoice.inv_type')
         if property_inv_type_param != 'automatic':
             return
 
@@ -248,7 +248,7 @@ class TenancyRentSchedule(models.Model):
 
     def manual_create_invoice_rent_schedule(self):
         """Automatically create invoices for unpaid rent schedules starting on or before today."""
-        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_param('property_auto_invoice.inv_type')
+        property_inv_type_param = self.env['ir.config_parameter'].sudo().get_str('property_auto_invoice.inv_type')
         if property_inv_type_param != 'automatic':
             return
 

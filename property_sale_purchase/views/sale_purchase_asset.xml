@@ -21,9 +21,9 @@
                     </group>
                     
                     <group>
-                        <button invisible="sale_instl_chck != False" class="oe_stat_button oe_highlight" colspan="2" name="genrate_payment_enteries" string="Create Entries" type="object" />
-                        <field invisible="1" name="sale_instl_chck" />
-                        <button class="oe_stat_button oe_highlight" colspan="2" name="button_sold" invisible="sale_instl_chck == False" string="Property Sold" type="object" />
+                        <button invisible="sale_instl_chck" class="oe_highlight" name="genrate_payment_enteries" string="Create Entries" type="object"/>
+                        <field invisible="1" name="sale_instl_chck"/>
+                        <button class="oe_highlight" name="button_sold" invisible="not sale_instl_chck" string="Property Sold" type="object"/>
                     </group>
                     
                     <separator colspan="4" string="Sales Cost" />
@@ -36,8 +36,8 @@
                             <field name="move_check" />
                             <field name="remaining_amount" />
                             <field name="rmn_amnt_per" />
-                            <button invisible="move_check == True" class="fa fa-gear" name="create_invoice" type="object" title="Create Invoice"/>
-                            <button invisible="move_check == False" class="fa fa-arrow-circle-o-right" name="open_invoice" type="object" title="Open Invoice"/>
+                            <button name="create_invoice" type="object" icon="receipt_long" title="Create Invoice" invisible="move_check"/>
+                            <button name="open_invoice" type="object" icon="open_in_new" title="Open Invoice" invisible="not move_check"/>
                         </list>
                         <form string="Cost Details">
                             <group>
@@ -61,7 +61,7 @@
                         <field name="multiple_owners" />
                         <field invisible="multiple_owners == False" name="total_owners" />
                         <field name="recurring_rule_type" />
-                        <button invisible="pur_instl_chck != False" class="oe_highlight oe_stat_button" colspan="2" name="create_purchase_installment" string="Create Installment" type="object" />
+                        <button invisible="pur_instl_chck" class="oe_highlight" name="create_purchase_installment" string="Create Installment" type="object"/>
                         <field invisible="1" name="pur_instl_chck" />
                     </group>
                     
@@ -90,10 +90,8 @@
                             <field name="remaining_amount" />
                             <field name="rmn_amnt_per" />
                             <field name="name" string="Notes" />
-                            <button
-                                    invisible="move_check = True" class="fa fa-gear" name="create_invoice" type="object" title="Create Invoice"/>
-                            <button
-                                    invisible="move_check == False" class="fa fa-arrow-circle-o-right" name="open_invoice" type="object" title="Open Invoice"/>
+                            <button name="create_invoice" type="object" icon="receipt_long" title="Create Invoice" invisible="move_check"/>
+                            <button name="open_invoice" type="object" icon="open_in_new" title="Open Invoice" invisible="not move_check"/>
                         </list>
                     </field>
                 </page>

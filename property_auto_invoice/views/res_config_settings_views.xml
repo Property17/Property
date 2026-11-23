@@ -8,7 +8,7 @@
             <xpath
                 expr="//page/field[@name='rent_schedule_ids']//field[@name='has_created']"
                 position="after">
-                <field name="failed_to_create" readonly="1"/>
+                <field name="failed_to_create" readonly="1" optional="hide" width="100px"/>
             </xpath>
         </field>
     </record>

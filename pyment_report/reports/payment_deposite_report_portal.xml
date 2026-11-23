@@ -89,7 +89,7 @@
                                 <th style="background-color:#D8D8D8;text-align: right;">طريقة الدفع</th>
                                 <td style="text-align: right;"><span t-field="o.payment_method_line_id.name"/></td>
                                 <th style="background-color:#D8D8D8;text-align: right;">تفاصيل الدفع</th>
-                                <td style="text-align: right;"><span t-field="o.ref"/></td>
+                                <td style="text-align: right;"><span t-field="o.memo"/></td>
                             </tr>
                             <tr>
                                 <th style="background-color:#D8D8D8;text-align: right;">اسم المحصل</th>

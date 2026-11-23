@@ -284,7 +284,7 @@ class PropertyContractsReport(models.AbstractModel):
         if data['form'].get('property_manager_id'):
             domains.append(('property_manager.name', '=', data['form']['property_manager_id']))
         if data['form'].get('parent_property_id'):
-            domains.append(('parent_id.name', '=', data['form']['parent_property_id']))
+            domains.append(('parent_property_id.name', '=', data['form']['parent_property_id']))
         # if data['form']['from_date']:
         #     domains2.append(('move_id.date', '<', data['form']['from_date']))
         
@@ -297,8 +297,8 @@ class PropertyContractsReport(models.AbstractModel):
         
         for prop in properties:
             # Skip parent properties (only process child properties)
-            if prop.parent_id:
-                parent_name = prop.parent_id.name
+            if prop.parent_property_id:
+                parent_name = prop.parent_property_id.name
                 
                 if parent_name not in grouped_data:
                     grouped_data[parent_name] = {

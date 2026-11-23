@@ -52,14 +52,14 @@ class TenancyExpiryWiz(models.TransientModel):
             'type': 'ir.actions.act_window',
             'name': _('Tenancy Expiry'),
             'res_model': 'account.analytic.account',
-            'view_mode': 'tree,form', 
+            'view_mode': 'list,form', 
             'domain': domains,
             'context': {
                 'default_is_property': True,
                 'default_resident_type': 'tenant_tenancy',
             },
             'views': [
-                    (self.env.ref('property_management.property_analytic_view_tree').id, 'tree'),
+                    (self.env.ref('property_management.property_analytic_view_tree').id, 'list'),
                     (self.env.ref('property_management.property_analytic_view_form').id, 'form'),
 
                 ],
@@ -92,7 +92,7 @@ class TenancyExpiryReport(models.AbstractModel):
                 docs.append({
                     'doc_ids': data['ids'],
                     'doc_model': data['model'],
-                    'parent_property': rec.property_id.parent_id.name,
+                    'parent_property': rec.property_id.parent_property_id.name,
                     'properties': rec.multi_properitis,
                     'tenancy': rec.code,
                     'tenant': rec.tenant_id.name,

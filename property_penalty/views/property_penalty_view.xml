@@ -5,15 +5,14 @@
         <field name="model">account.analytic.account</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="before">
-                <separator string="Penalty Information" colspan="4"/>
-                <group>
+            <xpath expr="//group[@name='contract_info']" position="after">
+                <group string="Penalty Information" name="penalty_info">
                     <field name="penalty"/>
                     <field name="penalty_day"/>
                 </group>
             </xpath>
             <xpath expr="//page[@name='rent_schedule']//field[@name='rent_schedule_ids']//field[@name='amount']" position="after">
-                <field name="penalty_amount" readonly="1"/>
+                <field name="penalty_amount" string="Penalty" readonly="1" optional="show"/>
             </xpath>
             <xpath expr="//page[@name='rent_schedule']//field[@name='rent_schedule_ids']//button[@name='create_invoice']" position="attributes">
                 <attribute name="context">{'asset': 1, 'is_tenancy': 1, 'amount_val': 2, 'recuring': 0, 'comm': 1, 'penanlty': 0}</attribute>

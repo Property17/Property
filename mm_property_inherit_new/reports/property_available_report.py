@@ -47,14 +47,14 @@ class PropertyAvailableWiz(models.TransientModel):
             'type': 'ir.actions.act_window',
             'name': _('Available Properties'),
             'res_model': 'account.asset',
-            'view_mode': 'tree,form', 
+            'view_mode': 'list,form', 
             'domain': domains,
             'context': {
                 'search_default_grpstate': 1,
                 'default_is_property': True,
             },
             'views': [
-                (self.env.ref('property_management.property_view_asset_tree').id, 'tree'),
+                (self.env.ref('property_management.property_view_asset_tree').id, 'list'),
                 (self.env.ref('property_management.property_asset_form').id, 'form'),
 
             ],
@@ -80,7 +80,7 @@ class PropertyAvailableReport(models.AbstractModel):
         if data['form']['property_manager_id']:
             domains.append(('property_manager.name', '=', data['form']['property_manager_id']))
         if data['form']['parent_property_id']:
-            domains.append(('parent_id.name', '=', data['form']['parent_property_id']))
+            domains.append(('parent_property_id.name', '=', data['form']['parent_property_id']))
     
         records = self.env['account.asset'].search(domains)
         

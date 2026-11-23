@@ -19,5 +19,5 @@ class OperationalCostsReport(models.Model):
         tools.drop_view_if_exists(self.env.cr, 'operational_costs_report')
         self.env.cr.execute(
             """CREATE or REPLACE VIEW operational_costs_report as
-            SELECT id,name,active,parent_property_id,type_id,operational_costs,acquisition_date
+            SELECT id,name,active,parent_property_id,type_id,operational_costs,acquisition_date AS date
             FROM account_asset""")

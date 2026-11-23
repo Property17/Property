@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onWillStart, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 
 export class PaymentLinkInvoice extends Component {
@@ -58,7 +58,7 @@ export class PaymentLinkInvoice extends Component {
             }
         }
 
-        this.state = useState({
+        this.state = proxy({
             totalInvoice: initialTotal,
             selectedLineKeys: initialSelectedKeys,
         });

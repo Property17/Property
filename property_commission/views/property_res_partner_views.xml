@@ -19,7 +19,7 @@
                             </list>
                             <form string="Commission information">
                             <group>
-                               <field name="property_id" context="{'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+                               <field name="property_id" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
                                <field name="name" />
                                <field name="date_start" />
                                <field name="date" />

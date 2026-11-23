@@ -30,7 +30,7 @@ class AccountAsset(models.Model):
         return {
             'name': _('Maintenance Request'),
             'view_type': 'form',
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'res_model': 'maintenance.request',
             'view_id': False,
             'type': 'ir.actions.act_window',

@@ -78,32 +78,31 @@ class MaintenanceRequest(models.Model):
         string='In Progress',
         default=False)
 
-    @api.constrains('request_date', 'schedule_date','cost')
+    @api.constrains('schedule_date', 'cost')
     def check_date_overlap(self):
-        """
-        This is a constraint method used to check the from date smaller than
-        the Exiration date.
-        @param self : object pointer
-        """
+        """Schedule date must not be before the request was created; cost must be positive."""
         for maintenance in self:
-            if maintenance.request_date and maintenance.schedule_date and maintenance.schedule_date.date() < maintenance.request_date:
+            requested = maintenance.create_date or fields.Datetime.now()
+            if maintenance.schedule_date and maintenance.schedule_date.date() < requested.date():
                 raise ValidationError(_(
                     'Schedule Date should be greater than Requested Date!'))
             if maintenance.cost < 0:
                 raise ValidationError(
                     _('Total Maintenance cost must be grater than zero.'))
 
-    @api.model
-    def create(self, vals):
-        request = super(MaintenanceRequest, self).create(vals)
-        if vals.get('property_id') and not vals.get('tenant_id'):
-            tenant_id = self.env['account.analytic.account'].search(
-                [('property_id', '=', vals.get('property_id')),
-                 ('resident_type', '=', 'tenant_tenancy'),
-                 ('state', 'not in', ['close', 'cancelled'])], limit=1).tenant_id
-            if tenant_id:
-                vals.update({'tenant_id': tenant_id.id})
-        return request
+    @api.model_create_multi
+    def create(self, vals_list):
+        Analytic = self.env['account.analytic.account']
+        for vals in vals_list:
+            if vals.get('property_id') and not vals.get('tenant_id'):
+                tenant = Analytic.search([
+                    ('property_id', '=', vals['property_id']),
+                    ('resident_type', '=', 'tenant_tenancy'),
+                    ('state', 'not in', ['close', 'cancelled']),
+                ], limit=1).tenant_id
+                if tenant:
+                    vals['tenant_id'] = tenant.id
+        return super().create(vals_list)
 
     def open_google_map(self):
         """
@@ -241,7 +240,7 @@ class MaintenanceRequest(models.Model):
                     'property_id': maintenance.property_id.id,
                     'invoice_line_ids': inv_line_values,
                     'amount_total': maintenance.cost or 0.0,
-                    'invoice_date': maintenance.request_date or False,
+                    'invoice_date': maintenance.create_date.date() if maintenance.create_date else False,
                 }
 
                 move_id = self.env['account.move'].with_context(
@@ -262,7 +261,7 @@ class MaintenanceRequest(models.Model):
                         'property_id': maintenance.property_id.id,
                         'invoice_line_ids': inv_line_values,
                         'amount_total': maintenance.cost or 0.0,
-                        'invoice_date': maintenance.request_date or False,
+                        'invoice_date': maintenance.create_date.date() if maintenance.create_date else False,
                         # 'number': tenancy_maintenance.name or '',
                     }
                 if maintenance.renters_fault:

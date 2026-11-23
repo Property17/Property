@@ -69,7 +69,7 @@ class DepositeReportView(models.AbstractModel):
             payment_method = payment.payment_method_line_id.name
         elif move.payment_method_line_id:
             payment_method = move.payment_method_line_id.name
-        payment_details = payment.ref if payment else (move.payment_reference or '')
+        payment_details = payment.memo if payment else (move.payment_reference or '')
         collector = ''
         if payment and payment.create_uid:
             collector = payment.create_uid.name

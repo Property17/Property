@@ -206,7 +206,7 @@
                                 تفاصيل الدفع
                             </th>
                             <td style="text-align: right;">
-                                <span t-field="o.ref" />
+                                <span t-field="o.memo" />
                             </td>
                         </tr>
                         <tr>
@@ -362,7 +362,7 @@
                                 تفاصيل الدفع
                             </th>
                             <td style="text-align: right;">
-                                <span t-field="o.ref" />
+                                <span t-field="o.memo" />
                             </td>
                         </tr>
                         <tr>
@@ -517,7 +517,7 @@
                                 تفاصيل الدفع
                             </th>
                             <td style="text-align: right;">
-                                <span t-field="o.ref" />
+                                <span t-field="o.memo" />
                             </td>
                         </tr>
                         <tr>

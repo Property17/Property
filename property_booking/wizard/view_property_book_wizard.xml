@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <form string="Property Wizzard">
                 <group>
-                    <field name="property_id" invisible="1" context="{'tree_view_ref': 'property_management_ee.property_view_asset_tree', 'form_view_ref':'property_management_ee.property_asset_form'}"/>
+                    <field name="property_id" invisible="1" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
                 </group>
                 <group>
                     <field name="tower" required="1"/>
@@ -90,7 +90,7 @@
             <form string="Property Merge">
                 <group>
                     <field name="new_prop_id" invisible="1"/>
-                    <field name="main_property_id" required="1" context="{'booking_new_prop_id': new_prop_id,'tree_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+                    <field name="main_property_id" required="1" context="{'booking_new_prop_id': new_prop_id,'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
                 </group>
                 <group>
                     <separator string="Merge Properties"/>

@@ -387,7 +387,7 @@ class AccountPaymentInhNew(models.Model):
                 invoice_date = fields.Date.from_string(rec.invoice_date) or fields.Date.from_string(rec.date)
                 ttyme = datetime.combine(invoice_date, time.min)
                 locale = self.env.context.get('lang', 'en_US')
-                sheet_name = tools.str(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
+                sheet_name = str(babel.dates.format_date(date=ttyme, format='MMMM-y', locale=locale))
                 rec.date_ch = sheet_name
 
 
@@ -881,6 +881,9 @@ class AccountAnalyticAccountNew(models.Model):
         """When users create/edit in Arabic, EN `name` can stay as '/' or empty. Mirror Arabic into en_US."""
         lang_ar = 'ar_001'
         lang_en = 'en_US'
+        active_langs = {code for code, _name in self.env['res.lang'].get_installed()}
+        if lang_ar not in active_langs or lang_en not in active_langs:
+            return
         bad_en_placeholders = {'', '/'}
         for rec in self:
             name_ar = (rec.with_context(lang=lang_ar).name or '').strip()
@@ -917,7 +920,7 @@ class AccountAnalyticAccountNew(models.Model):
             'view_type': 'form',
             'res_model': 'property.contract.template',
             'view_id': False,
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'type': 'ir.actions.act_window',
             'context': {
                 'default_tenancy_id': self.id,

@@ -240,10 +240,10 @@
                                 </tr>
                             <t t-set="parent_id" t-value="parent_id" />
                             <t t-foreach="docs" t-as="loc">
-                                    <!-- <t t-if="parent_id == loc['parent_id']"> -->
-                                    <!-- <t t-if="parent_id == loc['parent_id'] and loc['total_balance'] != 0 and loc['credit'] != 0 and loc['debit'] != 0"> -->
+                                    <!-- <t t-if="parent_id == loc['parent_property_id']"> -->
+                                    <!-- <t t-if="parent_id == loc['parent_property_id'] and loc['total_balance'] != 0 and loc['credit'] != 0 and loc['debit'] != 0"> -->
                                     <t
-                                            t-if="parent_id == loc['parent_id'] and loc['total_balance'] != 0">
+                                            t-if="parent_id == loc['parent_property_id'] and loc['total_balance'] != 0">
 
                                         <tr>
                                     <td>
