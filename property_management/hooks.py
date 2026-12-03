@@ -40,6 +40,20 @@ def fix_analytic_multi_company_rule(env):
     )
 
 
-def post_init_hook(cr, registry):
-    env = api.Environment(cr, SUPERUSER_ID, {})
+def backfill_is_unit(env):
+    """Mark existing child properties as units from parent_property_id."""
+    env.cr.execute("""
+        UPDATE account_asset
+           SET is_unit = TRUE
+         WHERE parent_property_id IS NOT NULL
+           AND COALESCE(is_unit, FALSE) IS DISTINCT FROM TRUE
+    """)
+    _logger.info(
+        'property_management: backfilled is_unit on %s property records',
+        env.cr.rowcount,
+    )
+
+
+def post_init_hook(env):
     fix_analytic_multi_company_rule(env)
+    backfill_is_unit(env)

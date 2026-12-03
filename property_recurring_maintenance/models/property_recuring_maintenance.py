@@ -132,7 +132,7 @@ class TenancyRentSchedule(models.Model):
                     'quantity': 1,
                     'account_id': self.tenancy_id.property_id.
                     income_acc_id.id or False,
-                    'analytic_account_id': self.tenancy_id.id or False,
+                    'tenancy_id': self.tenancy_id.id or False,
                 }
                 if rec.tenancy_id.rent_type_id.renttype == 'Monthly':
                     m = rec.tenancy_id.maintenance_cost * \

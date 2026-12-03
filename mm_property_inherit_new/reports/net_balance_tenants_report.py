@@ -373,9 +373,9 @@ class NetBalanceTenantsReport(models.AbstractModel):
             opening_balance = 0.0
             if rec.tenant_id and from_date_str:
                 move_lines = self.env['account.move.line'].search([
-                    ('analytic_account_id', '=', rec.id),
-                    ('partner_id', '=', rec.tenant_id.parent_id.id),  
-                    *domains2,  
+                    ('tenancy_id', '=', rec.id),
+                    ('partner_id', '=', rec.tenant_id.parent_id.id),
+                    *domains2,
                 ])
                 opening_balance = sum(line.balance for line in move_lines) 
             else:

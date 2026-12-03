@@ -48,7 +48,19 @@
                 <field name="auto_add_no"/>
             </xpath>
              <xpath expr="//field[@name='income_acc_id']" position="before">
-                <field name="plan_id"/>
+                <field name="plan_id"
+                         string="Analytic Plan"
+                         invisible="is_unit"
+                         placeholder="Auto-created from Property name"/>
+                <field name="plan_id"
+                         string="Parent Analytic Plan"
+                         invisible="not is_unit"
+                         readonly="1"/>
+                <field name="analytic_account_id"
+                         string="Unit Analytic Account"
+                         invisible="not is_unit"
+                         readonly="1"
+                         placeholder="Auto-created under parent plan"/>
                 <field name="service_account_id" />
             </xpath>
             <xpath expr="//field[@name='no_of_towers']" position="after">
@@ -262,6 +274,18 @@
                     domain="[('is_manager', '=', True),('company_id', '=', company_id)]"
                     placeholder="Property Manager" required="1"/>
                 <field name="run_comp" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='property_id']" position="attributes">
+                <attribute name="domain">[('id', 'in', property_ids_domain), ('is_unit', '=', False)]</attribute>
+                <attribute name="placeholder">Property (Plan)</attribute>
+            </xpath>
+            <xpath expr="//field[@name='plan_id']" position="after">
+                <field name="unit_id"
+                        placeholder="Unit"
+                        required="not multi_prop"
+                        readonly="state != 'draft' and multi_prop"
+                        domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id), ('property_state', '=', 'draft')]"
+                        context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
             </xpath>
             <xpath expr="//page/field[@name='rent_schedule_ids']//field[@name='is_readonly']" position="after">
                 <field name="is_blocked" column_invisible="1"/>

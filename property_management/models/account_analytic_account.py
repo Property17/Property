@@ -8,37 +8,35 @@ from odoo.exceptions import ValidationError, UserError
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 
 class AccountMoveLine(models.Model):
-    _inherit ="account.move.line"
-    
-    analytic_account_id = fields.Many2one("account.analytic.account", string="Analytic Account")
+    _inherit = "account.move.line"
+
     cumulative_balance = fields.Monetary(
         string="Balance",
         compute="_compute_cumulative_balance",
-        store=False, 
+        store=False,
         currency_field='company_currency_id',
-        help="Running balance up to this line based on debit and credit."
+        help="Running balance up to this line based on debit and credit for the tenancy.",
     )
-    
-    
-    @api.depends('debit', 'credit', 'date', 'analytic_account_id')
+
+    @api.depends('debit', 'credit', 'date', 'tenancy_id')
     def _compute_cumulative_balance(self):
-        """Running balance per analytic account; one search per analytic group."""
+        """Running balance per tenancy; one search per tenancy group."""
         self.cumulative_balance = 0.0
-        lines_with_analytic = self.filtered('analytic_account_id')
-        if not lines_with_analytic:
+        lines_with_tenancy = self.filtered('tenancy_id')
+        if not lines_with_tenancy:
             return
-        analytic_ids = lines_with_analytic.mapped('analytic_account_id').ids
+        tenancy_ids = lines_with_tenancy.mapped('tenancy_id').ids
         all_lines = self.env['account.move.line'].search(
-            [('analytic_account_id', 'in', analytic_ids)],
-            order='analytic_account_id, date, id',
+            [('tenancy_id', 'in', tenancy_ids)],
+            order='tenancy_id, date, id',
         )
         running = {}
         balances = {}
         for line in all_lines:
-            aid = line.analytic_account_id.id
-            running[aid] = running.get(aid, 0.0) + (line.debit - line.credit)
-            balances[line.id] = running[aid]
-        for rec in lines_with_analytic:
+            tid = line.tenancy_id.id
+            running[tid] = running.get(tid, 0.0) + (line.debit - line.credit)
+            balances[line.id] = running[tid]
+        for rec in lines_with_tenancy:
             rec.cumulative_balance = balances.get(rec.id, 0.0)
 
 
@@ -233,10 +231,8 @@ class AccountAnalyticAccount(models.Model):
         string='Rent Schedule')
     account_move_line_ids = fields.One2many(
         comodel_name='account.move.line',
-        inverse_name='analytic_account_id',
+        inverse_name='tenancy_id',
         string='Entries',)
-        # readonly=True,
-        # states={'draft': [('readonly', False)]})
     rent = fields.Monetary(
         string='Tenancy Rent',
          tracking=True,
@@ -356,9 +352,9 @@ class AccountAnalyticAccount(models.Model):
     property_manager_id = fields.Many2one(comodel_name='res.partner', string='Property Manager')
     
     account_move_line_debit_ids = fields.One2many(
-    comodel_name='account.move.line',
-    inverse_name='analytic_account_id',
-    string='Entries',
+        comodel_name='account.move.line',
+        inverse_name='tenancy_id',
+        string='Entries',
     )
     # compute='_compute_account_move_line_debit_ids',
     
@@ -404,11 +400,21 @@ class AccountAnalyticAccount(models.Model):
         for record in self:
             if record.property_manager_id:
                 draft_properties = record.property_manager_id.properties.filtered(
-                    lambda p: p.property_state == 'draft'
+                    lambda p: p.property_state == 'draft' and not p.is_unit
                 )
                 record.property_ids_domain = draft_properties
             else:
                 record.property_ids_domain = self.env['account.asset']
+
+    def _get_tenancy_property(self):
+        """Asset used for booking/income; overridden when Unit is used on tenancy."""
+        self.ensure_one()
+        return self.property_id
+
+    def _get_unit_analytic_distribution(self):
+        """Hook for Unit analytic distribution on invoice lines."""
+        self.ensure_one()
+        return {}
                 
 
     @api.constrains('date_start', 'date')
@@ -446,9 +452,10 @@ class AccountAnalyticAccount(models.Model):
         Asset = self.env['account.asset']
         for vals in vals_list:
             vals['code'] = seq.next_by_code('account.analytic.account')
-            property_id = vals.get('property_id')
-            if property_id and vals.get('resident_type') == 'tenant_tenancy':
-                Asset.browse(property_id).write({
+            # Prefer Unit when provided (replaces leasing the parent Property alone).
+            leased_id = vals.get('unit_id') or vals.get('property_id')
+            if leased_id and vals.get('resident_type') == 'tenant_tenancy':
+                Asset.browse(leased_id).write({
                     'current_tenant_id': vals.get('tenant_id', False),
                     'property_state': 'book',
                 })
@@ -468,7 +475,9 @@ class AccountAnalyticAccount(models.Model):
                     'open': {'current_tenant_id': tenancy_rec.tenant_id.id, 'property_state': 'normal'},
                     'close': {'property_state': 'draft', 'current_tenant_id': False}
                     }
-                tenancy_rec.property_id.write(state_dict.get(vals.get('state')))
+                leased = tenancy_rec._get_tenancy_property()
+                if leased:
+                    leased.write(state_dict.get(vals.get('state')))
         return rec
 
     def unlink(self):
@@ -688,11 +697,15 @@ class AccountAnalyticAccount(models.Model):
             'price_unit': self.deposit or 0.00,
             'account_id': insurance_account.id,
         }
+        distribution = self._get_unit_analytic_distribution()
+        if distribution:
+            inv_line_values['analytic_distribution'] = distribution
 
+        leased = self._get_tenancy_property()
         inv_values = {
             'move_type': 'out_invoice',
             'partner_id': self.tenant_id.parent_id.id,
-            'property_id': self.property_id.id,
+            'property_id': leased.id if leased else False,
             'tenancy_id': self.id,
             'new_tenancy_id': self.id,
             'company_id': self.company_id.id,
@@ -770,8 +783,10 @@ class AccountAnalyticAccount(models.Model):
             'account_id': self.tenant_id.tenancy_insurance_id.id,
             # 'account_id': self.property_id.expense_account_id.id or False,
             'price_unit': self.deposit or 0.00,
-            # 'analytic_distribution': {self.id: 100} if self.id else {},
         }
+        distribution = self._get_unit_analytic_distribution()
+        if distribution:
+            inv_line_values['analytic_distribution'] = distribution
 
         if self.multi_prop:
             for data in self.prop_ids:
@@ -780,9 +795,10 @@ class AccountAnalyticAccount(models.Model):
                         account_id = account.id
                     inv_line_values.update({'account_id': account_id})
 
+        leased = self._get_tenancy_property()
         inv_values = {
             'move_type': 'in_invoice',
-            'property_id': self.property_id.id,
+            'property_id': leased.id if leased else False,
             'partner_id': self.tenant_id.parent_id.id or False,
             'invoice_line_ids': [(0, 0, inv_line_values)],
             'invoice_date': fields.Date.context_today(self) or False,

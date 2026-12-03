@@ -35,6 +35,11 @@
                         <h1>
                             <field name="name" default_focus="1" placeholder="Name"/>
                         </h1>
+                        <div class="o_row">
+                            <field name="is_unit" widget="boolean_toggle"/>
+                            <span invisible="is_unit">Property (building / parent)</span>
+                            <span invisible="not is_unit">Unit (under a parent property)</span>
+                        </div>
 <!--                        <div class="o_row">
                             <field name="analytic_account_id" required="1" placeholder="Analytic Account"/>
                         </div>-->
@@ -61,8 +66,8 @@
                             <field name="longitude"/>
                             <field name="acquisition_date"/>
                             <field name="prorata_date"/>
-                            <field name="no_of_towers" invisible="parent_property_id"/>
-                            <field name="floor" invisible="not parent_property_id"/>
+                            <field name="no_of_towers" invisible="is_unit"/>
+                            <field name="floor" invisible="not is_unit"/>
                             <field name="gfa_feet"/>
                             <field name="gfa_meter"/>
                             <field name="unit_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
@@ -72,7 +77,7 @@
                             <field name="active" invisible="1"/>
                         </group>
                         <group>
-                            <field name="parent_property_id" placeholder="Parent Property" domain="[('id','!=',id)]" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
+                            <field name="parent_property_id" placeholder="Parent Property" required="is_unit" invisible="not is_unit" domain="[('is_property','=',True),('is_unit','=',False),('id','!=',id)]" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref':'property_management.property_asset_form'}"/>
                             <field name="type_id" required="1" placeholder="Property Type"/>
                             <field name="property_manager" domain="[('is_manager', '=', True)]" required="1" placeholder="Property Manager"/>
                             <field name="furnished"/>
@@ -88,7 +93,7 @@
                             <field name="company_id" string="Property Management Company" groups="base.group_multi_company"/>
                             <field name="video_url" placeholder="//www.youtube.com/embed/mwuPTI8AT7M?rel=0"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
-                            <field name="no_of_property" invisible="not parent_property_id"/>
+                            <field name="no_of_property" invisible="not is_unit"/>
                             <field name="simulation" invisible="1"/>
                             <field name="revenue" invisible="1"/>
                         </group>
@@ -460,6 +465,8 @@
         <field name="arch" type="xml">
             <list string="Properties">
                 <field name="name"/>
+                <field name="is_unit" string="Unit"/>
+                <field name="parent_property_id" optional="show"/>
                 <!-- <field name="category_id"/> -->
                 <field name="acquisition_date"/>
                 <field name="type_id"/>
@@ -494,6 +501,7 @@
                 <field name="name"/>
                 <field name="type_id"/>
                 <field name="parent_property_id"/>
+                <field name="is_unit"/>
                 <field name="furnished"/>
                 <field name="ground_rent"/>
                 <field name="acquisition_date"/>
@@ -508,10 +516,11 @@
                 <filter string="Sale" name="sale" domain="[('property_state', '=', 'close')]"/>
                 <filter string="Sold" name="sold" domain="[('property_state', '=', 'sold')]"/>
                 <separator/>
-                <filter string="Parent Property" name="filter_parent_property" domain="[('parent_property_id', '=', False)]"/>
-                <filter string="Child Property" name="filter_child_property" domain="[('parent_property_id', '!=', False)]"/>
+                <filter string="Property" name="filter_parent_property" domain="[('is_unit', '=', False)]"/>
+                <filter string="Unit" name="filter_child_property" domain="[('is_unit', '=', True)]"/>
                 <group>
                     <filter string="Parent Property" name="groupby_parent_property" context="{'group_by': 'parent_property_id'}"/>
+                    <filter string="Is Unit" name="groupby_is_unit" context="{'group_by': 'is_unit'}"/>
                     <filter name="groupby_property_type" string="Property Type" context="{'group_by': 'type_id'}"/>
                     <filter name="groupby_furnish_type" string="Furnish Type" context="{'group_by': 'furnished'}"/>
                     <filter string="Status" name="groupby_property_state" context="{'group_by': 'property_state'}"/>
@@ -692,7 +701,7 @@
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_account_asset_hirarch_tree"/>
         <field name="search_view_id" ref="property_management.view_account_asset_search"/>
-        <field name="domain">[('parent_property_id','!=',False)]</field>
+        <field name="domain">[('is_unit','=',True)]</field>
         <field name="context">{'search_default_parentproperty':1}</field>
     </record>
 

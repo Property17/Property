@@ -236,22 +236,120 @@ class AccountPaymentRegisterInheritNew(models.TransientModel):
 class AccountAssetAssetNew(models.Model):
     _inherit = "account.asset"
 
-    # analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
     auto_add_no = fields.Char(string='Auto - Address No ')
-    # plan_id = fields.Many2one('account.analytic.account', 'Analytic Account')
     plan_id = fields.Many2one(
         comodel_name='account.analytic.plan',
-        string='Analytic Plan')
-    
+        string='Analytic Plan',
+        help='Created for a Property (building). Units inherit the parent plan.',
+    )
+    analytic_account_id = fields.Many2one(
+        comodel_name='account.analytic.account',
+        string='Analytic Account',
+        copy=False,
+        help='Created for a Unit under the parent Property analytic plan.',
+    )
     serial_number = fields.Integer('Serial Number')
     service_account_id = fields.Many2one('account.account', string="Service Account")
 
+    def _ensure_analytic_plan(self):
+        """Property = Analytic Plan. Create/update plan from the property name."""
+        self.ensure_one()
+        Plan = self.env['account.analytic.plan']
+        if self.plan_id:
+            if self.name and self.plan_id.name != self.name:
+                self.plan_id.with_context(skip_property_analytic_sync=True).write({'name': self.name})
+            return self.plan_id
+        plan = Plan.search([('name', '=', self.name)], limit=1)
+        if not plan:
+            plan = Plan.create({'name': self.name or _('Property')})
+        self.with_context(skip_property_analytic_sync=True).write({'plan_id': plan.id})
+        return plan
 
-    # @api.onchange('parent_id')
-    # def _onchange_parent_id(self):
-    #     for rec in self:
-    #         if rec.parent_id:
-    #             rec.analytic_account_id = rec.parent_id.analytic_account_id.id
+    def _ensure_unit_analytic_account(self):
+        """Unit = Analytic Account under the parent Property plan."""
+        self.ensure_one()
+        if not self.plan_id:
+            return self.env['account.analytic.account']
+        Analytic = self.env['account.analytic.account']
+        if self.analytic_account_id:
+            vals = {}
+            if self.name and self.analytic_account_id.name != self.name:
+                vals['name'] = self.name
+            if self.analytic_account_id.plan_id != self.plan_id:
+                vals['plan_id'] = self.plan_id.id
+            if vals:
+                self.analytic_account_id.with_context(skip_property_analytic_sync=True).write(vals)
+            return self.analytic_account_id
+        account = Analytic.search([
+            ('name', '=', self.name),
+            ('plan_id', '=', self.plan_id.id),
+            ('is_property', '=', False),
+        ], limit=1)
+        if not account:
+            aa_vals = {
+                'name': self.name or _('Unit'),
+                'plan_id': self.plan_id.id,
+                'is_property': False,
+            }
+            if 'company_id' in self._fields and self.company_id:
+                aa_vals['company_id'] = self.company_id.id
+            account = Analytic.create(aa_vals)
+        self.with_context(skip_property_analytic_sync=True).write({
+            'analytic_account_id': account.id,
+        })
+        return account
+
+    def _sync_property_analytics(self):
+        """Keep Property↔Plan and Unit↔Analytic Account aligned."""
+        if self.env.context.get('skip_property_analytic_sync'):
+            return
+        for rec in self.filtered('is_property'):
+            if rec.is_unit:
+                parent = rec.parent_property_id
+                if not parent:
+                    continue
+                if not parent.plan_id:
+                    parent._ensure_analytic_plan()
+                plan = parent.plan_id
+                if rec.plan_id != plan:
+                    rec.with_context(skip_property_analytic_sync=True).write({
+                        'plan_id': plan.id,
+                    })
+                rec._ensure_unit_analytic_account()
+            else:
+                rec._ensure_analytic_plan()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._sync_property_analytics()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self.env.context.get('skip_property_analytic_sync'):
+            return res
+        sync_fields = {'name', 'is_unit', 'parent_property_id', 'plan_id', 'is_property'}
+        if sync_fields.intersection(vals):
+            self._sync_property_analytics()
+        return res
+
+    @api.onchange('parent_property_id')
+    def _onchange_parent_property_plan(self):
+        if self.parent_property_id:
+            self.plan_id = self.parent_property_id.plan_id
+        elif not self.is_unit:
+            pass
+        else:
+            self.plan_id = False
+            self.analytic_account_id = False
+
+    @api.onchange('is_unit')
+    def _onchange_is_unit_analytics(self):
+        if not self.is_unit:
+            self.analytic_account_id = False
+        elif self.parent_property_id:
+            self.plan_id = self.parent_property_id.plan_id
 
 
 class AccountPaymentInhNew(models.Model):
@@ -357,7 +455,7 @@ class AccountPaymentInhNew(models.Model):
             elif self.is_deposit_receive and insurance_account:
                 move_line['account_id'] = insurance_account.id
             elif tenancy and not self.is_deposit_receive:
-                move_line['analytic_account_id'] = tenancy.id
+                move_line['tenancy_id'] = tenancy.id
         return move_line_vals
 
     
@@ -445,16 +543,18 @@ class TenancyRentScheduleNew(models.Model):
         invoice_lines = []
         
         for rec in self:
+            leased = rec.tenancy_id._get_tenancy_property()
+            distribution = rec.tenancy_id._get_unit_analytic_distribution()
             # Rent invoice line
             rent_line = {
                 'name': _('Tenancy(Rent) Cost'),
                 'price_unit': rec.amount or 0.00,
                 'quantity': 1,
-                'account_id': rec.tenancy_id.property_id.income_acc_id.id or False,
-                'analytic_account_id': rec.tenancy_id.id,
-                'analytic_distribution': {str(rec.tenancy_id.id): 100} if rec.tenancy_id else {},
-                # 'discount_fixed': rec.discount_amount or 0.00,
+                'account_id': leased.income_acc_id.id if leased and leased.income_acc_id else False,
+                'tenancy_id': rec.tenancy_id.id or False,
             }
+            if distribution:
+                rent_line['analytic_distribution'] = distribution
             
             # Update account_id for multi-property tenancies
             if rec.tenancy_id.multi_prop:
@@ -469,10 +569,13 @@ class TenancyRentScheduleNew(models.Model):
                 'name': _('Tenancy(Discount) Cost'),
                 'price_unit': -rec.discount_amount or 0.00,
                 'quantity': 1,
-                'account_id': rec.tenancy_id.property_id.discount_account_id.id or False,
-                # 'analytic_account_id': rec.tenancy_id.id,
-                # 'analytic_distribution': {str(rec.tenancy_id.id): 100} if rec.tenancy_id else {},
+                'account_id': (
+                    leased.discount_account_id.id
+                    if leased and leased.discount_account_id else False
+                ),
                 }
+                if distribution:
+                    discount_line['analytic_distribution'] = distribution
                 # Multiple Property: last property in Properties tab with a Discount Account
                 if rec.tenancy_id.multi_prop:
                     for data in rec.tenancy_id.prop_ids:
@@ -486,13 +589,14 @@ class TenancyRentScheduleNew(models.Model):
                     'price_unit': service.amount or 0.00,
                     'quantity': 1,
                     'account_id': (
-                        rec.tenancy_id.property_id.service_account_id.id
-                        if rec.tenancy_id.property_id and rec.tenancy_id.property_id.service_account_id
+                        leased.service_account_id.id
+                        if leased and leased.service_account_id
                         else service.service_type_id.service_account_id.id
                     ),
-                    'analytic_account_id': rec.tenancy_id.id,
-                    'analytic_distribution': {str(rec.tenancy_id.id): 100} if rec.tenancy_id else {},
+                    'tenancy_id': rec.tenancy_id.id or False,
                 }
+                if distribution:
+                    service_line['analytic_distribution'] = distribution
                 # Update account_id for multi-property tenancies
                 if rec.tenancy_id.multi_prop:
                     for data in rec.tenancy_id.prop_ids:
@@ -544,10 +648,11 @@ class TenancyRentScheduleNew(models.Model):
                 }))
             
             inv_line_values = rec.get_invoice_lines()
+            leased = rec.tenancy_id._get_tenancy_property()
             inv_values = {
                 'partner_id': rec.tenancy_id.tenant_id.parent_id.id or False,
                 'move_type': 'out_invoice',
-                'property_id': rec.tenancy_id.property_id.id or False,
+                'property_id': leased.id if leased else False,
                 'tenancy_id': rec.tenancy_id.id or False,
                 'invoice_date': rec.start_date or False,
                 'invoice_date_due': rec.start_date or False,
@@ -579,16 +684,9 @@ class TenancyRentScheduleNew(models.Model):
             }
             for line in invoice_id.line_ids:
                 if line.account_id.account_type == 'asset_receivable':
-                    line.with_context(**line_ctx).analytic_account_id = rec.tenancy_id.id
+                    line.with_context(**line_ctx).tenancy_id = rec.tenancy_id.id
                 else:
-                    line.with_context(**line_ctx).analytic_account_id = False
-
-                if line.account_id.account_type == 'income':
-                    line.with_context(**line_ctx).analytic_distribution = (
-                        {rec.tenancy_id.id: 100} if rec.tenancy_id else {}
-                    )
-                else:
-                    line.with_context(**line_ctx).analytic_distribution = False
+                    line.with_context(**line_ctx).tenancy_id = False
 
             invoice_id._property_unlink_zero_receivable_lines()
             rec.write({'invoice_id': invoice_id.id, 'has_created': True, 'is_created': True})
@@ -682,7 +780,6 @@ class AccountAnalyticAccountNew(models.Model):
     # activity_type_lo_id = fields.Many2one('activity.type', string='Activity Type', )
     activity_type_name = fields.Text(string='Activity Type')
     property_manager_id = fields.Many2one(comodel_name='res.partner', string='Property Manager')
-    # analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
     close_date = fields.Date(string='Close Date')
     legal = fields.Boolean(string='Legal', )
     legal_case = fields.Boolean(string='Legal Case', )
@@ -691,6 +788,15 @@ class AccountAnalyticAccountNew(models.Model):
                                         string="Legal Attachment")
     property_ids = fields.Many2many('account.asset', 'property_ids0', 'property_ids00', 'property_ids000',
                                     string='Units')
+    unit_id = fields.Many2one(
+        comodel_name='account.asset',
+        string='Unit',
+        copy=False,
+        domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id)]",
+        help='Unit under the Property plan. Replaces the old Analytic Distribution.',
+        context={'list_view_ref': 'property_management.property_view_asset_tree',
+                 'form_view_ref': 'property_management.property_asset_form'},
+    )
 
     contract_count = fields.Integer(compute='get_mm_contract_count')
     # Keep translate=True like core analytic account; omitting it breaks EN/AR on create.
@@ -948,17 +1054,125 @@ class AccountAnalyticAccountNew(models.Model):
                 line.is_blocked = False
             rec.write({'state': 'open'})
 
+    def _get_tenancy_property(self):
+        """Leased asset: Unit when set, otherwise Property."""
+        self.ensure_one()
+        return self.unit_id or self.property_id
+
+    def _get_unit_analytic_distribution(self):
+        """Analytic distribution from the Unit analytic account (old analytic distribution)."""
+        self.ensure_one()
+        asset = self._get_tenancy_property()
+        if not asset:
+            return {}
+        if asset.is_unit and not asset.analytic_account_id:
+            asset._sync_property_analytics()
+        aa = asset.analytic_account_id
+        return {str(aa.id): 100} if aa else {}
+
     @api.onchange('property_id')
     def _onchange_property_id001(self):
         for rec in self:
-            if rec.property_id:
-                rec.plan_id = rec.property_id.plan_id.id
+            prop = rec.property_id
+            if not prop:
+                rec.plan_id = False
+                rec.unit_id = False
+                continue
+            # If user picked a unit in Property, move it to Unit and keep parent as Property.
+            if prop.is_unit:
+                parent = prop.parent_property_id
+                rec.unit_id = prop
+                rec.plan_id = prop.plan_id or (parent.plan_id if parent else False)
+                rec.property_id = parent
+                if prop.ground_rent:
+                    rec.rent = prop.ground_rent
+                if prop.rent_type_id:
+                    rec.rent_type_id = prop.rent_type_id
+            else:
+                rec.plan_id = prop.plan_id
+                if rec.unit_id and rec.unit_id.parent_property_id != prop:
+                    rec.unit_id = False
+
+    @api.onchange('unit_id')
+    def _onchange_unit_id(self):
+        for rec in self:
+            unit = rec.unit_id
+            if not unit:
+                continue
+            if unit.parent_property_id and rec.property_id != unit.parent_property_id:
+                rec.property_id = unit.parent_property_id
+            rec.plan_id = unit.plan_id or (
+                unit.parent_property_id.plan_id if unit.parent_property_id else False
+            )
+            if unit.ground_rent:
+                rec.rent = unit.ground_rent
+            if unit.rent_type_id:
+                rec.rent_type_id = unit.rent_type_id
 
     @api.onchange('property_manager_id')
     def domain_property_id(self):
         self.property_id = False
+        self.unit_id = False
         self.plan_id = False
-        return {'domain': {'property_id': [('property_manager', '=', self.property_manager_id.id), ('state', '=','draft'), ('property_sale_rent', '=', 'rent')]}}
+        return {
+            'domain': {
+                'property_id': [
+                    ('property_manager', '=', self.property_manager_id.id),
+                    ('property_state', '=', 'draft'),
+                    ('property_sale_rent', '=', 'rent'),
+                    ('is_unit', '=', False),
+                ],
+                'unit_id': [
+                    ('property_manager', '=', self.property_manager_id.id),
+                    ('property_state', '=', 'draft'),
+                    ('property_sale_rent', '=', 'rent'),
+                    ('is_unit', '=', True),
+                    ('parent_property_id', '=', self.property_id.id if self.property_id else False),
+                ],
+            }
+        }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for rec in records.filtered(lambda r: r.resident_type == 'tenant_tenancy' and r.unit_id):
+            # Parent create may have booked the Property (building); book the Unit instead.
+            if rec.property_id and not rec.property_id.is_unit and rec.property_id.property_state == 'book':
+                rec.property_id.write({
+                    'property_state': 'draft',
+                    'current_tenant_id': False,
+                })
+            rec.unit_id.write({
+                'current_tenant_id': rec.tenant_id.id if rec.tenant_id else False,
+                'property_state': 'book',
+            })
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('state') in ('open', 'close'):
+            for rec in self.filtered(lambda r: r.resident_type == 'tenant_tenancy'):
+                leased = rec._get_tenancy_property()
+                if not leased:
+                    continue
+                if vals['state'] == 'open':
+                    leased.write({
+                        'current_tenant_id': rec.tenant_id.id if rec.tenant_id else False,
+                        'property_state': 'normal',
+                    })
+                else:
+                    leased.write({
+                        'property_state': 'draft',
+                        'current_tenant_id': False,
+                    })
+                # If Unit is set, do not leave the parent Property marked as leased.
+                if rec.unit_id and rec.property_id and rec.property_id != rec.unit_id and not rec.property_id.is_unit:
+                    if rec.property_id.property_state in ('book', 'normal'):
+                        rec.property_id.write({
+                            'property_state': 'draft',
+                            'current_tenant_id': False,
+                        })
+        return res
 
     def compute_amount_in_word_en(self, amount):
         if self.env.user.lang == 'en_US':

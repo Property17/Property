@@ -157,6 +157,13 @@ class AccountAssetAsset(models.Model):
             rec.total_price = rec.gfa_feet * rec.unit_price
 
     is_property = fields.Boolean('Is Property', default=False)
+    is_unit = fields.Boolean(
+        string='Is Unit',
+        default=False,
+        help='Check for a Unit under a Parent Property. Leave unchecked for a '
+             'Property (building / parent).',
+        index=True,
+    )
     property_sale_rent = fields.Selection(string='Property For Sale/Rent',
                                           selection=[('rent', 'Property For Rent')],
                                           copy=False, default='rent')
@@ -445,17 +452,30 @@ class AccountAssetAsset(models.Model):
         return action
 
 
+    def _sync_unit_from_vals(self, vals):
+        """Keep is_unit and parent_property_id aligned."""
+        if vals.get('parent_property_id'):
+            vals['is_unit'] = True
+        elif 'parent_property_id' in vals and not vals.get('parent_property_id'):
+            vals['is_unit'] = False
+        if 'is_unit' in vals and not vals.get('is_unit'):
+            vals['parent_property_id'] = False
+        return vals
+
     @api.model_create_multi
     def create(self, vals_list):
         """Create properties; inherit rent type from parent property when set."""
         for vals in vals_list:
             vals.pop('message_follower_ids', None)
+            self._sync_unit_from_vals(vals)
             parent = self.browse(vals['parent_property_id']) if vals.get('parent_property_id') else self.browse()
             if parent:
                 if vals.get('name') == parent.name:
                     raise ValidationError(_('Parent Property should not be same as current Property !!'))
                 if parent.rent_type_id and not vals.get('rent_type_id'):
                     vals['rent_type_id'] = parent.rent_type_id.id
+                if parent.is_unit:
+                    raise ValidationError(_('Parent Property must be a Property, not a Unit.'))
         return super().create(vals_list)
 
     def write(self, vals):
@@ -471,20 +491,41 @@ class AccountAssetAsset(models.Model):
             'cancel': 1, 'open':10}
         if 'property_state' in vals:
             vals['color'] = state_color.get(vals['property_state'], vals.get('color', 4))
+        self._sync_unit_from_vals(vals)
         if vals.get('parent_property_id'):
             parent = self.browse(vals['parent_property_id'])
+            if parent.is_unit:
+                raise ValidationError(_('Parent Property must be a Property, not a Unit.'))
             for rec in self:
                 if rec.name == parent.name:
                     raise ValidationError(_('Parent Property should not be same as current Property !!'))
         return super().write(vals)
 
+    @api.constrains('is_unit', 'parent_property_id')
+    def _check_unit_parent_property(self):
+        for rec in self:
+            if not rec.is_property:
+                continue
+            if rec.is_unit and not rec.parent_property_id:
+                raise ValidationError(_('A Unit must have a Parent Property.'))
+            if not rec.is_unit and rec.parent_property_id:
+                raise ValidationError(_(
+                    'A Property cannot have a Parent Property. '
+                    'Enable Is Unit, or clear Parent Property.'
+                ))
+            if rec.parent_property_id and rec.parent_property_id.is_unit:
+                raise ValidationError(_('Parent Property must be a Property, not a Unit.'))
+
     def create_tenancy(self):
         analytic_account_obj = self.env['account.analytic.account']
         for account_asset in self:
+            if account_asset.is_unit and not account_asset.plan_id and account_asset.parent_property_id:
+                account_asset.plan_id = account_asset.parent_property_id.plan_id
             account_asset_values = {
                 'name': account_asset.name,
                 'property_id': account_asset.id,
                 'resident_type': 'tenant_tenancy',
+                'plan_id': account_asset.plan_id.id if account_asset.plan_id else False,
             }
             account_asset_id = analytic_account_obj.create(account_asset_values)
             account_asset_id.onchange_date_start()
@@ -507,6 +548,7 @@ class AccountAssetAsset(models.Model):
         @param self: The object pointer
         """
         parent = self.parent_property_id
+        self.is_unit = bool(parent)
         if parent:
             self.street = parent.street or ''
             self.street2 = parent.street2 or ''
@@ -515,6 +557,11 @@ class AccountAssetAsset(models.Model):
             self.state_id = parent.state_id.id or False
             self.zip = parent.zip or ''
             self.country_id = parent.country_id.id or False
+
+    @api.onchange('is_unit')
+    def _onchange_is_unit(self):
+        if not self.is_unit:
+            self.parent_property_id = False
 
     @api.onchange('gfa_feet')
     def sqft_to_meter(self):

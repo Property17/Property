@@ -109,28 +109,25 @@ class TenancyRentSchedule(models.Model):
     def get_invloice_lines(self):
         """TO GET THE INVOICE LINES"""
         inv_line = {}
-        print("")
         for rec in self:
+            leased = rec.tenancy_id._get_tenancy_property()
             inv_line = {
                 # 'origin': 'tenancy.rent.schedule',
                 'name': _('Tenancy(Rent) Cost'),
                 'price_unit': rec.amount or 0.00,
                 'quantity': 1,
-                'account_id':
-                rec.tenancy_id.property_id.income_acc_id.id or False,
-                'analytic_account_id': rec.tenancy_id.id,
-                'analytic_distribution': {rec.tenancy_id.id : 100} if rec.tenancy_id else {},
+                'account_id': leased.income_acc_id.id if leased and leased.income_acc_id else False,
+                'tenancy_id': rec.tenancy_id.id or False,
             }
+            distribution = rec.tenancy_id._get_unit_analytic_distribution()
+            if distribution:
+                inv_line['analytic_distribution'] = distribution
             if self.tenancy_id.multi_prop:
                 for data in self.tenancy_id.prop_ids:
                     if data.property_id and data.property_id.income_acc_id:
                         for account in data.property_id.income_acc_id:
                             account_id = account.id
                         inv_line.update({'account_id': account_id})
-            print("inv_lineinv_lineinv_line", inv_line)
-            # if rec.tenancy_id:
-            #     inv_line['analytic_distribution'] =  {rec.tenancy_id.id : 100}
-            #     inv_line.append((0, 0, inv_line))
         return [(0, 0, inv_line)]
 
     def create_invoice(self):
@@ -141,10 +138,11 @@ class TenancyRentSchedule(models.Model):
         inv_obj = self.env['account.move']
         for rec in self:
             inv_line_values = rec.get_invloice_lines()
+            leased = rec.tenancy_id._get_tenancy_property()
             inv_values = {
                 'partner_id': rec.tenancy_id.tenant_id.parent_id.id or False,
                 'move_type': 'out_invoice',
-                'property_id': rec.tenancy_id.property_id.id or False,
+                'property_id': leased.id if leased else False,
                 'invoice_date': rec.start_date or False,
                 'invoice_date_due': rec.start_date or False,
                 'invoice_payment_term_id': False,

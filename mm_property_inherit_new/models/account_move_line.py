@@ -21,24 +21,22 @@ class AccountMoveLine(models.Model):
             move = Move.browse(vals.get('move_id')) if vals.get('move_id') else Move
             if not move:
                 continue
-            # Deposit payment: never carry tenancy analytic on journal items.
+            # Deposit payment: never carry tenancy on journal items.
             payment = move.origin_payment_id
             if payment and getattr(payment, 'is_deposit_receive', False):
-                vals.pop('analytic_account_id', None)
-                vals.pop('analytic_distribution', None)
+                vals.pop('tenancy_id', None)
                 continue
             if not self._mm_is_deposit_receive_customer_invoice(move):
                 continue
             display_type = vals.get('display_type') or 'product'
             if display_type in ('line_section', 'line_note', 'payment_term'):
                 continue
-            vals.pop('analytic_account_id', None)
-            vals.pop('analytic_distribution', None)
+            vals.pop('tenancy_id', None)
             partner = move.partner_id
             if partner and partner.tenancy_insurance_id and not vals.get('account_id'):
                 vals['account_id'] = partner.tenancy_insurance_id.id
         lines = super().create(vals_list)
-        lines._mm_apply_payment_tenancy_analytic()
+        lines._mm_apply_payment_tenancy()
         lines._mm_apply_deposit_receive_invoice_lines()
         return lines
 
@@ -46,7 +44,7 @@ class AccountMoveLine(models.Model):
         if self.env.context.get('mm_skip_deposit_line_sync'):
             return super().write(vals)
         res = super().write(vals)
-        if vals.get('move_id') or vals.get('account_id') or vals.get('analytic_account_id'):
+        if vals.get('move_id') or vals.get('account_id') or vals.get('tenancy_id'):
             self.with_context(mm_skip_deposit_line_sync=True)._mm_apply_deposit_receive_invoice_lines()
         return res
 
@@ -59,7 +57,7 @@ class AccountMoveLine(models.Model):
         return True
 
     def _mm_apply_deposit_receive_invoice_lines(self):
-        """Deposit receive invoice: insurance account on product line only; no tenancy analytic."""
+        """Deposit receive invoice: insurance account on product line only; no tenancy on lines."""
         for line in self:
             move = line.move_id
             if not self._mm_is_deposit_receive_customer_invoice(move):
@@ -70,16 +68,13 @@ class AccountMoveLine(models.Model):
             updates = {}
             if partner and partner.tenancy_insurance_id:
                 updates['account_id'] = partner.tenancy_insurance_id.id
-            if line.analytic_account_id or line.analytic_distribution:
-                updates['analytic_account_id'] = False
-                updates['analytic_distribution'] = False
-            if 'tenancy_id' in line._fields and line.tenancy_id:
+            if line.tenancy_id:
                 updates['tenancy_id'] = False
             if updates:
                 line.with_context(mm_skip_deposit_line_sync=True).write(updates)
 
     def _mm_payment_is_deposit_receive(self, payment):
-        """Any deposit receive payment (direct or from deposit invoice) — no tenancy analytic."""
+        """Any deposit receive payment — no tenancy on journal items."""
         return getattr(payment, 'is_deposit_receive', False)
 
     def _mm_payment_credit_line(self, line):
@@ -88,19 +83,12 @@ class AccountMoveLine(models.Model):
     def _mm_payment_debit_line(self, line):
         return bool(line.debit)
 
-    def _mm_clear_line_tenancy_analytic(self, line):
-        updates = {}
-        if line.analytic_account_id:
-            updates['analytic_account_id'] = False
-        if line.analytic_distribution:
-            updates['analytic_distribution'] = False
-        if 'tenancy_id' in line._fields and line.tenancy_id:
-            updates['tenancy_id'] = False
-        if updates:
-            line.with_context(mm_skip_deposit_line_sync=True).write(updates)
+    def _mm_clear_line_tenancy(self, line):
+        if line.tenancy_id:
+            line.with_context(mm_skip_deposit_line_sync=True).write({'tenancy_id': False})
 
-    def _mm_apply_payment_tenancy_analytic(self):
-        """Payment moves: tenancy analytic on credit line only (never on bank/debit)."""
+    def _mm_apply_payment_tenancy(self):
+        """Payment moves: tenancy on credit line only (never on bank/debit)."""
         for line in self:
             payment = getattr(line, 'payment_id', False) or line.move_id.origin_payment_id
             if not payment:
@@ -109,20 +97,15 @@ class AccountMoveLine(models.Model):
             if not tenancy:
                 continue
             if self._mm_payment_is_deposit_receive(payment):
-                self._mm_clear_line_tenancy_analytic(line)
+                self._mm_clear_line_tenancy(line)
                 continue
             if self._mm_payment_debit_line(line):
-                self._mm_clear_line_tenancy_analytic(line)
+                self._mm_clear_line_tenancy(line)
                 continue
             if not self._mm_payment_credit_line(line):
                 continue
-            updates = {}
-            if not line.analytic_account_id:
-                updates['analytic_account_id'] = tenancy.id
-            if 'tenancy_id' in line._fields and not line.tenancy_id:
-                updates['tenancy_id'] = tenancy.id
-            if updates:
-                line.with_context(mm_skip_deposit_line_sync=True).write(updates)
+            if not line.tenancy_id:
+                line.with_context(mm_skip_deposit_line_sync=True).write({'tenancy_id': tenancy.id})
 
 
 class AccountMove(models.Model):
@@ -145,17 +128,14 @@ class AccountMove(models.Model):
             is_deposit_receive = Line._mm_payment_is_deposit_receive(payment)
             for line in move.line_ids:
                 if is_deposit_receive:
-                    Line._mm_clear_line_tenancy_analytic(line)
+                    Line._mm_clear_line_tenancy(line)
                     continue
                 if Line._mm_payment_debit_line(line):
-                    Line._mm_clear_line_tenancy_analytic(line)
+                    Line._mm_clear_line_tenancy(line)
                     continue
                 if not Line._mm_payment_credit_line(line):
                     continue
-                updates = {}
-                if not line.analytic_account_id:
-                    updates['analytic_account_id'] = payment.tenancy_id.id
-                if 'tenancy_id' in line._fields and not line.tenancy_id:
-                    updates['tenancy_id'] = payment.tenancy_id.id
-                if updates:
-                    line.with_context(mm_skip_deposit_line_sync=True).write(updates)
+                if not line.tenancy_id:
+                    line.with_context(mm_skip_deposit_line_sync=True).write({
+                        'tenancy_id': payment.tenancy_id.id,
+                    })

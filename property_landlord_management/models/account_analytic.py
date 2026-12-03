@@ -341,7 +341,7 @@ class TenancyRentSchedule(models.Model):
                 'price_unit': self.amount or 0.00,
                 'account_id':
                     property_id.account_depreciation_expense_id.id or False,
-                'analytic_account_id': self.tenancy_id.id or False,
+                'tenancy_id': self.tenancy_id.id or False,
             }
             owner_rec = self.tenancy_id.property_owner_id
             invo_values = {

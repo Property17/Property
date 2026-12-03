@@ -202,9 +202,11 @@ class ServicesRent(models.Model):
                 'price_unit': rec.amount or 0.00,
                 'quantity': 1,
                 'account_id': rec.service_account_id.id or False,
-                'analytic_account_id': rec.tenancy_id.id,
-                'analytic_distribution': {rec.tenancy_id.id : 100} if rec.tenancy_id else {},
+                'tenancy_id': rec.tenancy_id.id or False,
             }
+            distribution = rec.tenancy_id._get_unit_analytic_distribution()
+            if distribution:
+                inv_line['analytic_distribution'] = distribution
             if self.tenancy_id.multi_prop:
                 for data in self.tenancy_id.prop_ids:
                     if data.property_id and data.property_id.income_acc_id:
@@ -229,10 +231,11 @@ class ServicesRent(models.Model):
                 }))
             
             inv_line_values = rec.get_invloice_lines()
+            leased = rec.tenancy_id._get_tenancy_property()
             inv_values = {
                 'partner_id': rec.tenancy_id.tenant_id.parent_id.id or False,
                 'move_type': 'out_invoice',
-                'property_id': rec.tenancy_id.property_id.id or False,
+                'property_id': leased.id if leased else False,
                 'tenancy_id': rec.tenancy_id.id or False,
                 'invoice_date': rec.date or False,
                 'invoice_date_due': rec.date or False,
@@ -257,9 +260,9 @@ class ServicesRent(models.Model):
             }
             for line in invoice_id.line_ids:
                 if line.account_id.account_type == 'asset_receivable':
-                    line.with_context(**line_ctx).analytic_account_id = rec.tenancy_id.id
+                    line.with_context(**line_ctx).tenancy_id = rec.tenancy_id.id
                 else:
-                    line.with_context(**line_ctx).analytic_account_id = False
+                    line.with_context(**line_ctx).tenancy_id = False
 
             invoice_id._property_unlink_zero_receivable_lines()
             rec.write({'move_id': invoice_id.id, 'is_created': True})
