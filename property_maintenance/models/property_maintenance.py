@@ -92,7 +92,7 @@ class MaintenanceRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        Analytic = self.env['account.analytic.account']
+        Analytic = self.env['property.tenancy']
         for vals in vals_list:
             if vals.get('property_id') and not vals.get('tenant_id'):
                 tenant = Analytic.search([
@@ -155,8 +155,7 @@ class MaintenanceRequest(models.Model):
     def state_details_change(self):
         for line in self:
             if line.property_id:
-                line.tenant_id = self.env['account.analytic.account'].search(
-                    [('property_id', '=', line.property_id.id),
+                line.tenant_id = self.env['property.tenancy'].search([('property_id', '=', line.property_id.id),
                      ('is_property', '=', True),
                      ('property_state', '!=', 'close'),
                      ('state', '!=', 'cancelled')], limit=1).tenant_id
@@ -223,8 +222,7 @@ class MaintenanceRequest(models.Model):
         for maintenance in self:
             if not maintenance.property_id.id:
                 raise ValidationError(_("Please Select Property"))
-            tenancy_ids = self.env['account.analytic.account'].search(
-                [('property_id', '=', maintenance.property_id.id), ('property_state', '!=', 'close')])
+            tenancy_ids = self.env['property.tenancy'].search([('property_id', '=', maintenance.property_id.id), ('property_state', '!=', 'close')])
             if len(tenancy_ids.ids) == 0:
                 inv_line_values.append((0, 0, {
                     'name': 'Maintenance For ' + maintenance.name or "",

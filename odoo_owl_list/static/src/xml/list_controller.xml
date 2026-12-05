@@ -3,7 +3,7 @@
     <!-- Only used by js_class="owl_list_controller" (tenancy lists), not all lists -->
     <t t-name="odoo_owl_list.ListView.Buttons" t-inherit="web.ListView.Buttons" t-inherit-mode="primary">
         <xpath expr="//button[hasclass('o_list_button_add')]" position="after">
-            <button t-if="this.props.resModel === 'account.analytic.account' and this.showReminderButton"
+            <button t-if="this.props.resModel === 'property.tenancy' and this.showReminderButton"
                     type="button"
                     class="btn btn-danger o_btn_tenancy_reminder"
                     data-hotkey="r"

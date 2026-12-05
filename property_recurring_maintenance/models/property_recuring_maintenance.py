@@ -58,7 +58,7 @@ class MaintenanceCost(models.Model):
         currency_field='currency_id',
         help='recurring maintenance cost')
     tenancy = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy')
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
     currency_id = fields.Many2one(
@@ -86,7 +86,7 @@ class MaintenanceCost(models.Model):
 
 
 class AccountAnalyticAccount(models.Model):
-    _inherit = "account.analytic.account"
+    _inherit = "property.tenancy"
 
     @api.depends('maintenance_cost_ids.cost')
     def _compute_total_cost_maint(self):

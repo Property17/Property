@@ -13,7 +13,7 @@ class PropertyPenaltyTestCase(common.TransactionCase):
         self.property_id = self.browse_ref('property_management.property_8')
         self.tenant_id = self.browse_ref('property_management.tenant2')
         self.rent_type = self.browse_ref("property_management.rent_type1")
-        self.tenancy = self.env['account.analytic.account'].sudo().create(
+        self.tenancy = self.env['property.tenancy'].sudo().create(
             {
                 'name': 'Tenancy for Radhika Recidency',
                 'property_id': self.property_id.id,

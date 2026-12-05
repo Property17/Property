@@ -33,7 +33,7 @@
 
         <record id="create_automatic_close_cron" model="ir.cron">
             <field name="name">Automatic Tenancy Close</field>
-            <field name="model_id" ref="model_account_analytic_account"/>
+            <field name="model_id" ref="property_management.model_property_tenancy"/>
             <field name="state">code</field>
             <field name="code">model._cron_automatic_close_action()</field>
             <field name="interval_number">1</field>

@@ -22,7 +22,7 @@ class PropertyMultipleTentTestCase(common.TransactionCase):
             'property_ids': self.property_id2.id,
             'ground': 12000.0
         }
-        self.tenancy = self.env['account.analytic.account'].sudo().create(
+        self.tenancy = self.env['property.tenancy'].sudo().create(
             {
                 'name': 'Tenancy for Radhika Recidency',
                 'multi_prop': True,

@@ -84,7 +84,7 @@ class CommissionInvoice(models.Model):
         string='Commission Date',
         default=lambda *a: time.strftime(DEFAULT_SERVER_DATE_FORMAT))
     tenancy = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy')
     description = fields.Text(
         string='Description')
@@ -260,7 +260,7 @@ class CommissionInvoice(models.Model):
 
 
 class AccountAnalyticAccount(models.Model):
-    _inherit = 'account.analytic.account'
+    _inherit = 'property.tenancy'
 
     @api.depends('commission_type', 'fix_qty', 'fix_cost', 'total_rent')
     def calculate_commission(self):

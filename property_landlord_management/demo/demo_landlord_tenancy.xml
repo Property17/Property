@@ -1,7 +1,7 @@
 <odoo>
     <data noupdate="0">
         <!--Demonstration Data For Account Analytic Account (Tenancy)-->
-        <record id="property_tenancy_t2" model="account.analytic.account">
+        <record id="property_tenancy_t2" model="property.tenancy">
             <field name="resident_type">landlord_partner</field>
             <field name="date_start" eval="DateTime.now()"></field>
             <field name="date" eval="(DateTime.now() + relativedelta(months=6))"></field>

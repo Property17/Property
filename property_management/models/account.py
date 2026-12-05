@@ -16,7 +16,7 @@ class AccountMove(models.Model):
         string='Property',
         help='Property Name.')
     new_tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy ')
     schedule_date = fields.Date(
         string='Schedule Date',
@@ -27,7 +27,7 @@ class AccountMove(models.Model):
     payment_journal_id = fields.Many2one('account.journal', string="Payment Journal")
     payment_method_line_id = fields.Many2one('account.payment.method.line', string="Payment Method")
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy',
         help='Tenancy Name.'
     )
@@ -61,6 +61,31 @@ class AccountMove(models.Model):
         super(AccountMove, self - skip)._compute_invoice_payment_term_id()
         skip.invoice_payment_term_id = False
 
+    def _property_apply_tenancy_receivable_account(self):
+        """Rent/other tenancy invoices: AR from Unit → Property → Tenant."""
+        skip_ctx = {
+            'check_company': False,
+            'skip_invoice_sync': True,
+            'mm_skip_deposit_line_sync': True,
+            'check_move_validity': False,
+        }
+        for invoice in self:
+            if getattr(invoice, 'is_deposit_receive', False):
+                continue
+            tenancy = invoice.tenancy_id or invoice.new_tenancy_id
+            if not tenancy:
+                continue
+            account = tenancy._get_tenancy_receivable_account()
+            if not account:
+                continue
+            lines = invoice.line_ids.filtered(
+                lambda l: l.display_type == 'payment_term'
+                or (l.account_id and l.account_id.account_type == 'asset_receivable')
+            )
+            if lines:
+                lines.with_context(**skip_ctx).write({'account_id': account.id})
+        return self
+
     def _property_unlink_zero_receivable_lines(self):
         """Drop leftover zero payment-term receivable lines (installment #2 at 0.00)."""
         for invoice in self:
@@ -90,7 +115,7 @@ class AccountMove(models.Model):
 
     def _property_deposit_receive_tenancies(self):
         """Tenancies whose deposit receive invoice is one of these moves."""
-        Tenancy = self.env['account.analytic.account']
+        Tenancy = self.env['property.tenancy']
         if 'acc_inv_dep_rec_id' not in Tenancy._fields:
             return Tenancy
         return Tenancy.search([('acc_inv_dep_rec_id', 'in', self.ids)])
@@ -219,23 +244,29 @@ class AccountMoveLine(models.Model):
         help='Property Name.')
     
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy',
         help='Tenancy Name.')
 
     def _compute_account_id(self):
-        """Create deposit invoice receivable lines on Deposit Receivable, not partner AR."""
+        """Create deposit invoice receivable lines on Property/Unit AR, not partner AR."""
         super()._compute_account_id()
-        deposit_account = self.env['res.config.settings']._get_deposit_receivable_account()
-        if not deposit_account:
-            return
         for line in self:
             move = line.move_id
             if not move or not move._property_is_deposit_receive_invoice():
                 continue
-            if line.display_type == 'payment_term' or (
-                line.account_id and line.account_id.account_type == 'asset_receivable'
+            if not (
+                line.display_type == 'payment_term'
+                or (line.account_id and line.account_id.account_type == 'asset_receivable')
             ):
+                continue
+            deposit_account = self.env['account.account']
+            tenancy = move.tenancy_id or getattr(move, 'new_tenancy_id', False)
+            if tenancy:
+                deposit_account = tenancy._get_deposit_receivable_account()
+            if not deposit_account:
+                deposit_account = self.env['res.config.settings']._get_deposit_receivable_account()
+            if deposit_account:
                 line.account_id = deposit_account
 
     # invoice_id = fields.Many2one('account.move', related='move_id.invoice_id', string="Invoice")
@@ -331,7 +362,7 @@ class AccountPaymentRegister(models.TransientModel):
     _inherit = 'account.payment.register'
 
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy',
         help='Tenancy Name.')
     property_id = fields.Many2one(
@@ -506,7 +537,7 @@ class AccountPayment(models.Model):
     #     help='Property Name.')
     
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy', store=True,
         help='Tenancy Name.')
     property_id = fields.Many2one(
@@ -732,7 +763,7 @@ class AccountPayment(models.Model):
                 invoice_browse.write({'amount_return': rec.amount})
             if context.get('deposite_received'):
                 tenancy_active_id = \
-                    self.env['account.analytic.account'].browse(
+                    self.env['property.tenancy'].browse(
                         context.get('active_id'))
                 tenancy_active_id.write({'amount_return': rec.amount})
             if rec.tenancy_id and rec.is_deposit_receive:

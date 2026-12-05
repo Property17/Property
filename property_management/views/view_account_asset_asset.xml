@@ -89,6 +89,7 @@
                             <field name="discount_account_id" />
                             <!-- <field name="expense_account_id" required='1' domain="[('internal_type','=','other')]"/> -->
                             <field name="expense_account_id" required='1'/>
+                            <!-- Accounting fields (plan / AA / AR / insurance) come from mm_property_inherit_new -->
                             <!-- <field name="category_id" required='1' string="Property Category"/> -->
                             <field name="company_id" string="Property Management Company" groups="base.group_multi_company"/>
                             <field name="video_url" placeholder="//www.youtube.com/embed/mwuPTI8AT7M?rel=0"/>

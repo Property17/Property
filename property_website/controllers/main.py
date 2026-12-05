@@ -543,7 +543,7 @@ class PropertyWebsite(http.Controller):
         if res_user_browse.tenant_id:
             date_today = datetime.now().date()
             date_today = datetime.strftime(date_today, '%m/%d/%Y')
-            tenant_browse = request.env['account.analytic.account'].sudo().search(
+            tenant_browse = request.env['property.tenancy'].sudo().search(
                 [('tenant_id', '=', res_user_browse.tenant_id.id), ('date_start', '<=', date_today),
                  ('date', '>=', date_today)])
 

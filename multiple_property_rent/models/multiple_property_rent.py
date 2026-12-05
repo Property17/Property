@@ -19,7 +19,7 @@ class Recurring(models.Model):
         copy='False',
         help='Rent of property')
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy')
     move_id = fields.Many2one(comodel_name='account.move')
 
@@ -41,7 +41,7 @@ class Recurring(models.Model):
 
 
 class AccountAnalyticAccount(models.Model):
-    _inherit = 'account.analytic.account'
+    _inherit = 'property.tenancy'
 
     @api.onchange('prop_ids', 'multi_prop')
     def _total_prop_rent(self):
@@ -99,8 +99,7 @@ class AccountAnalyticAccount(models.Model):
 
         # Handle multi-property booking
         for property in self.prop_ids:
-            tenant_tenancy_rec = self.env['account.analytic.account'].search(
-                [('property_id', '=', property.property_id.id), ('state', '=', 'draft')])
+            tenant_tenancy_rec = self.env['property.tenancy'].search([('property_id', '=', property.property_id.id), ('state', '=', 'draft')])
             if tenant_tenancy_rec and len(tenant_tenancy_rec) > 1:
                 raise ValidationError(_(
                     'You cannot book a tenancy multi record which '

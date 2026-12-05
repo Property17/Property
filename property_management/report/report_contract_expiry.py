@@ -15,7 +15,7 @@ class contract_expiry(models.AbstractModel):
         between two dates.
         """
         data_1 = []
-        tenancy_obj = self.env["account.analytic.account"]
+        tenancy_obj = self.env["property.tenancy"]
         tenancy_ids = tenancy_obj.search(
             [('date', '>=', start_date),
              ('date', '<=', end_date),

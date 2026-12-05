@@ -2,7 +2,7 @@
 
     <record id="property_analytic_view_tree_landlord" model="ir.ui.view">
         <field name="name">property.analytic.view.tree</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <list string="Tenancy Details">
                 <field name="ten_date" />
@@ -24,7 +24,7 @@
 
     <record id="landlord_analytic_view_form_id" model="ir.ui.view">
         <field name="name">landlord.property.analytic.view.form</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <form string="Tenancy Details">
                 <header>
@@ -174,7 +174,7 @@
 
     <record id="analytic_kanban_view_landlord" model="ir.ui.view">
         <field name="name">Account Analytic Account Kanban</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile">
                 <field name="name" string="Tenancy Name"/>
@@ -221,7 +221,7 @@
 
     <record id="action_analytic_rent_action" model="ir.actions.act_window">
         <field name="name">Landlord Tenancy</field>
-        <field name="res_model">account.analytic.account</field>
+        <field name="res_model">property.tenancy</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('resident_type','=','landlord_partner')]</field>
         <field name="context">{'is_landlord_rent':True,'default_resident_type': 'landlord_partner' }</field>

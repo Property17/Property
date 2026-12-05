@@ -10,7 +10,7 @@ class PropertyContractTemplateNew(models.Model):
     _description = "Property Contract Template"
     _rec_name = 'temp_id'
 
-    tenancy_id = fields.Many2one('account.analytic.account', 'Tenancy')
+    tenancy_id = fields.Many2one('property.tenancy', 'Tenancy')
     temp_id = fields.Many2one('contract.template', 'Temp id')
     temp = fields.Html(string='Temp')
     company_id = fields.Many2one(

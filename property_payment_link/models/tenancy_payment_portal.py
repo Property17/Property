@@ -3,7 +3,7 @@ from odoo import models
 
 
 class AccountAnalyticAccount(models.Model):
-    _inherit = 'account.analytic.account'
+    _inherit = 'property.tenancy'
 
     def _payment_link_get_unpaid_deposit_invoices(self):
         """Posted customer deposit invoices with amount due (``acc_inv_dep_rec_id`` and related)."""

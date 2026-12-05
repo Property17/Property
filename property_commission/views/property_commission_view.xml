@@ -123,7 +123,7 @@
 
     <record id="inherited_view_analytic_form_id" model="ir.ui.view">
         <field name="name">inherited.view.analytic.form</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form" />
         <field name="arch" type="xml">
             <button name="button_receive" position="after">

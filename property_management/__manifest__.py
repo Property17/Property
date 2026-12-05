@@ -2,7 +2,7 @@
 
 {
     'name': 'Property Management System',
-    'version': '20.0.1.1.0',
+    'version': '20.0.2.4.0',
     'post_init_hook': 'post_init_hook',
     'category': 'Real Estate',
     'summary': """
@@ -14,6 +14,7 @@
     'website': 'http://serpentcs.in/product/property-management-system',
     # 'l10n_generic_coa',
     'depends': [
+        'mail',
         'account_asset',
         'analytic',
         'sale_crm',

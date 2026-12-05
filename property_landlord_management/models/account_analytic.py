@@ -7,7 +7,7 @@ from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 
 
 class AccountAnalyticAccount(models.Model):
-    _inherit = "account.analytic.account"
+    _inherit = "property.tenancy"
 
     @api.depends('deposit')
     def _compute_payment_type(self):

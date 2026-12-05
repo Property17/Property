@@ -8,8 +8,8 @@
         </record>
 
         <record id="seq_tenancy" model="ir.sequence">
-        	<field name="name">account.analytic.account</field>
-        	<field name="code">account.analytic.account</field>
+        	<field name="name">property.tenancy</field>
+        	<field name="code">property.tenancy</field>
         	<field name="prefix">T/</field>
         	<field name="padding">5</field>
         </record>

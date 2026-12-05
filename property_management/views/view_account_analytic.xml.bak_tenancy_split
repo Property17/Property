@@ -1,0 +1,437 @@
+<odoo>
+
+    <!--Property Tenancy Tree View -->
+    <record id="property_analytic_view_tree" model="ir.ui.view">
+        <field name="name">property.analytic.view.tree</field>
+        <field name="model">property.tenancy</field>
+        <field name="arch" type="xml">
+            <list string="Tenancy Details">
+                <field name="ten_date" />
+                <field name="name" string="Tenancy Name" />
+                <field name="code" string="Code" />
+                <field name="property_id" optional="hide"/>
+                <field name="tenant_id" />
+                <field name="date_start" />
+                <field name="date" />
+                <field name="rent_type_id"/>
+                <field name="rent"/>
+                <field name="total_rent" sum="Total Rent"/>
+                <field name="state"/>
+                <field name="currency_id" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="property_analytic_report_view_tree" model="ir.ui.view">
+        <field name="name">property.analytic.report.view.tree</field>
+        <field name="model">property.tenancy</field>
+        <field name="arch" type="xml">
+            <list string="Tenancy Details" create="false">
+                <field name="ten_date" />
+                <field name="name" string="Tenancy Name" />
+                <field name="plan_id" />
+                <field name="partner_id" />
+                <field name="code" string="Code"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="date_start"/>
+                <field name="date"/>
+                <field name="rent_type_id"/>
+                <field name="rent"/>
+                <field name="total_rent" sum="Total Rent"/>
+                <field name="state"/>
+                <field name="currency_id" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!--Property Tenancy Form View -->
+    <record id="property_analytic_view_form" model="ir.ui.view">
+        <field name="name">property.analytic.view.form</field>
+        <field name="model">property.tenancy</field>
+        <field name="arch" type="xml">
+            <form string="Tenancy Details">
+                <header>
+                    <button
+                            name="button_start"
+                            string="Start"
+                            type="object"
+                            invisible="state != 'book'"
+                            colspan="2"
+                            class="oe_highlight"
+                        />
+                        <button
+                            name="button_book"
+                            string="Book"
+                            type="object"
+                            invisible="state != 'draft'"
+                            colspan="2"
+                            class="oe_highlight"
+                        />
+                        <button
+                            name="create_rent_schedule"
+                            string=" Schedule Rent"
+                            type="object"
+                            colspan="2"
+                            class="oe_highlight"
+                            invisible="state != 'open' or rent_entry_chck != False"
+
+                        />
+                        <button
+                            name="button_receive"
+                            string="Deposit Receive"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="deposit_received == True"
+                        />
+                        
+                        <button
+                        name="button_receive_invoice"
+                        string="Deposit Invoice"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="acc_inv_dep_rec_id"
+                    />
+                        <button
+                            name="button_open_recived"
+                            string="Open Deposit Return"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="deposit_return == False"
+                        />
+                        <button
+                            name="button_return"
+                            string="Deposit Return"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="deposit_return == True or deposit_received == False"
+                            context="{'return':1}"
+                        />
+                        <button
+                            name="button_set_to_renew"
+                            string="Renew"
+                            type="object"
+                            invisible="state != 'close'"
+                            class="oe_highlight"
+                            colspan="2"
+                            groups="property_management.group_property_user,property_management.group_property_manager"
+                        />
+                    <!-- <button
+                            name="button_set_to_draft"
+                            string="Draft"
+                            type="object"
+                            states='close'
+                            colspan="2"
+                            class="oe_inline oe_stat_button"
+                        /> -->
+                        <button
+                            name="button_cancel_tenancy"
+                            string="Cancel Tenancy"
+                            type="object"
+                            invisible="tenancy_cancelled != False or state != 'open'"
+                            colspan="2"
+                            class="oe_highlight"
+                            confirm="Are you sure you want to Cancel?"
+                        />
+                        <button
+                            name="button_close"
+                            string="Close"
+                            type="object"
+                            invisible="state != 'open'"
+                            class="oe_highlight"
+                            colspan="2"
+                        />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,book,open,blocked,close"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name='button_box'>
+                        <field name="rent_entry_chck" invisible="1"/>
+                        <button name="action_open_deposit_receive_payment"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="payments"
+                            invisible="not acc_pay_dep_rec_id"
+                            string="Open Deposit Payment"/>
+                        <button name="action_open_deposit_receive_invoice"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="edit_square"
+                            invisible="not acc_inv_dep_rec_id"
+                            string="Open Deposit Invoice"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Tenancy"/>
+                        <h1>
+                            <field name="name" default_focus="1" placeholder="Tenancy Name"/>
+                        </h1>
+                        <h4>
+                            <field name="code" readonly="1" placeholder="Tenancy #"/>
+                        </h4>
+                    </div>
+                    <group>
+                        <group string="Property Information" name="property_info">
+                            <field name="tenant_id" placeholder="Tenant Name" required="1" readonly="state != 'draft'" context="{'default_tenant': True}"/>
+                            <field name="property_id" domain="[('id', 'in', property_ids_domain)]" placeholder="Property Name" readonly="state != 'draft' and multi_prop" required="not multi_prop" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
+                            <field name="plan_id"/>
+                            <field name="manager_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="property_ids_domain" invisible="1"/>
+                            <field name="multi_prop" invisible="1"/>
+                            <field name="is_property" invisible="1"/>
+                            <field name="tenancy_cancelled" invisible="1"/>
+                            <field name="invoice_id" invisible="1"/>
+                        </group>
+                        <group string="Tenancy Information" name="tenancy_info">
+                            <field name="rent" force_save="1" readonly="state != 'draft'"/>
+                            <field name="ten_date" required="1"/>
+                            <field name="deposit" string="Amount Deposit" readonly="deposit_received"/>
+                            <field name="deposit_received" readonly="1"/>
+                            <field name="amount_return" readonly="1"/>
+                            <field name="deposit_return"/>
+                            <field name="contact_id"/>
+                            <field name="main_cost" invisible="1"/>
+                            <field name="acc_pay_dep_rec_id" invisible="1"/>
+                            <field name="acc_inv_dep_rec_id" invisible="1"/>
+                            <field name="acc_pay_dep_ret_id" invisible="1"/>
+                            <field name="partner_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Contract Information" name="contract_info">
+                            <field name="date_start" required="1" readonly="state != 'draft'"/>
+                            <field name="duration" required="1" readonly="state != 'draft'"/>
+                            <field name="date" placeholder="End Date" required="1" readonly="state != 'draft'"/>
+                            <field name="rent_type_id" required="1"/>
+                            <field name="schedule_start_from" widget="radio"/>
+                            <field name="chosen_date" invisible="schedule_start_from != 'chosen_date'"/>
+                            <field name="total_rent"/>
+                            <field name="contract_attachment"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rent Schedule" name="rent_schedule">
+                            <separator string="Rent Schedule Details" />
+                            <field name="rent_schedule_ids" nolabel="1"
+                                   readonly="state in ('open', 'pending', 'blocked', 'close', 'cancelled')">
+                                <list string="Rent Schedule" editable="bottom" limit="12" decoration-danger="paid == True" decoration-info="is_invoiced == True">
+                                    <field name="start_date" width="100px"/>
+                                    <field name="amount" sum="Total Amount"/>
+                                    <field name="rent_residual" sum="Total Pending"/>
+                                    <field name="invoice_id" readonly="1" optional="show"/>
+                                    <field name="cheque_detail" optional="show"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="paid" readonly="1" width="60px"/>
+                                    <field name="move_check" readonly="1" width="70px"/>
+                                    <field name="has_created" optional="hide" width="100px"/>
+                                    <field name="is_invoiced" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="is_readonly" column_invisible="1"/>
+                                    <button name="create_invoice" type="object" icon="receipt_long" title="Create Invoice"
+                                            invisible="is_invoiced or is_readonly" context="{'asset': 1, 'is_tenancy': 1}"/>
+                                    <button name="open_invoice" type="object" icon="open_in_new" title="Open Invoice"
+                                            invisible="not is_invoiced" context="{'openinvoice': 1}"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page name="history" string="History">
+                            <separator string="Account History"  />
+                            <field name="account_move_line_debit_ids" readonly="1">
+                                <list string="Journal Items (Credit)" default_order="date asc"
+                                    create="false" domain="[('parent_state', '=', 'posted')]">
+                                    <field name="parent_state" column_invisible="1" />
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="ref" string="Reference"/>
+                                    <field name="move_id" required="0"/>
+                                    <field name="journal_id" options="{&quot;no_open&quot;:True}"/>
+                                    <field name="account_id" options="{&quot;no_open&quot;:True}" domain="[('company_ids', 'parent_of', company_id)]"/>
+                                    <field name="debit" sum="Total Debit" widget='monetary'/>
+                                    <field name="credit" sum="Total Credit" widget='monetary'/>
+                                    <field name="reconciled" column_invisible="1"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1" options="{'no_create': True}"/>
+                                    <field name="company_id" column_invisible="1" options="{'no_create': True}"/>
+                                    <field name="cumulative_balance"  />
+                                </list>
+                            </field>
+                            <group></group>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_debit_amt" />
+                                <field name="total_credit_amt"/>
+                                <field name="total_deb_cre_amt" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+
+
+                        <!-- <page name="history" string="History">
+                        <separator string="Account History"  />
+                            <field name="account_move_line_ids" readonly="1">
+                                <list string="Journal Items" create="false">
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="ref" string="Reference"/>
+                                    <field name="move_id" required="0"/>
+                                    <field name="journal_id" options="{&quot;no_open&quot;:True}"/>
+                                    <field name="account_id" options="{&quot;no_open&quot;:True}" domain="[('company_ids', 'parent_of', company_id)]"/>
+                                    <field name="debit" sum="Total Debit" widget='monetary'/>
+                                    <field name="credit" sum="Total Credit"/>
+                                    <field name="reconciled" column_invisible="1"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1" options="{'no_create': True}"/>
+                                    <field name="company_id" column_invisible="1" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                            <group></group>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_credit_amt"/>
+                                <field name="total_debit_amt"/>
+                                <field name="total_deb_cre_amt" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page> -->
+
+                        <page string="Terms &amp; Conditions" name="contract_page">
+                            <separator string="Terms and Conditions" name="description"/>
+                            <field name="description" placeholder="Enter Terms and Conditions..."/>
+                        </page>
+
+                    </notebook>
+                    <separator string="Notes" />
+                    <field name="duration_cover" placeholder="Additional notes..." nolabel="1" />
+                </sheet>
+                <chatter/>
+</form>
+        </field>
+    </record>
+
+    <!-- KANBAN VIEWS -->
+    <record id="analytic_kanban_view" model="ir.ui.view">
+        <field name="name">Account Analytic Account Kanban</field>
+        <field name="model">property.tenancy</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" group_create="0">
+                <field name="name" string="Tenancy Name "/>
+                <field name="code" string="Code"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="date_start"/>
+                <field name="date"/>
+                <field name="rent_type_id"/>
+                <field name="rent"/>
+                <field name="total_rent" sum="Total Rent"/>
+                <field name="state"/>
+                <field name="currency_id" invisible="1"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="code"/>
+                        <field name="tenant_id"/>
+                        <field name="date_start"/>
+                        <field name="date"/>
+                        <field name="total_rent" widget="monetary"/>
+                        <footer>
+                            <field name="state" widget="badge"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!--Property Tenancy Search View -->
+    <record id="property_analytic_search_view" model="ir.ui.view">
+        <field name="name">property.analytic.search.view</field>
+        <field name="model">property.tenancy</field>
+        <field name="arch" type="xml">
+            <search string="Property Tenancy">
+                <field name="name" string="Tenancy Name"/>
+                <field name="code" string="Code"/>
+                <field name="tenant_id"/>
+                <field name="property_id"/>
+                <field name="rent_type_id"/>
+                <field name="ten_date"/>
+                <field name="state"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Open" name="open" domain="[('state', '=', 'open')]"/>
+                <filter string="Close" name="close" domain="[('state', '=', 'close')]"/>
+                <group>
+                    <filter string="Tenant" name="groupby_tenant" context="{'group_by': 'tenant_id'}"/>
+                    <filter string="Property" name="groupby_property" context="{'group_by': 'property_id'}"/>
+                    <filter string="Rent Type" name="groupby_renttype" context="{'group_by': 'rent_type_id'}"/>
+                    <filter string="State" name="groupby_state" context="{'group_by': 'state'}"/>
+                    <filter name="groupby_ten_date" string="Date" context="{'group_by': 'ten_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!--Property Tenancy gantt View -->
+    <record id="view_analytic_gantt" model="ir.ui.view">
+        <field name="name">view.analytic.gantt</field>
+        <field name="model">property.tenancy</field>
+        <field name="arch" type="xml">
+            <gantt date_start="date_start"  date_stop="date" default_group_by="property_id"></gantt>
+        </field>
+    </record>
+
+    <!--Action For Property Tenancy -->
+    <record model="ir.actions.act_window" id="action_property_analytic_view">
+        <field name="name">Tenant Tenancy</field>
+        <field name="res_model">property.tenancy</field>
+        <field name="view_mode">kanban,list,form,gantt</field>
+        <field name="domain">[('resident_type','=','tenant_tenancy')]</field>
+        <field name="context">{'default_is_property': True, 'default_resident_type': 'tenant_tenancy'}</field>
+        <field name="search_view_id" ref="property_management.property_analytic_search_view"/>
+    </record>
+
+    <record id="action_analytic_kanaban_view" model="ir.actions.act_window.view">
+        <field eval="1" name="sequence"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="property_management.analytic_kanban_view"/>
+        <field name="act_window_id" ref="property_management.action_property_analytic_view"/>
+    </record>
+
+    <!--Action For Property Tenancy Form view -->
+    <record id="action_analytic_form_view" model="ir.actions.act_window.view">
+        <field eval="2" name="sequence"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="property_analytic_view_form"/>
+        <field name="act_window_id" ref="action_property_analytic_view"/>
+    </record>
+
+    <!--Action For Property Tenancy Tree View -->
+    <record id="action_analytic_tree_view" model="ir.actions.act_window.view">
+        <field eval="1" name="sequence"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="property_analytic_view_tree"/>
+        <field name="act_window_id" ref="action_property_analytic_view"/>
+    </record>
+
+    <!--Action For Property Tenancy gantt View -->
+    <record id="action_analytic_gantt_view" model="ir.actions.act_window.view">
+        <field eval="3" name="sequence"/>
+        <field name="view_mode">gantt</field>
+        <field name="view_id" ref="property_management.view_analytic_gantt"/>
+        <field name="act_window_id" ref="property_management.action_property_analytic_view"/>
+    </record>
+
+    <record id="view_currency_form_inherit" model="ir.ui.view">
+        <field name="name">res.currency.form</field>
+        <field name="model">res.currency</field>
+        <field name="inherit_id" ref="base.view_currency_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='rate']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+
+            <xpath expr="/form/sheet/group[2]" position="attributes">
+                <attribute name="groups"></attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

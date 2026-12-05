@@ -494,7 +494,7 @@ class PropertyPaymentLink(PaymentPortal):
         ], limit=1)
         if not payment_link:
             raise request.not_found()
-        tenancy_record = request.env['account.analytic.account'].sudo().browse(tenancy)
+        tenancy_record = request.env['property.tenancy'].sudo().browse(tenancy)
         if not tenancy_record.exists():
             raise request.not_found()
         payment_link.write({'last_login_date': fields.Datetime.now()})
@@ -780,7 +780,7 @@ class PropertyPaymentLink(PaymentPortal):
         **kwargs,
     ):
         """Create a transaction for selected rent, service, and deposit invoices on a tenancy."""
-        tenancy = request.env['account.analytic.account'].sudo().browse(tenancy_id)
+        tenancy = request.env['property.tenancy'].sudo().browse(tenancy_id)
         if tenancy.is_blocked or tenancy.state == 'blocked':
             raise ValidationError(_(
                 "Payments are blocked for this tenancy. Please contact the property manager."

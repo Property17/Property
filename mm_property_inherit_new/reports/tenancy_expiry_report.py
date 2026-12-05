@@ -51,7 +51,7 @@ class TenancyExpiryWiz(models.TransientModel):
         return {
             'type': 'ir.actions.act_window',
             'name': _('Tenancy Expiry'),
-            'res_model': 'account.analytic.account',
+            'res_model': 'property.tenancy',
             'view_mode': 'list,form', 
             'domain': domains,
             'context': {
@@ -85,7 +85,7 @@ class TenancyExpiryReport(models.AbstractModel):
         if data['form']['property_manager_id']:
             domains.append(('property_manager_id.name', '=', data['form']['property_manager_id']))
     
-        records = self.env['account.analytic.account'].search(domains)
+        records = self.env['property.tenancy'].search(domains)
         
         for rec in records:
             if rec.state != 'close':

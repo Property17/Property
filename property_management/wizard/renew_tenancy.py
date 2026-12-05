@@ -47,7 +47,7 @@ class WizardRenewTenancy(models.TransientModel):
                 if start_d > end_d:
                     raise ValidationError(
                         _('Please Insert End Date Greater Than Start Date!'))
-                act_prop = self.env['account.analytic.account'].browse(
+                act_prop = self.env['property.tenancy'].browse(
                     context['active_ids'])
                 act_prop.write({
                     'date_start': rec.start_date,
@@ -60,7 +60,7 @@ class WizardRenewTenancy(models.TransientModel):
         return {
             'view_mode': 'form',
             'view_id': modid,
-            'res_model': 'account.analytic.account',
+            'res_model': 'property.tenancy',
             'type': 'ir.actions.act_window',
             'target': 'current',
             'res_id': context['active_ids'][0],

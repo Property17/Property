@@ -3,7 +3,7 @@
     <!-- Inherited form view of crm lead -->
     <record id="property_analytic_view_form_inherit" model="ir.ui.view">
         <field name="name">property.analytic.view.form.inherit</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">

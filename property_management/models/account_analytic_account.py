@@ -40,11 +40,29 @@ class AccountMoveLine(models.Model):
             rec.cumulative_balance = balances.get(rec.id, 0.0)
 
 
-class AccountAnalyticAccount(models.Model):
-    _name = "account.analytic.account"
-    _description = 'Tenant Tenancy'
-    _inherit = ["account.analytic.account", "mail.activity.mixin"]
-    _order = 'code'
+class PropertyTenancy(models.Model):
+    """Dedicated tenancy contract model (not account.analytic.account)."""
+    _name = "property.tenancy"
+    _description = "Property Tenancy"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "code, id"
+
+    name = fields.Char(string="Name", required=True, tracking=True)
+    active = fields.Boolean(default=True)
+    company_id = fields.Many2one(
+        "res.company",
+        string="Company",
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
+    currency_id = fields.Many2one(
+        "res.currency",
+        string="Currency",
+        related="company_id.currency_id",
+        store=True,
+        readonly=True,
+    )
 
     @api.depends('total_credit_amt', 'total_debit_amt')
     def _compute_total_deb_cre_amt(self):
@@ -194,8 +212,20 @@ class AccountAnalyticAccount(models.Model):
 
     duration = fields.Integer(
         string="Duration",
-         tracking=True,
-        help="Duration in days.",
+        tracking=True,
+        help="Contract length; unit selected in Duration Unit.",
+    )
+    duration_unit = fields.Selection(
+        [
+            ('days', 'Days'),
+            ('months', 'Months'),
+            ('years', 'Years'),
+        ],
+        string='Duration Unit',
+        default='years',
+        required=True,
+        tracking=True,
+        help='How Duration is measured. Days → one rent schedule line.',
     )
                 
     ten_date = fields.Date(
@@ -350,7 +380,20 @@ class AccountAnalyticAccount(models.Model):
         help="Dynamically filtered properties based on the selected Property Manager."
     )
     property_manager_id = fields.Many2one(comodel_name='res.partner', string='Property Manager')
-    
+    unit_id = fields.Many2one(
+        comodel_name='account.asset',
+        string='Property',
+        copy=False,
+        domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id)]",
+        help='Unit under the Parent Property.',
+        context={
+            'list_view_ref': 'property_management.property_view_asset_tree',
+            'form_view_ref': 'property_management.property_asset_form',
+        },
+    )
+    close_date = fields.Date(string='Close Date')
+    activity_type_name = fields.Text(string='Activity Type')
+
     account_move_line_debit_ids = fields.One2many(
         comodel_name='account.move.line',
         inverse_name='tenancy_id',
@@ -381,11 +424,17 @@ class AccountAnalyticAccount(models.Model):
             self.partner_id = False 
 
     
-    @api.depends('date_start', 'duration')
+    @api.depends('date_start', 'duration', 'duration_unit')
     def _compute_date(self):
         for record in self:
             if record.date_start and record.duration:
-                record.date = record.date_start + relativedelta(years=record.duration, days=-1)
+                unit = record.duration_unit or 'years'
+                if unit == 'days':
+                    record.date = record.date_start + relativedelta(days=record.duration - 1)
+                elif unit == 'months':
+                    record.date = record.date_start + relativedelta(months=record.duration, days=-1)
+                else:
+                    record.date = record.date_start + relativedelta(years=record.duration, days=-1)
             else:
                 record.date = False
 
@@ -468,7 +517,7 @@ class AccountAnalyticAccount(models.Model):
         @param self: The object pointer
         @param vals: dictionary of fields value.
         """
-        rec = super(AccountAnalyticAccount, self).write(vals)
+        rec = super().write(vals)
         for tenancy_rec in self:
             if tenancy_rec.resident_type == 'tenant_tenancy' and vals.get('state') in ['open', 'close']:
                 state_dict = {
@@ -519,7 +568,7 @@ class AccountAnalyticAccount(models.Model):
                         {'tenant_ids': [(3, tenancy_rec.tenant_id.id)]})
             tenancy_rec.property_id.write(
                 {'property_state': 'draft', 'current_tenant_id': False})
-        return super(AccountAnalyticAccount, self).unlink()
+        return super().unlink()
     
     @api.depends('invoice_id.payment_state')
     def compute_amount_return(self):
@@ -564,25 +613,74 @@ class AccountAnalyticAccount(models.Model):
         if not self.tenant_id or not self.tenant_id.parent_id:
             raise ValidationError(_('Please set the tenant contact before receiving the deposit.'))
 
-    def _get_deposit_receive_income_account(self):
-        """Insurance account for deposit (same rule as deposit payment credit line)."""
+    def _get_property_insurance_account(self):
+        """Insurance Account (liability) from leased Unit, else parent Property."""
         self.ensure_one()
-        partner = self.tenant_id.parent_id
-        insurance_account = partner.tenancy_insurance_id
+        leased = self._get_tenancy_property()
+        if leased and leased.insurance_account_id:
+            return leased.insurance_account_id
+        if leased and leased.parent_property_id and leased.parent_property_id.insurance_account_id:
+            return leased.parent_property_id.insurance_account_id
+        return self.env['account.account']
+
+    def _get_deposit_receive_income_account(self):
+        """Deposit insurance liability: Property/Unit only (no longer on Tenant)."""
+        self.ensure_one()
+        insurance_account = self._get_property_insurance_account()
         if not insurance_account:
             raise ValidationError(
-                _('Please configure the Tenancy Insurance account on the tenant (%s).')
-                % (self.tenant_id.name or '')
+                _('Please configure the Insurance Account on the Property/Unit.')
             )
         return insurance_account
 
-    def _get_deposit_receivable_account(self):
-        """Global deposit receivable account from settings (used for every company)."""
+    def _get_property_receivable_account(self):
+        """Account Receivable from leased Unit, else parent Property."""
         self.ensure_one()
-        account = self.env['res.config.settings']._get_deposit_receivable_account()
+        leased = self._get_tenancy_property()
+        if leased and leased.receivable_account_id:
+            return leased.receivable_account_id
+        if leased and leased.parent_property_id and leased.parent_property_id.receivable_account_id:
+            return leased.parent_property_id.receivable_account_id
+        return self.env['account.account']
+
+    def _get_tenant_receivable_account(self):
+        """Account Receivable from tenant partner."""
+        self.ensure_one()
+        if self.tenant_id and self.tenant_id.property_account_receivable_id:
+            return self.tenant_id.property_account_receivable_id
+        partner = self.tenant_id.parent_id if self.tenant_id else False
+        if partner and partner.property_account_receivable_id:
+            return partner.property_account_receivable_id
+        return self.env['account.account']
+
+    def _get_tenancy_receivable_account(self):
+        """General AR: Unit → Property → Tenant."""
+        self.ensure_one()
+        return (
+            self._get_property_receivable_account()
+            or self._get_tenant_receivable_account()
+        )
+
+    def _get_property_receivable_insurance_account(self):
+        """Receivable Insurance from leased Unit, else parent Property."""
+        self.ensure_one()
+        leased = self._get_tenancy_property()
+        if leased and leased.receivable_insurance_id:
+            return leased.receivable_insurance_id
+        if leased and leased.parent_property_id and leased.parent_property_id.receivable_insurance_id:
+            return leased.parent_property_id.receivable_insurance_id
+        return self.env['account.account']
+
+    def _get_deposit_receivable_account(self):
+        """Deposit invoice AR: Receivable Insurance on Unit/Property, then settings."""
+        self.ensure_one()
+        account = self._get_property_receivable_insurance_account()
+        if not account:
+            account = self.env['res.config.settings']._get_deposit_receivable_account()
         if not account:
             raise ValidationError(_(
-                'Please configure the Deposit Receivable Account in '
+                'Please configure Receivable Insurance on the Property/Unit, '
+                'or the Deposit Receivable Account in '
                 'Property Management → Configuration → Settings.'
             ))
         return account
@@ -780,7 +878,7 @@ class AccountAnalyticAccount(models.Model):
         inv_line_values = {
             'name': _('Deposit Return') or "",
             'quantity': 1,
-            'account_id': self.tenant_id.tenancy_insurance_id.id,
+            'account_id': self._get_deposit_receive_income_account().id,
             # 'account_id': self.property_id.expense_account_id.id or False,
             'price_unit': self.deposit or 0.00,
         }
@@ -840,7 +938,7 @@ class AccountAnalyticAccount(models.Model):
         @param self: The object pointer
         """
         for tenancy_rec in self:
-            tenant_tenancy_rec = self.env['account.analytic.account'].search([('property_id', '=', tenancy_rec.property_id.id),('state', '=', 'draft')])
+            tenant_tenancy_rec = self.env['property.tenancy'].search([('property_id', '=', tenancy_rec.property_id.id),('state', '=', 'draft')])
             if tenant_tenancy_rec and len(tenant_tenancy_rec) > 1:
                 raise UserError(_(
                     'You cannot book a tenancy record which '
@@ -1060,6 +1158,7 @@ class AccountAnalyticAccount(models.Model):
     def create_rent_schedule(self):
         """
         This button method is used to create rent schedule Lines.
+        Duration Unit = Days → a single schedule line for the whole period.
         """
         rent_obj = self.env['tenancy.rent.schedule']
         for tenancy_rec in self:
@@ -1067,8 +1166,32 @@ class AccountAnalyticAccount(models.Model):
             d1 = tenancy_rec.chosen_date if tenancy_rec.schedule_start_from == 'chosen_date' else tenancy_rec.date_start
             d2 = tenancy_rec.date
 
+            if not d1 or not d2:
+                raise ValidationError(_('Please set Start Date and Expiration Date before creating the schedule.'))
             if d2 < d1:
                 raise ValidationError(_('End date must be greater than start date.'))
+
+            leased = tenancy_rec._get_tenancy_property()
+            property_id = leased.id if leased else (tenancy_rec.property_id.id if tenancy_rec.property_id else False)
+            common = {
+                'property_id': property_id,
+                'tenancy_id': tenancy_rec.id,
+                'currency_id': tenancy_rec.currency_id.id if tenancy_rec.currency_id else False,
+                'rel_tenant_id': tenancy_rec.tenant_id.id if tenancy_rec.tenant_id else False,
+            }
+
+            # Days contract: one schedule line only
+            if (tenancy_rec.duration_unit or 'years') == 'days':
+                rent_obj.create({
+                    **common,
+                    'start_date': d1,
+                    'amount': tenancy_rec.rent or 0.0,
+                })
+                tenancy_rec.write({'rent_entry_chck': True})
+                continue
+
+            if not tenancy_rec.rent_type_id:
+                raise ValidationError(_('Please set Rent Type before creating the schedule.'))
 
             if tenancy_rec.rent_type_id.renttype == 'Weekly':
                 interval = int(tenancy_rec.rent_type_id.name)
@@ -1081,12 +1204,9 @@ class AccountAnalyticAccount(models.Model):
                 if wek_tot1 > 0:
                     for wek_rec in range(int(wek_tot1)):
                         rent_obj.create({
+                            **common,
                             'start_date': d1,
                             'amount': tenancy_rec.rent * interval or 0.0,
-                            'property_id': tenancy_rec.property_id.id if tenancy_rec.property_id else False,
-                            'tenancy_id': tenancy_rec.id,
-                            'currency_id': tenancy_rec.currency_id.id if tenancy_rec.currency_id else False,
-                            'rel_tenant_id': tenancy_rec.tenant_id.id if tenancy_rec.tenant_id else False,
                         })
                         # Move to the next schedule date based on the current start
                         d1 = d1 + relativedelta(days=(7 * interval))
@@ -1095,12 +1215,9 @@ class AccountAnalyticAccount(models.Model):
                     if tenancy_rec.rent:
                         one_day_rent = tenancy_rec.rent / (7 * interval)
                     rent_obj.create({
-                        'start_date': d1.strftime(DEFAULT_SERVER_DATE_FORMAT),
+                        **common,
+                        'start_date': d1,
                         'amount': (one_day_rent * wek_tot) or 0.0,
-                        'property_id': tenancy_rec.property_id.id if tenancy_rec.property_id else False,
-                        'tenancy_id': tenancy_rec.id,
-                        'currency_id': tenancy_rec.currency_id.id if tenancy_rec.currency_id else False,
-                        'rel_tenant_id': tenancy_rec.tenant_id.id if tenancy_rec.tenant_id else False,
                     })
 
             elif tenancy_rec.rent_type_id.renttype != 'Weekly':
@@ -1108,6 +1225,8 @@ class AccountAnalyticAccount(models.Model):
                     interval = int(tenancy_rec.rent_type_id.name)
                 elif tenancy_rec.rent_type_id.renttype == 'Yearly':
                     interval = int(tenancy_rec.rent_type_id.name) * 12
+                else:
+                    interval = 1
 
                 diff = abs((d1.year - d2.year) * 12 + (d1.month - d2.month))
                 tot_rec = diff / interval
@@ -1121,23 +1240,17 @@ class AccountAnalyticAccount(models.Model):
                 if tot_rec > 0:
                     for rec in range(int(tot_rec)):
                         rent_obj.create({
+                            **common,
                             'start_date': d1,
                             'amount': tenancy_rec.rent * interval or 0.0,
-                            'property_id': tenancy_rec.property_id.id if tenancy_rec.property_id else False,
-                            'tenancy_id': tenancy_rec.id,
-                            'currency_id': tenancy_rec.currency_id.id if tenancy_rec.currency_id else False,
-                            'rel_tenant_id': tenancy_rec.tenant_id.id if tenancy_rec.tenant_id else False,
                         })
                         # Move to the next schedule date based on the current start
                         d1 = d1 + relativedelta(months=interval, day=d1.day)
                 if tot_rec2 > 0:
                     rent_obj.create({
+                        **common,
                         'start_date': d1,
                         'amount': tenancy_rec.rent * interval or 0.0,
-                        'property_id': tenancy_rec.property_id.id if tenancy_rec.property_id else False,
-                        'tenancy_id': tenancy_rec.id,
-                        'currency_id': tenancy_rec.currency_id.id if tenancy_rec.currency_id else False,
-                        'rel_tenant_id': tenancy_rec.tenant_id.id if tenancy_rec.tenant_id else False,
                     })
 
             tenancy_rec.write({'rent_entry_chck': True})

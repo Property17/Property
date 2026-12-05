@@ -96,7 +96,7 @@
                                 <group name="accounting_entries" string="Accounting Entries" groups="account.group_account_manager">
                                     <field name="property_account_receivable_id"/>
                                     <field name="property_account_payable_id"/>
-                                    <field name="tenancy_insurance_id" domain="[('account_type', '=', 'liability_current')]" required="1"/>
+                                    <!-- Insurance Account moved to Property/Unit -->
                                 </group>
                             </group>
                         </page>

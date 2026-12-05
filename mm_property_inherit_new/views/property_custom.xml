@@ -51,17 +51,26 @@
                 <field name="plan_id"
                          string="Analytic Plan"
                          invisible="is_unit"
-                         placeholder="Auto-created from Property name"/>
-                <field name="plan_id"
-                         string="Parent Analytic Plan"
-                         invisible="not is_unit"
-                         readonly="1"/>
+                         required="not is_unit"
+                         placeholder="Analytic Plan for this Property"/>
                 <field name="analytic_account_id"
-                         string="Unit Analytic Account"
+                         string="Analytic Account"
                          invisible="not is_unit"
-                         readonly="1"
-                         placeholder="Auto-created under parent plan"/>
-                <field name="service_account_id" />
+                         required="is_unit"
+                         domain="[('plan_id', '=', plan_id)]"
+                         placeholder="Unit Analytic Account under Property plan"/>
+                <field name="receivable_account_id"
+                         string="Account Receivable"
+                         domain="[('account_type', '=', 'asset_receivable')]"
+                         placeholder="Account Receivable"/>
+                <field name="insurance_account_id"
+                         string="Insurance Account"
+                         domain="[('account_type', '=', 'liability_current')]"
+                         placeholder="Insurance Account"/>
+                <field name="receivable_insurance_id"
+                         string="Receivable Insurance"
+                         domain="[('account_type', '=', 'asset_receivable')]"
+                         placeholder="Receivable for insurance invoice"/>
             </xpath>
             <xpath expr="//field[@name='no_of_towers']" position="after">
                 <field name="serial_number" />
@@ -84,7 +93,7 @@
     </record>
     <record id="account_analytic_account_search_inherit_view_new" model="ir.ui.view">
         <field name="name">account.analytic.account.search.inherit</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_search_view"/>
         <field name="arch" type="xml">
 
@@ -201,7 +210,7 @@
 
     <record id="account_analytic_tree_inherit_view_new" model="ir.ui.view">
         <field name="name">account.analytic.account.tree.inherit</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_tree" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='tenant_id']" position="before">
@@ -266,26 +275,17 @@
 
     <record id="account_analytic_form_inherit_view_new" model="ir.ui.view">
         <field name="name">account.analytic.account.form.inherit</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='tenant_id']" position="before">
-                <field name="property_manager_id"
-                    domain="[('is_manager', '=', True),('company_id', '=', company_id)]"
-                    placeholder="Property Manager" required="1"/>
+            <xpath expr="//field[@name='property_manager_id']" position="attributes">
+                <attribute name="domain">[('is_manager', '=', True),('company_id', '=', company_id)]</attribute>
+            </xpath>
+            <xpath expr="//group[@name='tenancy_info']" position="inside">
                 <field name="run_comp" invisible="1"/>
             </xpath>
-            <xpath expr="//field[@name='property_id']" position="attributes">
-                <attribute name="domain">[('id', 'in', property_ids_domain), ('is_unit', '=', False)]</attribute>
-                <attribute name="placeholder">Property (Plan)</attribute>
-            </xpath>
-            <xpath expr="//field[@name='plan_id']" position="after">
-                <field name="unit_id"
-                        placeholder="Unit"
-                        required="not multi_prop"
-                        readonly="state != 'draft' and multi_prop"
-                        domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id), ('property_state', '=', 'draft')]"
-                        context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
+            <xpath expr="//group[@name='contract_info']" position="inside">
+                <field name="show_renew_button" invisible="1"/>
             </xpath>
             <xpath expr="//page/field[@name='rent_schedule_ids']//field[@name='is_readonly']" position="after">
                 <field name="is_blocked" column_invisible="1"/>
@@ -312,11 +312,6 @@
                     <field name="legal_date"/>
                     <field name="legal_attachment" widget="many2many_binary"/>
                 </group>
-            </xpath>
-            <xpath expr="//field[@name='rent_type_id']" position="after">
-                <field name="activity_type_name"/>
-                <field name="close_date"/>
-                <field name="show_renew_button" invisible="1"/>
             </xpath>
 
             <xpath expr="//header/button[@name='button_set_to_renew']" position="replace">

@@ -177,7 +177,7 @@ class CrmMakeContract(models.TransientModel):
                     'is_property': True,
                     'rent': case.property_id.ground_rent,
                 }
-                new_id = self.env['account.analytic.account'].create(vals)
+                new_id = self.env['property.tenancy'].create(vals)
 
                 case.write({
                     'description': 'account.analytic.account,%s' % new_id})
@@ -193,7 +193,7 @@ class CrmMakeContract(models.TransientModel):
             value = {
                 'domain': str([('id', 'in', new_ids)]),
                 'view_mode': 'list,form',
-                'res_model': 'account.analytic.account',
+                'res_model': 'property.tenancy',
                 'view_id': view_id,
                 'type': 'ir.actions.act_window',
                 'name': _('Contract'),

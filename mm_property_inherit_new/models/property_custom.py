@@ -22,12 +22,12 @@ class AccountMoveInheritNew(models.Model):
     paid_date = fields.Date()
     mm_journal_id = fields.Many2one('account.journal')
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy',
         help='Tenancy Name.', required=0)
     property_manager_id = fields.Many2one('res.partner', string='Property Manager', related='tenancy_id.property_manager_id', store=True)
     property_id = fields.Many2one('account.asset', string='Property', related='tenancy_id.property_id', store=True)
-    # analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account', related='tenancy_id.analytic_account_id', store=True)
+    # analytic_account_id = fields.Many2one('property.tenancy', 'Analytic Account', related='tenancy_id.analytic_account_id', store=True)
     cheque_detail = fields.Char(string='Cheque Detail',)
     rent_residual = fields.Monetary(string='Pending Amount', currency_field='currency_id',)
     note = fields.Text(string='Notes')
@@ -366,13 +366,12 @@ class AccountPaymentInhNew(models.Model):
     
     
     def _get_deposit_insurance_account(self, tenancy=None):
-        """Insurance account from the tenant record, then the partner."""
+        """Deposit insurance liability: Property/Unit only."""
         self.ensure_one()
         tenancy = tenancy or self.tenancy_id
-        return (
-            tenancy.tenant_id.tenancy_insurance_id
-            or self.partner_id.tenancy_insurance_id
-        )
+        if tenancy:
+            return tenancy._get_property_insurance_account()
+        return self.env['account.account']
 
     @api.depends(
         'journal_id', 'partner_id', 'partner_type',
@@ -688,6 +687,7 @@ class TenancyRentScheduleNew(models.Model):
                 else:
                     line.with_context(**line_ctx).tenancy_id = False
 
+            invoice_id._property_apply_tenancy_receivable_account()
             invoice_id._property_unlink_zero_receivable_lines()
             rec.write({'invoice_id': invoice_id.id, 'has_created': True, 'is_created': True})
         inv_form_id = self.env.ref('account.view_move_form').id
@@ -709,7 +709,7 @@ class TenancyCloseWizard(models.TransientModel):
     _description = 'Tenancy Close Wizard'
 
     tenancy_id = fields.Many2one(
-        'account.analytic.account',
+        'property.tenancy',
         string='Tenancy',
         required=True,
         readonly=True,
@@ -774,13 +774,9 @@ class TenancyCloseWizard(models.TransientModel):
  
 
 class AccountAnalyticAccountNew(models.Model):
-    _inherit = "account.analytic.account"
+    _inherit = "property.tenancy"
 
     legal_type_id = fields.Many2one('legal.type', string='Legal Type', )
-    # activity_type_lo_id = fields.Many2one('activity.type', string='Activity Type', )
-    activity_type_name = fields.Text(string='Activity Type')
-    property_manager_id = fields.Many2one(comodel_name='res.partner', string='Property Manager')
-    close_date = fields.Date(string='Close Date')
     legal = fields.Boolean(string='Legal', )
     legal_case = fields.Boolean(string='Legal Case', )
     legal_date = fields.Date(string='Legal Date')
@@ -788,15 +784,6 @@ class AccountAnalyticAccountNew(models.Model):
                                         string="Legal Attachment")
     property_ids = fields.Many2many('account.asset', 'property_ids0', 'property_ids00', 'property_ids000',
                                     string='Units')
-    unit_id = fields.Many2one(
-        comodel_name='account.asset',
-        string='Unit',
-        copy=False,
-        domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id)]",
-        help='Unit under the Property plan. Replaces the old Analytic Distribution.',
-        context={'list_view_ref': 'property_management.property_view_asset_tree',
-                 'form_view_ref': 'property_management.property_asset_form'},
-    )
 
     contract_count = fields.Integer(compute='get_mm_contract_count')
     # Keep translate=True like core analytic account; omitting it breaks EN/AR on create.
@@ -1187,7 +1174,7 @@ class AccountAnalyticAccountNew(models.Model):
         return amount_to_text_arabic(amount, self.company_id.currency_id.name)
 
     def _cron_run_action(self):
-        analytic = self.env['account.analytic.account'].sudo().search([('state', '=', 'open')])
+        analytic = self.env['property.tenancy'].sudo().search([('state', '=', 'open')])
         for rec in analytic:
             for line in rec.rent_schedule_ids:
                 if not line.is_created:
@@ -1236,7 +1223,7 @@ class AccountAnalyticAccountNew(models.Model):
 
     def _cron_old_invoice_run_action(self):
         active_id = self._context.get('active_ids') or self._context.get('active_id')
-        analytic = self.env['account.analytic.account'].sudo().search([('state', '=', 'open'), ('id', '=', active_id)])
+        analytic = self.env['property.tenancy'].sudo().search([('state', '=', 'open'), ('id', '=', active_id)])
         for rec in analytic:
             for line in rec.rent_schedule_ids:
                 if not line.is_created:

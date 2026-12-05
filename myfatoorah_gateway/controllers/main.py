@@ -518,7 +518,7 @@ class MyfatoorahController(http.Controller):
             if tid:
                 tenancy_id = tid
         if tenancy_id:
-            tenancy = env['account.analytic.account'].sudo().browse(int(tenancy_id))
+            tenancy = env['property.tenancy'].sudo().browse(int(tenancy_id))
             if tenancy.exists():
                 invoices = self._mf_tenancy_payable_invoices(tenancy, params)
                 if invoices:
@@ -561,7 +561,7 @@ class MyfatoorahController(http.Controller):
             # 2. Tenancy id (property_payment_link - tenancy payment)
             elif params.get('tenancy_id') or self._get_tenancy_id_from_request():
                 tenancy_id = params.get('tenancy_id') or self._get_tenancy_id_from_request()
-                tenancy = request.env['account.analytic.account'].sudo().search([
+                tenancy = request.env['property.tenancy'].sudo().search([
                     ('id', '=', int(tenancy_id))
                 ], limit=1)
                 if tenancy:

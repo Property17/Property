@@ -2,7 +2,7 @@
 <odoo>
     <record id="property_tenancy_penalty_view_inherit" model="ir.ui.view">
         <field name="name">property.tenancy.penalty.view.inherit</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='contract_info']" position="after">

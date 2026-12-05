@@ -292,7 +292,7 @@ class PropertyUtility(models.Model):
         comodel_name='account.asset',
         string='Property')
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy')
     contact_id = fields.Many2one(
         comodel_name='tenant.partner',

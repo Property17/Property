@@ -5,7 +5,7 @@ from dateutil.relativedelta import relativedelta
 
 
 class AccountAnalyticAccount(models.Model):
-    _inherit = "account.analytic.account"
+    _inherit = "property.tenancy"
 
     penalty = fields.Float(
         string='Penalty (%)')

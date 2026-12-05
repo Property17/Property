@@ -78,7 +78,7 @@ class TenancyRentSchedule(models.Model):
         string='Property',
         help='Property Name.')
     tenancy_id = fields.Many2one(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         string='Tenancy',
         domain="[('is_property', '=', True)]",
         help='Tenancy Name.', required=True)
@@ -154,6 +154,7 @@ class TenancyRentSchedule(models.Model):
             invoice_id = inv_obj.with_context(
                 property_rent_schedule_invoice=True,
             ).create(inv_values)
+            invoice_id._property_apply_tenancy_receivable_account()
             invoice_id._property_unlink_zero_receivable_lines()
             rec.write({'invoice_id': invoice_id.id, 'has_created': True})
             inv_form_id = self.env.ref('account.view_move_form').id

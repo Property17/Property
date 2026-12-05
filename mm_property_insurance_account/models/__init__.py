@@ -1,0 +1,4 @@
+from . import account_asset
+from . import account_analytic_account
+from . import account_payment
+from . import account_move_line

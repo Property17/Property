@@ -4,15 +4,10 @@
     <!-- inherited property form view -->
     <record id="inherited_view_analytic_form_id" model="ir.ui.view">
         <field name="name">inherited.view.analytic.form</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
-            <field name="multi_prop" position="attributes">
-                <attribute name="invisible">False</attribute>
-            </field>
-            <field name="multi_prop" position="after">
-                <field name="multi_properitis" readonly="0"/>
-            </field>
+            <!-- multi_prop / Properties name already on Property Information group -->
             <xpath expr="//page[@name='rent_schedule']" position="before">
                 <page name="multi_property" string="Properties" invisible="not multi_prop">
                     <field name="prop_ids" required="multi_prop">
@@ -48,7 +43,7 @@
 
     <record id="view_account_analytic_account_inherit_rent" model="ir.ui.view">
         <field name="name">view.account.analytic.account.prop.inherit</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='property_id']" position="after">
@@ -59,7 +54,7 @@
 
     <record id="account_analytic_account_search_inherit1_view_new" model="ir.ui.view">
         <field name="name">account.analytic.account.search.inherit1</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_search_view"/>
         <field name="arch" type="xml">
             <xpath expr="//group" position="inside">

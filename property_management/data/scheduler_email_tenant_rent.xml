@@ -22,13 +22,13 @@
             <field name="name">Property States Changed</field>
             <field name="interval_number">10</field>
             <field name="interval_type">minutes</field>
-<field name="model_id" ref="model_account_analytic_account"/>
+<field name="model_id" ref="model_property_tenancy"/>
             <field name="code">model.cron_property_states_changed()</field>
         </record> -->
 
 		<record id="ir_cron_property_states_changed" model="ir.cron">
 			<field name="name">Property States Changed</field>
-			<field name="model_id" ref="model_account_analytic_account" />
+			<field name="model_id" ref="model_property_tenancy" />
 			<field name="state">code</field>
 			<field name="code">model.cron_property_states_changed()</field>
 			<field name="interval_type">hours</field>

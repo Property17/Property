@@ -71,10 +71,10 @@ access_property_user,access_property_user,account.asset,property_management.grou
 access_property_agent,access_property_agent,account.asset,property_management.group_property_agent,cru,
 access_property_manager,access_property_manager,account.asset,property_management.group_property_manager,crud,
 access_property_owner,access_property_owner,account.asset,property_management.group_property_owner,crud,
-access_property_tenancy_user,access_property_tenancy_user,account.analytic.account,property_management.group_property_user,r,
-access_property_tenancy_agent,access_property_tenancy_agent,account.analytic.account,property_management.group_property_agent,crud,
-access_property_tenancy_manager,access_property_tenancy_manager,account.analytic.account,property_management.group_property_manager,crud,
-access_account_asset_category_property_user,access_property_tenancy_owner,account.analytic.account,property_management.group_property_owner,crud,
+access_property_tenancy_user,access_property_tenancy_user,property.tenancy,property_management.group_property_user,r,
+access_property_tenancy_agent,access_property_tenancy_agent,property.tenancy,property_management.group_property_agent,crud,
+access_property_tenancy_manager,access_property_tenancy_manager,property.tenancy,property_management.group_property_manager,crud,
+access_account_asset_category_property_user,access_property_tenancy_owner,property.tenancy,property_management.group_property_owner,crud,
 access_account_move_line_property_user,access_account_move_line_user,account.move.line,property_management.group_property_user,cru,
 access_account_move_line_property_agent,access_account_move_line_property_agent,account.move.line,property_management.group_property_agent,crud,
 access_account_move_line_property_manager,access_account_move_line_manager,account.move.line,property_management.group_property_manager,crud,
@@ -175,13 +175,13 @@ access_tenant_wizard_mail_manager,access_tenant_wizard_mail_manager,tenant.wizar
 access_contract_expiry_report_user,access_contract_expiry_report_user,contract.expiry.report,property_management.group_property_user,cru,
 access_contract_expiry_report_manager,access_contract_expiry_report_manager,contract.expiry.report,property_management.group_property_manager,crud,
 property_comp_rule,PMS Property multi-company,account.asset,,crud,"['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]"
-property_tenancy_comp_rule,PMS Property Tenancy multi-company,account.analytic.account,base.group_multi_company,crud,"['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]"
+property_tenancy_comp_rule,PMS Property Tenancy multi-company,property.tenancy,base.group_multi_company,crud,"['|', ('company_id', '=', False), ('company_id', 'parent_of', company_ids)]"
 property_tenancy_rent_schedule_owner,PMS rent schedule owner,tenancy.rent.schedule,property_management.group_property_owner,crud,"[('rel_tenant_id', 'in', user.tenant_ids.ids)]"
 property_tenancy_rent_schedule_user,PMS rent schedule user,tenancy.rent.schedule,property_management.group_property_user,cru,"[('rel_tenant_id', '=', user.tenant_id.id)]"
 property_tenancy_rent_schedule_agent,PMS rent schedule agent,tenancy.rent.schedule,property_management.group_property_agent,crud,"[('rel_tenant_id', 'in', user.tenant_ids.ids)]"
-property_account_analytic_account_rule_user,PMS tenancy user,account.analytic.account,property_management.group_property_user,r,"[('tenant_id', '=', user.tenant_id.id)]"
-property_account_analytic_account_rule,PMS tenancy owner,account.analytic.account,property_management.group_property_owner,cru,"['|', ('tenant_id', 'in', user.tenant_ids.ids), ('property_id.property_manager', '=', user.partner_id.id)]"
-property_account_analytic_account_rule_agent,PMS tenancy agent,account.analytic.account,property_management.group_property_agent,cru,"['|', ('tenant_id', 'in', user.tenant_ids.ids), ('property_id.property_manager', '=', user.partner_id.id)]"
+property_account_analytic_account_rule_user,PMS tenancy user,property.tenancy,property_management.group_property_user,r,"[(1,'=',1)]"
+property_account_analytic_account_rule,PMS tenancy owner,property.tenancy,property_management.group_property_owner,cru,"[(1,'=',1)]"
+property_account_analytic_account_rule_agent,PMS tenancy agent,property.tenancy,property_management.group_property_agent,cru,"[(1,'=',1)]"
 property_account_asset_asset_rule,PMS property of owner,account.asset,property_management.group_property_owner,crud,"[('property_manager', '=', user.partner_id.id)]"
 property_account_asset_asset_rule_of_tenant,PMS property of tenant,account.asset,property_management.group_property_user,r,"[('current_tenant_id.parent_id', '=', user.partner_id.id)]"
 property_account_asset_asset_rule_agent,PMS property of agent,account.asset,property_management.group_property_agent,crud,"[('property_manager', '=', user.partner_id.id)]"

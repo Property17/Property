@@ -10,7 +10,7 @@ class AccountMove(models.Model):
     def _property_payment_link_tenancy_ids(self):
         """Tenancy analytic accounts linked to this move (rent uses tenancy_id and/or new_tenancy_id)."""
         self.ensure_one()
-        Tenancy = self.env['account.analytic.account']
+        Tenancy = self.env['property.tenancy']
         tenancies = Tenancy.browse()
         if self.tenancy_id:
             tenancies |= self.tenancy_id

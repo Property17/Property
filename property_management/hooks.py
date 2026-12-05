@@ -29,14 +29,26 @@ def fix_analytic_multi_company_rule(env):
     if not group_multi:
         return
     rule_sudo = rule.sudo()
-    rule_sudo.write({
-        'groups': [(6, 0, group_multi.ids)],
-        'domain_force': ANALYTIC_COMP_RULE_DOMAIN,
-    })
-    env.registry.clear_cache()
+    vals = {}
+    # Odoo 20: record rules / access models differ; write only fields that exist.
+    if 'groups' in rule_sudo._fields:
+        vals['groups'] = [(6, 0, group_multi.ids)]
+    if 'group_id' in rule_sudo._fields and not rule_sudo.group_id:
+        vals['group_id'] = group_multi.id
+    if 'domain_force' in rule_sudo._fields:
+        vals['domain_force'] = ANALYTIC_COMP_RULE_DOMAIN
+    elif 'domain' in rule_sudo._fields:
+        vals['domain'] = ANALYTIC_COMP_RULE_DOMAIN
+    if vals:
+        rule_sudo.write(vals)
+    # Odoo 20: registry.clear_cache() was removed → transaction.invalidate_ormcache()
+    env.invalidate_all()
+    env.transaction.invalidate_ormcache()
     _logger.info(
-        'property_management: patched ir.rule %s (Analytic multi company): non-global + domain',
+        'property_management: patched %s %s (Analytic multi company): %s',
+        rule_sudo._name,
         rule_sudo.id,
+        list(vals),
     )
 
 

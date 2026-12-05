@@ -306,7 +306,7 @@ class NetBalanceTenantsReport(models.AbstractModel):
         to_date_str = data['form'].get('to_date')
         
 
-        records = self.env['account.analytic.account'].search(domains)
+        records = self.env['property.tenancy'].search(domains)
         records = sorted(records, key=lambda r: (r.property_id.id or 0))
 
         if not records:

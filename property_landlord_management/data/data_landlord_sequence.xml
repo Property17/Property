@@ -2,7 +2,7 @@
     <data noupdate="1">
 
         <record id="seq_tenancy_rent" model="ir.sequence">
-            <field name="name">account.analytic.account</field>
+            <field name="name">property.tenancy</field>
             <field name="code">landlord.rent</field>
             <field name="prefix">LL/</field>
             <field name="padding">5</field>

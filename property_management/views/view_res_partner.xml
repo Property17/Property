@@ -18,19 +18,7 @@
         </field>
     </record>
 
-    <!-- Accounting page lives in account.view_partner_property_form -->
-    <record id="inherited_view_partner_form_tenancy_insurance" model="ir.ui.view">
-        <field name="name">inherited.view.partner.form.tenancy.insurance</field>
-        <field name="model">res.partner</field>
-        <field name="inherit_id" ref="account.view_partner_property_form"/>
-        <field name="arch" type="xml">
-            <xpath expr="//page[@name='accounting']//field[@name='property_account_payable_id']" position="after">
-                <field name="tenancy_insurance_id"
-                    domain="[('account_type', '=', 'liability_current')]"
-                    readonly="1"/>
-            </xpath>
-        </field>
-    </record>
+    <!-- Insurance Account removed from Partner; configure on Property/Unit instead. -->
 
     <!-- Inherited res.users form: tenant links -->
     <record id="inherited_view_user_form_id" model="ir.ui.view">

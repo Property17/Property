@@ -28,7 +28,7 @@ class PropertyPaymentLink(models.Model):
     _order = 'id desc'
 
     name = fields.Char(compute='_compute_name', string="Name", store=True, readonly=True)
-    tenancy_id = fields.Many2one('account.analytic.account', string="Tenancy", required=True, tracking=True)
+    tenancy_id = fields.Many2one('property.tenancy', string="Tenancy", required=True, tracking=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True)
     
     # Related fields: store=True so search filters / list group-by work on this model.
@@ -491,7 +491,7 @@ class PropertyPaymentLink(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': 'Tenancy',
-            'res_model': 'account.analytic.account',
+            'res_model': 'property.tenancy',
             'res_id': self.tenancy_id.id,
             'view_mode': 'form',
             'view_id': self.env.ref('property_management.property_analytic_view_form').id,
@@ -500,7 +500,7 @@ class PropertyPaymentLink(models.Model):
 
 
 class AccountMove(models.Model):
-    _inherit = 'account.analytic.account'
+    _inherit = 'property.tenancy'
 
     is_blocked = fields.Boolean('Block', tracking=True)
     flexible_payment = fields.Boolean('Flexible Payment', tracking=True)

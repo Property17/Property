@@ -11,7 +11,7 @@ class TenancyDetailProperty(models.AbstractModel):
 
     def get_details(self, start_date, end_date, property_id):
         data_1 = []
-        tenancy_obj = self.env["account.analytic.account"]
+        tenancy_obj = self.env["property.tenancy"]
         tenancy_ids = tenancy_obj.search([
             ('property_id', '=', property_id[0]),
             ('date_start', '>=', start_date),

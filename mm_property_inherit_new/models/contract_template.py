@@ -9,5 +9,5 @@ class ContractTemplateNew(models.Model):
     _description = "Contract Template"
 
     name = fields.Char(string='Name')
-    tenancy_id = fields.Many2one('account.analytic.account', 'Tenancy')
+    tenancy_id = fields.Many2one('property.tenancy', 'Tenancy')
     temp = fields.Html(string='Temp')

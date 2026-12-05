@@ -32,9 +32,9 @@ class AccountMoveLine(models.Model):
             if display_type in ('line_section', 'line_note', 'payment_term'):
                 continue
             vals.pop('tenancy_id', None)
-            partner = move.partner_id
-            if partner and partner.tenancy_insurance_id and not vals.get('account_id'):
-                vals['account_id'] = partner.tenancy_insurance_id.id
+            insurance = self._mm_resolve_deposit_insurance_account(move)
+            if insurance and not vals.get('account_id'):
+                vals['account_id'] = insurance.id
         lines = super().create(vals_list)
         lines._mm_apply_payment_tenancy()
         lines._mm_apply_deposit_receive_invoice_lines()
@@ -48,6 +48,21 @@ class AccountMoveLine(models.Model):
             self.with_context(mm_skip_deposit_line_sync=True)._mm_apply_deposit_receive_invoice_lines()
         return res
 
+    def _mm_resolve_deposit_insurance_account(self, move):
+        """Insurance liability from Property/Unit only (for deposit invoice product lines)."""
+        tenancy = move.tenancy_id or getattr(move, 'new_tenancy_id', False)
+        if tenancy:
+            account = tenancy._get_property_insurance_account()
+            if account:
+                return account
+        asset = move.property_id
+        if asset:
+            if asset.insurance_account_id:
+                return asset.insurance_account_id
+            if asset.parent_property_id and asset.parent_property_id.insurance_account_id:
+                return asset.parent_property_id.insurance_account_id
+        return self.env['account.account']
+
     def _mm_deposit_receive_product_line(self, line):
         """Only invoice product lines get the insurance account (not receivable/payable terms)."""
         if line.display_type in ('line_section', 'line_note', 'payment_term'):
@@ -57,17 +72,17 @@ class AccountMoveLine(models.Model):
         return True
 
     def _mm_apply_deposit_receive_invoice_lines(self):
-        """Deposit receive invoice: insurance account on product line only; no tenancy on lines."""
+        """Deposit receive invoice: Property/Unit insurance first, then tenant; no tenancy on lines."""
         for line in self:
             move = line.move_id
             if not self._mm_is_deposit_receive_customer_invoice(move):
                 continue
             if not self._mm_deposit_receive_product_line(line):
                 continue
-            partner = move.partner_id
             updates = {}
-            if partner and partner.tenancy_insurance_id:
-                updates['account_id'] = partner.tenancy_insurance_id.id
+            insurance = self._mm_resolve_deposit_insurance_account(move)
+            if insurance:
+                updates['account_id'] = insurance.id
             if line.tenancy_id:
                 updates['tenancy_id'] = False
             if updates:

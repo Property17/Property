@@ -39,7 +39,7 @@ class TenancyTenantReport(models.TransientModel):
         """
         wiz_form_id = self.env.ref(
             'property_management.view_analytic_gantt').id
-        analytic_obj = self.env["account.analytic.account"]
+        analytic_obj = self.env["property.tenancy"]
         for data_rec in self:
             data = data_rec.read([])[0]
             tenancy_ids = analytic_obj.search(
@@ -49,7 +49,7 @@ class TenancyTenantReport(models.TransientModel):
             return {
                 'view_id': wiz_form_id,
                 'view_mode': 'gantt',
-                'res_model': 'account.analytic.account',
+                'res_model': 'property.tenancy',
                 'type': 'ir.actions.act_window',
                 'target': 'current',
                 'context': self._context,
@@ -63,7 +63,7 @@ class TenancyTenantReport(models.TransientModel):
         """
         wiz_form_id = self.env.ref(
             'property_management.property_analytic_report_view_tree').id
-        analytic_obj = self.env['account.analytic.account']
+        analytic_obj = self.env['property.tenancy']
         for data_rec in self:
             data = data_rec.read([])[0]
             tenancy_ids = analytic_obj.search(
@@ -73,7 +73,7 @@ class TenancyTenantReport(models.TransientModel):
             return {'name': _('Tenancy Report By Tenant'),
                     'view_id': wiz_form_id,
                     'view_mode': 'list',
-                    'res_model': 'account.analytic.account',
+                    'res_model': 'property.tenancy',
                     'type': 'ir.actions.act_window',
                     'target': 'current',
                     'context': self._context,

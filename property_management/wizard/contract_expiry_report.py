@@ -33,7 +33,7 @@ class ContractExpiryReport(models.TransientModel):
         This method is used to open record in list view between selected dates
         @param self : object pointer
         """
-        analytic_obj = self.env["account.analytic.account"]
+        analytic_obj = self.env["property.tenancy"]
         wiz_form_id = self.env.ref(
             'property_management.property_analytic_report_view_tree').id
         for data1 in self:
@@ -45,7 +45,7 @@ class ContractExpiryReport(models.TransientModel):
         return {'name': _('Tenancy Contract Expiry'),
                 'view_mode': 'list',
                 'view_id': wiz_form_id,
-                'res_model': 'account.analytic.account',
+                'res_model': 'property.tenancy',
                 'type': 'ir.actions.act_window',
                 'target': 'current',
                 'domain': [('id', 'in', tenancy_ids.ids)],

@@ -19,7 +19,7 @@ class LegalCaseRequest(models.Model):
     request_type_id = fields.Many2one('request.type', tracking=True,  string="Request Type")
     lawyer_office_id = fields.Many2one('lawyer.office', tracking=True,  string="Lawyer Office")
     request_date = fields.Date(string="Request Date", tracking=True, default=lambda self: date.today())
-    tenancy_id = fields.Many2one('account.analytic.account', tracking=True,  string="Tenancy")
+    tenancy_id = fields.Many2one('property.tenancy', tracking=True,  string="Tenancy")
     property_id = fields.Many2one('account.asset', string="Property")
     properties = fields.Text(related='tenancy_id.multi_properitis', tracking=True,  string='Property')
     tenant_id = fields.Many2one('tenant.partner', related='tenancy_id.tenant_id', string='Tenant')

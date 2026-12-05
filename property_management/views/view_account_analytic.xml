@@ -3,7 +3,7 @@
     <!--Property Tenancy Tree View -->
     <record id="property_analytic_view_tree" model="ir.ui.view">
         <field name="name">property.analytic.view.tree</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <list string="Tenancy Details">
                 <field name="ten_date" />
@@ -24,7 +24,7 @@
 
     <record id="property_analytic_report_view_tree" model="ir.ui.view">
         <field name="name">property.analytic.report.view.tree</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <list string="Tenancy Details" create="false">
                 <field name="ten_date" />
@@ -48,7 +48,7 @@
     <!--Property Tenancy Form View -->
     <record id="property_analytic_view_form" model="ir.ui.view">
         <field name="name">property.analytic.view.form</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <form string="Tenancy Details">
                 <header>
@@ -170,27 +170,44 @@
                     </div>
                     <group>
                         <group string="Property Information" name="property_info">
-                            <field name="tenant_id" placeholder="Tenant Name" required="1" readonly="state != 'draft'" context="{'default_tenant': True}"/>
-                            <field name="property_id" domain="[('id', 'in', property_ids_domain)]" placeholder="Property Name" readonly="state != 'draft' and multi_prop" required="not multi_prop" context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
-                            <field name="plan_id"/>
-                            <field name="manager_id"/>
+                            <field name="property_manager_id"
+                                     domain="[('is_manager', '=', True)]"
+                                     placeholder="Property Manager"
+                                     required="1"/>
+                            <field name="manager_id" string="Account Manager"/>
+                            <field name="property_id"
+                                     string="Parent Property"
+                                     domain="[('id', 'in', property_ids_domain), ('is_unit', '=', False)]"
+                                     placeholder="Parent Property"
+                                     readonly="state != 'draft' and multi_prop"
+                                     required="not multi_prop"
+                                     context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
+                            <field name="unit_id"
+                                     string="Property"
+                                     placeholder="Unit / Property"
+                                     required="not multi_prop"
+                                     readonly="state != 'draft' and multi_prop"
+                                     domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id), ('property_state', '=', 'draft')]"
+                                     context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
+                            <field name="multi_prop"/>
+                            <field name="multi_properitis" string="Properties name" readonly="0"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
                             <field name="property_ids_domain" invisible="1"/>
-                            <field name="multi_prop" invisible="1"/>
+                            <field name="plan_id" invisible="1"/>
                             <field name="is_property" invisible="1"/>
                             <field name="tenancy_cancelled" invisible="1"/>
                             <field name="invoice_id" invisible="1"/>
                         </group>
                         <group string="Tenancy Information" name="tenancy_info">
+                            <field name="tenant_id" placeholder="Tenant Name" required="1" readonly="state != 'draft'" context="{'default_tenant': True}"/>
                             <field name="rent" force_save="1" readonly="state != 'draft'"/>
-                            <field name="ten_date" required="1"/>
                             <field name="deposit" string="Amount Deposit" readonly="deposit_received"/>
+                            <field name="amount_return" string="Amount Deposit Returned" readonly="1"/>
                             <field name="deposit_received" readonly="1"/>
-                            <field name="amount_return" readonly="1"/>
                             <field name="deposit_return"/>
                             <field name="contact_id"/>
-                            <field name="main_cost" invisible="1"/>
+                            <field name="main_cost" string="Maintenance Cost"/>
                             <field name="acc_pay_dep_rec_id" invisible="1"/>
                             <field name="acc_inv_dep_rec_id" invisible="1"/>
                             <field name="acc_pay_dep_ret_id" invisible="1"/>
@@ -199,14 +216,21 @@
                     </group>
                     <group>
                         <group string="Contract Information" name="contract_info">
+                            <field name="ten_date" string="Date" required="1"/>
+                            <field name="rent_type_id" required="duration_unit != 'days'" invisible="duration_unit == 'days'"/>
                             <field name="date_start" required="1" readonly="state != 'draft'"/>
-                            <field name="duration" required="1" readonly="state != 'draft'"/>
-                            <field name="date" placeholder="End Date" required="1" readonly="state != 'draft'"/>
-                            <field name="rent_type_id" required="1"/>
+                            <label for="duration" string="Duration"/>
+                            <div class="o_row">
+                                <field name="duration" required="1" readonly="state != 'draft'" class="oe_inline"/>
+                                <field name="duration_unit" required="1" readonly="state != 'draft'" class="oe_inline"/>
+                            </div>
+                            <field name="date" string="Expiration Date" placeholder="End Date" readonly="1"/>
+                            <field name="close_date"/>
                             <field name="schedule_start_from" widget="radio"/>
                             <field name="chosen_date" invisible="schedule_start_from != 'chosen_date'"/>
+                            <field name="activity_type_name"/>
                             <field name="total_rent"/>
-                            <field name="contract_attachment"/>
+                            <field name="contract_attachment" string="Tenancy Contract"/>
                         </group>
                     </group>
                     <notebook>
@@ -309,7 +333,7 @@
     <!-- KANBAN VIEWS -->
     <record id="analytic_kanban_view" model="ir.ui.view">
         <field name="name">Account Analytic Account Kanban</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile" group_create="0">
                 <field name="name" string="Tenancy Name "/>
@@ -343,7 +367,7 @@
     <!--Property Tenancy Search View -->
     <record id="property_analytic_search_view" model="ir.ui.view">
         <field name="name">property.analytic.search.view</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <search string="Property Tenancy">
                 <field name="name" string="Tenancy Name"/>
@@ -371,7 +395,7 @@
     <!--Property Tenancy gantt View -->
     <record id="view_analytic_gantt" model="ir.ui.view">
         <field name="name">view.analytic.gantt</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <gantt date_start="date_start"  date_stop="date" default_group_by="property_id"></gantt>
         </field>
@@ -380,7 +404,7 @@
     <!--Action For Property Tenancy -->
     <record model="ir.actions.act_window" id="action_property_analytic_view">
         <field name="name">Tenant Tenancy</field>
-        <field name="res_model">account.analytic.account</field>
+        <field name="res_model">property.tenancy</field>
         <field name="view_mode">kanban,list,form,gantt</field>
         <field name="domain">[('resident_type','=','tenant_tenancy')]</field>
         <field name="context">{'default_is_property': True, 'default_resident_type': 'tenant_tenancy'}</field>

@@ -14,7 +14,7 @@ class TenantPartner(models.Model):
     id_attachment = fields.Binary(
         string='Identity Proof')
     tenancy_ids = fields.One2many(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         inverse_name='tenant_id',
         string='Tenancy Details',
         help='Tenancy Details')
@@ -100,7 +100,7 @@ class TenantPartner(models.Model):
 
     def unlink(self):
         Users = self.env['res.users']
-        running_tenant = self.env['account.analytic.account'].search(
+        running_tenant = self.env['property.tenancy'].search(
             [('tenant_id', 'in', self.ids)])
         if running_tenant:
             raise UserError(

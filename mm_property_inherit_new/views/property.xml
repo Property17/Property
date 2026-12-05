@@ -96,7 +96,7 @@
 
     <record id="view_tenancy_expiration_reminder_search" model="ir.ui.view">
         <field name="name">tenancy.expiration.reminder.search</field>
-        <field name="model">account.analytic.account</field>
+        <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
             <search string="Tenancy Expiration Reminder">
                 <!-- Search Fields -->
@@ -135,7 +135,7 @@
     <record id="action_tenancy_expiration_reminder" model="ir.actions.act_window">
         <field name="name">Tenancy Expiration Reminder</field>
         <field name="type">ir.actions.act_window</field>
-        <field name="res_model">account.analytic.account</field>
+        <field name="res_model">property.tenancy</field>
         <field name="view_mode">list,form</field>
         <!-- <field name="domain">
             ['|',

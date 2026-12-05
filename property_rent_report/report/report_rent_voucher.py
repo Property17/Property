@@ -38,10 +38,10 @@ class PaymentParser(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
-        payslips = self.env['account.analytic.account'].browse(docids)
+        payslips = self.env['property.tenancy'].browse(docids)
         docargs = {
             'doc_ids': docids,
-            'doc_model': 'account.analytic.account',
+            'doc_model': 'property.tenancy',
             'docs': payslips,
             'data': data,
             'get_amount': self.get_amount,

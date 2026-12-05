@@ -1281,7 +1281,7 @@
     </record>
 
     <!--Demonstration Data For Account Analytic Account (Tenancy)-->
-    <record id="property_tenancy_t0" model="account.analytic.account">
+    <record id="property_tenancy_t0" model="property.tenancy">
         <field name="date_start" eval="DateTime.now()"></field>
         <field name="date" eval="(DateTime.now() + relativedelta(months=6))"></field>
         <field name="rent_type_id" ref="rent_type1"></field>

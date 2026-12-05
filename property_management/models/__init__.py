@@ -2,6 +2,7 @@
 
 from . import res_partner
 from . import res_config_settings
+from . import account_analytic_unit
 from . import account_analytic_account
 from . import account_asset_asset
 from . import property

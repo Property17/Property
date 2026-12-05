@@ -11,7 +11,7 @@ class DiscountRent(models.Model):
     _order = "id desc"
 
     
-    tenancy_id = fields.Many2one('account.analytic.account', string='Tenancy')
+    tenancy_id = fields.Many2one('property.tenancy', string='Tenancy')
     tenancy_rent_id = fields.Many2one('tenancy.rent.schedule', string='Tenancy Rent')
     date = fields.Date(string='Date', default=fields.Date.today())
     description = fields.Char(string="Description")
@@ -119,7 +119,7 @@ class ServicesRent(models.Model):
     _order = "id desc"
     
     service_type_id = fields.Many2one('services.type', string='Type')
-    tenancy_id = fields.Many2one('account.analytic.account', string='Tenancy')
+    tenancy_id = fields.Many2one('property.tenancy', string='Tenancy')
     tenancy_rent_id = fields.Many2one('tenancy.rent.schedule', string='Tenancy Rent')
     date = fields.Date(string='Date', default=fields.Date.today())
     amount = fields.Float('Amount', store=True)
@@ -264,6 +264,7 @@ class ServicesRent(models.Model):
                 else:
                     line.with_context(**line_ctx).tenancy_id = False
 
+            invoice_id._property_apply_tenancy_receivable_account()
             invoice_id._property_unlink_zero_receivable_lines()
             rec.write({'move_id': invoice_id.id, 'is_created': True})
 
@@ -307,7 +308,7 @@ class ServicesSchedule(models.Model):
     _order = "id desc"
     
     service_type_id = fields.Many2one('services.type', string='Type')
-    tenancy_id = fields.Many2one('account.analytic.account', string='Tenancy')
+    tenancy_id = fields.Many2one('property.tenancy', string='Tenancy')
     tenancy_rent_id = fields.Many2one('tenancy.rent.schedule', string='Tenancy Rent')
     date = fields.Date(string='Date', default=fields.Date.today())
     amount = fields.Float('Amount', readonly=False, store=True)

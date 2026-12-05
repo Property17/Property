@@ -283,6 +283,24 @@ class AccountAssetAsset(models.Model):
         comodel_name='account.account',
         string='Expense Account',
         help='Expense Account of Property.')
+    insurance_account_id = fields.Many2one(
+        comodel_name='account.account',
+        string='Insurance Account',
+        domain="[('account_type', '=', 'liability_current')]",
+        help='Deposit / insurance liability account for this property or unit.',
+    )
+    receivable_account_id = fields.Many2one(
+        comodel_name='account.account',
+        string='Account Receivable',
+        domain="[('account_type', '=', 'asset_receivable')]",
+        help='General receivable for this property or unit. Tenancy uses Unit → Property → Tenant.',
+    )
+    receivable_insurance_id = fields.Many2one(
+        comodel_name='account.account',
+        string='Receivable Insurance',
+        domain="[('account_type', '=', 'asset_receivable')]",
+        help='Receivable account when deposit/insurance is handled via invoice.',
+    )
     parent_property_id = fields.Many2one(
         comodel_name='account.asset',
         string='Parent Property',
@@ -355,7 +373,7 @@ class AccountAssetAsset(models.Model):
         inverse_name='property_id',
         string='Insurance')
     tenancy_property_ids = fields.One2many(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         inverse_name='property_id',
         string='Tenancy Property')
     safety_certificate_ids = fields.One2many(
@@ -517,7 +535,7 @@ class AccountAssetAsset(models.Model):
                 raise ValidationError(_('Parent Property must be a Property, not a Unit.'))
 
     def create_tenancy(self):
-        analytic_account_obj = self.env['account.analytic.account']
+        analytic_account_obj = self.env['property.tenancy']
         for account_asset in self:
             if account_asset.is_unit and not account_asset.plan_id and account_asset.parent_property_id:
                 account_asset.plan_id = account_asset.parent_property_id.plan_id
@@ -534,7 +552,7 @@ class AccountAssetAsset(models.Model):
         return {
             'view_id': account_asset_form_id,
             'view_mode': 'form',
-            'res_model': 'account.analytic.account',
+            'res_model': 'property.tenancy',
             'res_id': account_asset_id.id,
             'type': 'ir.actions.act_window',
             'target': 'current',
@@ -557,6 +575,12 @@ class AccountAssetAsset(models.Model):
             self.state_id = parent.state_id.id or False
             self.zip = parent.zip or ''
             self.country_id = parent.country_id.id or False
+            if parent.insurance_account_id and not self.insurance_account_id:
+                self.insurance_account_id = parent.insurance_account_id
+            if parent.receivable_account_id and not self.receivable_account_id:
+                self.receivable_account_id = parent.receivable_account_id
+            if parent.receivable_insurance_id and not self.receivable_insurance_id:
+                self.receivable_insurance_id = parent.receivable_insurance_id
 
     @api.onchange('is_unit')
     def _onchange_is_unit(self):

@@ -7,7 +7,7 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     commission_line = fields.One2many(
-        comodel_name='account.analytic.account',
+        comodel_name='property.tenancy',
         inverse_name='agent',
         string='Commission')
     agent = fields.Boolean(

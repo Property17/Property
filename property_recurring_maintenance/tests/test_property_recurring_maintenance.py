@@ -24,7 +24,7 @@ class PropertyRecurringTestCase(common.TransactionCase):
             'maint_type': self.maint2.id,
         }
 
-        self.tenancy = self.env['account.analytic.account'].sudo().create(
+        self.tenancy = self.env['property.tenancy'].sudo().create(
             {
                 'name': 'Tenancy for Radhika Recidency',
                 'property_id': self.property_id.id,
