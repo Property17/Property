@@ -254,7 +254,8 @@
         </field>
     </record>
 
-    <menuitem name="Property Links" id="property_payment_link_root_menu"/>
+    <menuitem name="Property Links" id="property_payment_link_root_menu"
+              web_icon="property_payment_link,static/description/icon.png"/>
     <menuitem name="Tenant Payment Link" action="action_tenant_payment_link_view"
         id="action_tenant_payment_link_menu"
         parent="property_payment_link_root_menu" sequence="1" />
