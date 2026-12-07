@@ -18,6 +18,7 @@ class RentType(models.Model):
     _name = "rent.type"
     _description = "Rent Type"
     _rec_name = 'renttype'
+    _rec_names_search = ['renttype', 'name']
     _order = 'sequence_in_view'
 
     @api.depends('name', 'renttype')
@@ -29,14 +30,6 @@ class RentType(models.Model):
                 rec.display_name = f'{rec.renttype} ({rec.name})'
             else:
                 rec.display_name = rec.renttype or rec.name or ''
-
-    @api.model
-    def name_search(self, name='', args=[], operator='ilike', limit=100):
-        """Search by rent type (and interval name)."""
-        args = list(args or [])
-        if name:
-            args += ['|', ('renttype', operator, name), ('name', operator, name)]
-        return self.search(args, limit=limit).name_get()
 
     name = fields.Selection(
         [('1', '1'), ('2', '2'), ('3', '3'),
