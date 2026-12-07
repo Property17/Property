@@ -47,7 +47,6 @@ class PropertyPaymentLink(models.Model):
          ('open', 'In Progress'),
          ('pending', 'To Renew'),
          ('close', 'Closed'),
-         ('blocked', 'Blocked'),
          ('cancelled', 'Cancelled')],
         related='tenancy_id.state', string="Tenancy Status", store=True, readonly=True)
     flexible_payment = fields.Boolean(

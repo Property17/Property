@@ -141,7 +141,7 @@
                             class="oe_highlight"
                             colspan="2"
                         />
-                    <field name="state" widget="statusbar" statusbar_visible="draft,book,open,blocked,close"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,book,open,close"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name='button_box'>
@@ -162,11 +162,8 @@
                     <div class="oe_title">
                         <label for="name" string="Tenancy"/>
                         <h1>
-                            <field name="name" default_focus="1" placeholder="Tenancy Name"/>
+                            <field name="name" readonly="1" placeholder="/"/>
                         </h1>
-                        <h4>
-                            <field name="code" readonly="1" placeholder="Tenancy #"/>
-                        </h4>
                     </div>
                     <group>
                         <group string="Property Information" name="property_info">
@@ -207,7 +204,6 @@
                             <field name="deposit_received" readonly="1"/>
                             <field name="deposit_return"/>
                             <field name="contact_id"/>
-                            <field name="main_cost" string="Maintenance Cost"/>
                             <field name="acc_pay_dep_rec_id" invisible="1"/>
                             <field name="acc_inv_dep_rec_id" invisible="1"/>
                             <field name="acc_pay_dep_ret_id" invisible="1"/>
@@ -217,7 +213,10 @@
                     <group>
                         <group string="Contract Information" name="contract_info">
                             <field name="ten_date" string="Date" required="1"/>
-                            <field name="rent_type_id" required="duration_unit != 'days'" invisible="duration_unit == 'days'"/>
+                            <field name="rent_type_domain_type" invisible="1"/>
+                            <field name="rent_type_id" required="1"
+                                     domain="[('renttype', '=', rent_type_domain_type)]"
+                                     readonly="state != 'draft'"/>
                             <field name="date_start" required="1" readonly="state != 'draft'"/>
                             <label for="duration" string="Duration"/>
                             <div class="o_row">
@@ -237,7 +236,7 @@
                         <page string="Rent Schedule" name="rent_schedule">
                             <separator string="Rent Schedule Details" />
                             <field name="rent_schedule_ids" nolabel="1"
-                                   readonly="state in ('open', 'pending', 'blocked', 'close', 'cancelled')">
+                                   readonly="state in ('open', 'pending', 'close', 'cancelled')">
                                 <list string="Rent Schedule" editable="bottom" limit="12" decoration-danger="paid == True" decoration-info="is_invoiced == True">
                                     <field name="start_date" width="100px"/>
                                     <field name="amount" sum="Total Amount"/>

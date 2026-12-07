@@ -113,7 +113,7 @@
                     <notebook>
                         <page name="rent_schedule" string="Rent Schedule">
                             <separator colspan="4" string="Rent Schedule Details"/>
-                            <field readonly="state in ('open', 'pending', 'blocked', 'close', 'cancelled')" name="rent_schedule_ids" nolabel="1">
+                            <field readonly="state in ('open', 'pending', 'close', 'cancelled')" name="rent_schedule_ids" nolabel="1">
                                 <list decoration-danger="is_invoiced == True" decoration-info="paid == True" editable="bottom" limit="12" string="Rent Schedule">
                                     <field name="start_date" width="100px"/>
                                     <field name="amount" sum="Total Amount"/>

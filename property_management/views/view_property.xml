@@ -55,8 +55,8 @@
 			<form string="Rent Type">
 				<sheet>
 					<group>
-						<field name="name"/>
 						<field name="renttype"/>
+						<field name="name" invisible="renttype == 'Days'"/>
 						<field name="sequence_in_view"/>
 					</group>
 				</sheet>
@@ -70,8 +70,8 @@
 		<field name="model">rent.type</field>
 		<field name="arch" type="xml">
 			<list string="Rent Type">
-				<field name="name"/>
 				<field name="renttype"/>
+				<field name="name"/>
 				<field name="sequence_in_view"/>
 			</list>
 		</field>

@@ -59,9 +59,6 @@
         <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
-            <field name="contact_id" position="after">
-                <field name="maintenance_cost"/>
-            </field>
             <xpath expr="//page[@name='rent_schedule']" position="after">
                 <page name="maint_rent" string="Recurring Maintenance">
                     <separator colspan="4" string="Recurring Maintenance"/>

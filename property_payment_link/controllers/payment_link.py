@@ -781,7 +781,7 @@ class PropertyPaymentLink(PaymentPortal):
     ):
         """Create a transaction for selected rent, service, and deposit invoices on a tenancy."""
         tenancy = request.env['property.tenancy'].sudo().browse(tenancy_id)
-        if tenancy.is_blocked or tenancy.state == 'blocked':
+        if tenancy.is_blocked:
             raise ValidationError(_(
                 "Payments are blocked for this tenancy. Please contact the property manager."
             ))

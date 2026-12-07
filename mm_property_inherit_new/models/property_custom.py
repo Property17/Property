@@ -1024,23 +1024,6 @@ class AccountAnalyticAccountNew(models.Model):
         count = self.env['property.contract.template'].search_count([('tenancy_id', '=', self.id)])
         self.contract_count = count
 
-    def button_blocked(self):
-        for rec in self:
-            for line in rec.rent_schedule_ids:
-                if line.invoice_id:
-                    line.invoice_id.state_ch = line.invoice_id.state
-                    line.invoice_id.state = 'blocked'
-                line.is_blocked = True
-            rec.write({'state': 'blocked'})
-
-    def button_un_blocked(self):
-        for rec in self:
-            for line in rec.rent_schedule_ids:
-                if line.invoice_id:
-                    line.invoice_id.state = line.invoice_id.state_ch
-                line.is_blocked = False
-            rec.write({'state': 'open'})
-
     def _get_tenancy_property(self):
         """Leased asset: Unit when set, otherwise Property."""
         self.ensure_one()

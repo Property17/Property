@@ -17,43 +17,41 @@ class PropertyType(models.Model):
 class RentType(models.Model):
     _name = "rent.type"
     _description = "Rent Type"
+    _rec_name = 'renttype'
     _order = 'sequence_in_view'
 
     @api.depends('name', 'renttype')
-    def name_get(self):
-        """
-        Added name_get for purpose of displaying company name with rent type.
-        """
-        res = []
+    def _compute_display_name(self):
         for rec in self:
-            rec_str = ''
-            if rec.name:
-                rec_str += rec.name
-            if rec.renttype:
-                rec_str += ' ' + rec.renttype
-            res.append((rec.id, rec_str))
-        return res
+            if rec.renttype == 'Days':
+                rec.display_name = _('Days')
+            elif rec.renttype and rec.name:
+                rec.display_name = f'{rec.renttype} ({rec.name})'
+            else:
+                rec.display_name = rec.renttype or rec.name or ''
 
     @api.model
     def name_search(self, name='', args=[], operator='ilike', limit=100):
-        """
-         Added name_search for purpose to search by name and rent type
-        """
-        args += ['|', ('name', operator, name), ('renttype', operator, name)]
-        cuur_ids = self.search(args, limit=limit)
-        return cuur_ids.name_get()
+        """Search by rent type (and interval name)."""
+        args = list(args or [])
+        if name:
+            args += ['|', ('renttype', operator, name), ('name', operator, name)]
+        return self.search(args, limit=limit).name_get()
 
     name = fields.Selection(
         [('1', '1'), ('2', '2'), ('3', '3'),
          ('4', '4'), ('5', '5'), ('6', '6'),
          ('7', '7'), ('8', '8'), ('9', '9'),
          ('10', '10'), ('11', '11'), ('12', '12')],
-        required=True)
+        string='Interval',
+        required=True,
+        default='1')
     renttype = fields.Selection(
         [('Monthly', 'Monthly'),
          ('Yearly', 'Yearly'),
-         ('Weekly', 'Weekly')],
-        string='Rent Type',
+         ('Weekly', 'Weekly'),
+         ('Days', 'Days')],
+        string='Type',
         required=True)
     sequence_in_view = fields.Integer(
         string='Sequence')

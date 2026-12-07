@@ -136,7 +136,7 @@
                                 </p>
                             </t>
                             <t t-if="has_payable">
-                                <t t-if="tenancy.is_blocked or tenancy.state == 'blocked'">
+                                <t t-if="tenancy.is_blocked">
                                     <button type="button" class="btn btn-secondary w-100 mt-2" disabled="disabled">
                                         <i class="fa fa-fw fa-ban"/> Pay
                                     </button>

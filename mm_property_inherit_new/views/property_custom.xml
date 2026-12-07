@@ -279,7 +279,7 @@
         <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='property_manager_id']" position="attributes">
-                <attribute name="domain">[('is_manager', '=', True),('company_id', '=', company_id)]</attribute>
+                <attribute name="domain">[('is_manager', '=', True)]</attribute>
             </xpath>
             <xpath expr="//group[@name='tenancy_info']" position="inside">
                 <field name="run_comp" invisible="1"/>
@@ -322,9 +322,6 @@
             </xpath>
            
             <xpath expr="//header" position="inside">
-                <button name="button_blocked" string="Blocked" type="object"  invisible="state not in ['open']" class="oe_highlight"/>
-                <button name="button_un_blocked" string="Un Blocked" type="object"  invisible="state not in ['blocked']"
-                        class="oe_highlight"/>
                 <button name="link_invoices_to_rent_schedules"
                     string="link invoices With schedules"
                     type="object"

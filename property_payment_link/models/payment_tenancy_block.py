@@ -22,7 +22,7 @@ class AccountMove(models.Model):
         """Raise if any linked property tenancy blocks payments (matches portal / transaction rules)."""
         for move in self.filtered(lambda m: m.is_invoice(include_receipts=True)):
             for tenancy in move._property_payment_link_tenancy_ids():
-                if tenancy.is_blocked or tenancy.state == 'blocked':
+                if tenancy.is_blocked:
                     raise UserError(_(
                         'You cannot register a payment for invoice %(invoice)s because payments are '
                         'blocked for tenancy "%(tenancy)s". Unblock the tenancy or contact the property manager.',
