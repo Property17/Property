@@ -618,8 +618,18 @@ class PropertyTenancy(models.Model):
                 if releted_user and new_ids and new_ids.ids:
                     new_ids.write(
                         {'tenant_ids': [(3, tenancy_rec.tenant_id.id)]})
-            tenancy_rec.property_id.write(
-                {'property_state': 'draft', 'current_tenant_id': False})
+            leased = tenancy_rec._get_tenancy_property()
+            if leased:
+                still_active = self.search_count([
+                    ('id', '!=', tenancy_rec.id),
+                    ('resident_type', '=', 'tenant_tenancy'),
+                    ('state', 'not in', ('cancelled', 'close')),
+                    '|',
+                    ('unit_id', '=', leased.id),
+                    ('property_id', '=', leased.id),
+                ])
+                if not still_active:
+                    leased.write({'property_state': 'draft', 'current_tenant_id': False})
         return super().unlink()
     
     @api.depends('invoice_id.payment_state')
@@ -995,17 +1005,25 @@ class PropertyTenancy(models.Model):
         @param self: The object pointer
         """
         for tenancy_rec in self:
-            tenant_tenancy_rec = self.env['property.tenancy'].search([('property_id', '=', tenancy_rec.property_id.id),('state', '=', 'draft')])
-            if tenant_tenancy_rec and len(tenant_tenancy_rec) > 1:
-                raise UserError(_(
-                    'You cannot book a tenancy record which '
-                    'is found in "%s" state.') % (
-                    tenancy_rec.state))
-            if tenancy_rec.tenant_id:
-                prop_brw = self.env['account.asset'].browse(tenancy_rec.property_id.id)
-                prop_brw.write(
-                    {'current_tenant_id': tenancy_rec.tenant_id.id,
-                     'property_state': 'book'})
+            leased = tenancy_rec._get_tenancy_property()
+            if leased:
+                draft_same = self.search([
+                    ('resident_type', '=', 'tenant_tenancy'),
+                    ('state', '=', 'draft'),
+                    '|',
+                    ('unit_id', '=', leased.id),
+                    ('property_id', '=', leased.id),
+                ])
+                if len(draft_same) > 1:
+                    raise UserError(_(
+                        'You cannot book a tenancy record which '
+                        'is found in "%s" state.') % (
+                        tenancy_rec.state))
+            if tenancy_rec.tenant_id and leased:
+                leased.write({
+                    'current_tenant_id': tenancy_rec.tenant_id.id,
+                    'property_state': 'book',
+                })
         return self.write({'state': 'book'})
 
     def button_start(self):
@@ -1323,8 +1341,21 @@ class PropertyTenancy(models.Model):
         for record in self:
             record.write(
                 {'state': 'cancelled', 'tenancy_cancelled': True})
-            record.property_id.write(
-                {'property_state': 'draft'})
+            leased = record._get_tenancy_property()
+            if leased:
+                still_active = self.search_count([
+                    ('id', '!=', record.id),
+                    ('resident_type', '=', 'tenant_tenancy'),
+                    ('state', 'not in', ('cancelled', 'close')),
+                    '|',
+                    ('unit_id', '=', leased.id),
+                    ('property_id', '=', leased.id),
+                ])
+                if not still_active:
+                    leased.write({
+                        'property_state': 'draft',
+                        'current_tenant_id': False,
+                    })
             rent_ids = self.env['tenancy.rent.schedule'].search(
                 [('tenancy_id', '=', record.id),
                  ('paid', '=', False),

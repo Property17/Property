@@ -158,6 +158,7 @@ class AccountAssetAsset(models.Model):
 
     is_property = fields.Boolean('Is Property', default=False)
     is_unit = fields.Boolean(
+        tracking=True,
         string='Is Unit',
         default=False,
         help='Check for a Unit under a Parent Property. Leave unchecked for a '
@@ -274,6 +275,7 @@ class AccountAssetAsset(models.Model):
     income_acc_id = fields.Many2one(
         comodel_name='account.account',
         string='Income Account',
+        tracking=True,
         help='Income Account of Property.')
     discount_account_id = fields.Many2one(
         comodel_name='account.account',
@@ -282,36 +284,43 @@ class AccountAssetAsset(models.Model):
     expense_account_id = fields.Many2one(
         comodel_name='account.account',
         string='Expense Account',
+        tracking=True,
         help='Expense Account of Property.')
     insurance_account_id = fields.Many2one(
         comodel_name='account.account',
         string='Insurance Account',
         domain="[('account_type', '=', 'liability_current')]",
+        tracking=True,
         help='Deposit / insurance liability account for this property or unit.',
     )
     receivable_account_id = fields.Many2one(
         comodel_name='account.account',
         string='Account Receivable',
         domain="[('account_type', '=', 'asset_receivable')]",
+        tracking=True,
         help='General receivable for this property or unit. Tenancy uses Unit → Property → Tenant.',
     )
     receivable_insurance_id = fields.Many2one(
         comodel_name='account.account',
         string='Receivable Insurance',
         domain="[('account_type', '=', 'asset_receivable')]",
+        tracking=True,
         help='Receivable account when deposit/insurance is handled via invoice.',
     )
     parent_property_id = fields.Many2one(
         comodel_name='account.asset',
         string='Parent Property',
         index=True,
+        tracking=True,
         ondelete='restrict')
     maint_account_id = fields.Many2one(
         comodel_name='account.account',
-        string='Maintenance Account')
+        string='Maintenance Account',
+        tracking=True)
     current_tenant_id = fields.Many2one(
         comodel_name='tenant.partner',
-        string='Current Tenant')
+        string='Current Tenant',
+        tracking=True)
     country_id = fields.Many2one(
         comodel_name='res.country',
         string='Country',
@@ -324,18 +333,21 @@ class AccountAssetAsset(models.Model):
         comodel_name='property.type',
         string='Property Type',
         help='Types of property.',
-        index=True)
+        index=True,
+        tracking=True)
     rent_type_id = fields.Many2one(
         comodel_name='rent.type',
         string='Rent Type',
-        help='Type of Rent.')
+        help='Type of Rent.',
+        tracking=True)
     contact_id = fields.Many2one(
         comodel_name='tenant.partner',
         string='Contact Name',
         domain="[('tenant', '=', True)]")
     property_manager = fields.Many2one(
         comodel_name='res.partner',
-        string='Property Manager')
+        string='Property Manager',
+        tracking=True)
     room_ids = fields.One2many(
         comodel_name='property.room',
         inverse_name='property_id',
@@ -455,18 +467,34 @@ class AccountAssetAsset(models.Model):
     tenancy_entries_count = fields.Integer(
         compute='_get_tenancy_count', string='Tenancy')
     # analytic_account_id = fields.Many2one('account.analytic.account', 'Analytic Account')
-    
+
+    def _property_tenancy_domain(self):
+        """Tenancies linked as Parent Property or as Unit."""
+        self.ensure_one()
+        return [
+            ('resident_type', '=', 'tenant_tenancy'),
+            '|',
+            ('unit_id', '=', self.id),
+            ('property_id', '=', self.id),
+        ]
+
     def _get_tenancy_count(self):
-        self.tenancy_entries_count = len(self.tenancy_property_ids)
+        Tenancy = self.env['property.tenancy']
+        for rec in self:
+            rec.tenancy_entries_count = Tenancy.search_count(rec._property_tenancy_domain())
 
     def open_tenancy(self):
-        context = dict(self._context) or {}
+        self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
             'property_management.action_property_analytic_view')
-        action['domain'] = [('property_id', '=', self.id),
-                            ('resident_type', '=', 'tenant_tenancy')]
-        action['context'] = {'create': False, 'is_property': True,
-                             'default_resident_type': 'tenant_tenancy'}
+        action['domain'] = self._property_tenancy_domain()
+        action['context'] = {
+            'create': False,
+            'is_property': True,
+            'default_resident_type': 'tenant_tenancy',
+            'default_property_id': self.parent_property_id.id if self.is_unit else self.id,
+            'default_unit_id': self.id if self.is_unit else False,
+        }
         return action
 
 

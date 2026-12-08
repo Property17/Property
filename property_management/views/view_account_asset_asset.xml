@@ -455,6 +455,7 @@
                     <separator string="Notes" colspan="2"/>
                     <field name="note" nolabel="1" colspan="2"/>
                 </sheet>
+                <chatter/>
             </form>
         </field>
      </record>
