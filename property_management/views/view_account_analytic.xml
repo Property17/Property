@@ -213,15 +213,13 @@
                     <group>
                         <group string="Contract Information" name="contract_info">
                             <field name="ten_date" string="Date" required="1"/>
-                            <field name="rent_type_domain_type" invisible="1"/>
                             <field name="rent_type_id" required="1"
-                                     domain="[('renttype', '=', rent_type_domain_type)]"
                                      readonly="state != 'draft'"/>
                             <field name="date_start" required="1" readonly="state != 'draft'"/>
                             <label for="duration" string="Duration"/>
                             <div class="o_row">
                                 <field name="duration" required="1" readonly="state != 'draft'" class="oe_inline"/>
-                                <field name="duration_unit" required="1" readonly="state != 'draft'" class="oe_inline"/>
+                                <field name="duration_unit" required="1" readonly="1" force_save="1" class="oe_inline"/>
                             </div>
                             <field name="date" string="Expiration Date" placeholder="End Date" readonly="1"/>
                             <field name="close_date"/>

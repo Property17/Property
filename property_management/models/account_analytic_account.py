@@ -228,10 +228,14 @@ class PropertyTenancy(models.Model):
             ('years', 'Years'),
         ],
         string='Duration Unit',
-        default='years',
+        compute='_compute_duration_unit',
+        store=True,
+        readonly=False,
+        precompute=True,
         required=True,
         tracking=True,
-        help='How Duration is measured. Days → one rent schedule line.',
+        help='Set automatically from Rent Type (Monthly → Months, Yearly → Years, '
+             'Days/Weekly → Days).',
     )
                 
     ten_date = fields.Date(
@@ -333,9 +337,6 @@ class PropertyTenancy(models.Model):
     rent_type_id = fields.Many2one(
         comodel_name='rent.type',
         string='Rent Type')
-    rent_type_domain_type = fields.Char(
-        compute='_compute_rent_type_domain_type',
-        help='Maps Duration Unit → rent.type Type for domain filtering.')
     deposit_scheme_type = fields.Selection(
         [('insurance', 'Insurance-based')],
         'Type of Scheme')
@@ -432,44 +433,22 @@ class PropertyTenancy(models.Model):
             self.partner_id = False 
 
     
-    _DURATION_TO_RENTTYPE = {
-        'days': 'Days',
-        'months': 'Monthly',
-        'years': 'Yearly',
-    }
     _RENTTYPE_TO_DURATION = {
         'Days': 'days',
+        'Weekly': 'days',
         'Monthly': 'months',
         'Yearly': 'years',
-        'Weekly': 'months',
     }
 
-    @api.depends('duration_unit')
-    def _compute_rent_type_domain_type(self):
+    @api.depends('rent_type_id', 'rent_type_id.renttype')
+    def _compute_duration_unit(self):
+        """Duration Unit follows Rent Type (read-only on the form)."""
         for record in self:
-            record.rent_type_domain_type = self._DURATION_TO_RENTTYPE.get(
-                record.duration_unit or 'years', 'Yearly')
-
-    @api.onchange('duration_unit')
-    def _onchange_duration_unit(self):
-        """Keep Rent Type aligned with Duration Unit (Days/Months/Years)."""
-        renttype = self._DURATION_TO_RENTTYPE.get(self.duration_unit)
-        if not renttype:
-            return
-        if self.duration_unit == 'days':
-            days_rt = self.env['rent.type'].search([('renttype', '=', 'Days')], limit=1)
-            self.rent_type_id = days_rt
-        elif self.rent_type_id and self.rent_type_id.renttype != renttype:
-            self.rent_type_id = False
-
-    @api.onchange('rent_type_id')
-    def _onchange_rent_type_id_duration(self):
-        """Sync Duration Unit when Rent Type changes."""
-        if not self.rent_type_id:
-            return
-        unit = self._RENTTYPE_TO_DURATION.get(self.rent_type_id.renttype)
-        if unit and self.duration_unit != unit:
-            self.duration_unit = unit
+            unit = self._RENTTYPE_TO_DURATION.get(record.rent_type_id.renttype)
+            if unit:
+                record.duration_unit = unit
+            elif not record.duration_unit:
+                record.duration_unit = 'years'
 
     @api.depends('date_start', 'duration', 'duration_unit')
     def _compute_date(self):
@@ -663,11 +642,6 @@ class PropertyTenancy(models.Model):
         """
         if self.property_id:
             self.rent_type_id = self.property_id.rent_type_id.id
-            if self.property_id.rent_type_id:
-                unit = self._RENTTYPE_TO_DURATION.get(
-                    self.property_id.rent_type_id.renttype)
-                if unit:
-                    self.duration_unit = unit
             # self.rent = self.property_id.ground_rent or False
 
     def _validate_deposit_receive_amount(self):
@@ -1255,9 +1229,9 @@ class PropertyTenancy(models.Model):
                 'rel_tenant_id': tenancy_rec.tenant_id.id if tenancy_rec.tenant_id else False,
             }
 
-            # Days contract / Days rent type: one schedule line only
+            # Days rent type: one schedule line only (Weekly keeps weekly lines)
             renttype = tenancy_rec.rent_type_id.renttype if tenancy_rec.rent_type_id else False
-            if (tenancy_rec.duration_unit or 'years') == 'days' or renttype == 'Days':
+            if renttype == 'Days' or (not renttype and (tenancy_rec.duration_unit or 'years') == 'days'):
                 rent_obj.create({
                     **common,
                     'start_date': d1,
