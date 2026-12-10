@@ -258,15 +258,18 @@
             <xpath expr="//group/group[1]" position="inside">
                 <field name="work_address"/>
                 <field name="civil_number" required="1"/>
+                <field name="passport_number"/>
                 <field name="country_id"/>
                 <field name="name2"/>
                 <field name="civil_number2"/>
+                <field name="passport_number2"/>
                 <field name="country_id2"/>
                 <field name="notes2"/>
             </xpath>
             <xpath expr="//group/group[2]" position="inside">
                 <field name="name3"/>
                 <field name="civil_number3"/>
+                <field name="passport_number3"/>
                 <field name="country_id3"/>
                 <field name="notes3"/>
             </xpath>

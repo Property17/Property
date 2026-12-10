@@ -492,15 +492,18 @@ class TenantPartnerNew(models.Model):
     _inherit = "tenant.partner"
 
     civil_number = fields.Char(string='Civil Number')
+    passport_number = fields.Char(string='Passport Number')
     country_id = fields.Many2one('res.country', 'Nationality')
 
     name2 = fields.Char(string='Represented In Name')
     civil_number2 = fields.Char(string='Represented Civil Number')
+    passport_number2 = fields.Char(string='Represented Passport Number')
     country_id2 = fields.Many2one('res.country', 'Represented Nationality')
     notes2 = fields.Text('Represented Notes')
 
     name3 = fields.Char(string="Partner's Name ")
     civil_number3 = fields.Char(string='Partner Civil Number')
+    passport_number3 = fields.Char(string='Partner Passport Number')
     country_id3 = fields.Many2one('res.country', 'Partner Nationality')
     notes3 = fields.Text('Partner Notes')
 

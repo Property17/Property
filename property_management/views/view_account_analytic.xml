@@ -385,6 +385,9 @@
                     <filter string="State" name="groupby_state" context="{'group_by': 'state'}"/>
                     <filter name="groupby_ten_date" string="Date" context="{'group_by': 'ten_date'}"/>
                 </group>
+                <searchpanel view_types="kanban,list">
+                    <field name="property_id" string="Parent Property" icon="fa-building" enable_counters="1"/>
+                </searchpanel>
             </search>
         </field>
     </record>
