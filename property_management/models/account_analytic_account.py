@@ -218,8 +218,13 @@ class PropertyTenancy(models.Model):
 
     duration = fields.Integer(
         string="Duration",
+        compute='_compute_duration',
+        store=True,
+        readonly=False,
+        precompute=True,
         tracking=True,
-        help="Contract length; unit selected in Duration Unit.",
+        help="Filled from the Rent Type interval (e.g. Monthly (3) → 3 Months). "
+             "Days: enter the number of days.",
     )
     duration_unit = fields.Selection(
         [
@@ -439,6 +444,19 @@ class PropertyTenancy(models.Model):
         'Monthly': 'months',
         'Yearly': 'years',
     }
+
+    @api.depends('rent_type_id', 'rent_type_id.renttype', 'rent_type_id.name')
+    def _compute_duration(self):
+        """Duration number from Rent Type interval (Monthly (3) → 3, Yearly (1) → 1)."""
+        for record in self:
+            rt = record.rent_type_id
+            interval = int(rt.name) if rt and (rt.name or '').isdigit() else 0
+            if rt.renttype in ('Monthly', 'Yearly') and interval:
+                record.duration = interval
+            elif rt.renttype == 'Weekly' and interval:
+                record.duration = interval * 7
+            elif not record.duration:
+                record.duration = 0
 
     @api.depends('rent_type_id', 'rent_type_id.renttype')
     def _compute_duration_unit(self):
