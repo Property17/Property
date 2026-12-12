@@ -8,7 +8,7 @@
                     class="btn btn-danger o_btn_tenancy_reminder"
                     data-hotkey="r"
                     t-on-click="this.openExpirationReminder">
-                <i class="fa fa-exclamation-triangle me-1"/> Tenancy Expiration Reminder
+                <i class="fa fa-exclamation-triangle me-1"/> Tenancy Renewal Reminder
             </button>
         </xpath>
     </t>

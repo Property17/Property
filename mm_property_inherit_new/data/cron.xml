@@ -31,6 +31,15 @@
             </field>
         </record>-->
 
+        <record id="cron_sync_renewal_reminder_states" model="ir.cron">
+            <field name="name">Tenancy Renewal / Expired Status</field>
+            <field name="model_id" ref="property_management.model_property_tenancy"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_renewal_reminder_states()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+
         <record id="create_automatic_close_cron" model="ir.cron">
             <field name="name">Automatic Tenancy Close</field>
             <field name="model_id" ref="property_management.model_property_tenancy"/>

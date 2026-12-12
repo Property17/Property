@@ -17,7 +17,7 @@ export class OdooOWLListController extends ListController {
     openExpirationReminder() {
         this.customState.showReminderButton = false;
         this.actionService.doAction(
-            "mm_property_inherit_new.action_tenancy_expiration_reminder"
+            "mm_property_inherit_new.action_open_tenancy_renewal_reminder"
         );
     }
 

@@ -45,7 +45,8 @@ class PropertyPaymentLink(models.Model):
          ('draft', 'New'),
          ('book', 'Booked'),
          ('open', 'In Progress'),
-         ('pending', 'To Renew'),
+         ('pending', 'Renewal'),
+         ('expired', 'Expired'),
          ('close', 'Closed'),
          ('cancelled', 'Cancelled')],
         related='tenancy_id.state', string="Tenancy Status", store=True, readonly=True)

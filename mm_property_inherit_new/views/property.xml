@@ -98,7 +98,7 @@
         <field name="name">tenancy.expiration.reminder.search</field>
         <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
-            <search string="Tenancy Expiration Reminder">
+            <search string="Tenancy Renewal Reminder">
                 <!-- Search Fields -->
                 <field name="name" string="Tenancy" filter_domain="[('name', 'ilike', self)]" />
                 <field name="partner_id" string="Tenant" />
@@ -133,7 +133,7 @@
 
 
     <record id="action_tenancy_expiration_reminder" model="ir.actions.act_window">
-        <field name="name">Tenancy Expiration Reminder</field>
+        <field name="name">Tenancy Renewal Reminder</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">property.tenancy</field>
         <field name="view_mode">list,form</field>
@@ -148,7 +148,7 @@
             ]
         </field> -->
         <field name="domain">
-            [('state', '=', 'open'),
+            [('state', 'in', ('open', 'pending')),
             '|',
             '&amp;',
             ('date', '&gt;=', context_today()),
@@ -163,9 +163,16 @@
     </record>
 
 
-    <menuitem id="menu_tenancy_expiration_reminder" name="Tenancy Expiration Reminder"
+    <record id="action_open_tenancy_renewal_reminder" model="ir.actions.server">
+        <field name="name">Tenancy Renewal Reminder</field>
+        <field name="model_id" ref="property_management.model_property_tenancy"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_renewal_reminder()</field>
+    </record>
+
+    <menuitem id="menu_tenancy_expiration_reminder" name="Tenancy Renewal Reminder"
         parent="property_management.menu_tenant_details_sub"
-        action="action_tenancy_expiration_reminder" />
+        action="action_open_tenancy_renewal_reminder" />
 
 
     <!--Activity Types-->

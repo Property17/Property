@@ -141,7 +141,7 @@
                             class="oe_highlight"
                             colspan="2"
                         />
-                    <field name="state" widget="statusbar" statusbar_visible="draft,book,open,close"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,book,open,pending,expired,close"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name='button_box'>
@@ -234,7 +234,7 @@
                         <page string="Rent Schedule" name="rent_schedule">
                             <separator string="Rent Schedule Details" />
                             <field name="rent_schedule_ids" nolabel="1"
-                                   readonly="state in ('open', 'pending', 'close', 'cancelled')">
+                                   readonly="state in ('open', 'pending', 'expired', 'close', 'cancelled')">
                                 <list string="Rent Schedule" editable="bottom" limit="12" decoration-danger="paid == True" decoration-info="is_invoiced == True">
                                     <field name="start_date" width="100px"/>
                                     <field name="amount" sum="Total Amount"/>

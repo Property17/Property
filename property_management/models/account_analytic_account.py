@@ -350,7 +350,8 @@ class PropertyTenancy(models.Model):
          ('draft', 'New'),
          ('book', 'Booked'),
          ('open', 'In Progress'),
-         ('pending', 'To Renew'),
+         ('pending', 'Renewal'),
+         ('expired', 'Expired'),
          ('close', 'Closed'),
          ('cancelled', 'Cancelled')],
         string='Status',
@@ -1348,7 +1349,32 @@ class PropertyTenancy(models.Model):
 
             tenancy_rec.write({'rent_entry_chck': True})
 
+    @api.model
+    def _renewal_reminder_domain(self):
+        """Tenancies that belong on the Tenancy Renewal Reminder list."""
+        today = fields.Date.context_today(self)
+        month_end = today + relativedelta(months=1)
+        return [
+            ('state', 'in', ('open', 'pending')),
+            '|',
+            '&', ('date', '>=', today), ('date', '<=', month_end),
+            ('date', '<', today),
+        ]
 
+    @api.model
+    def _sync_renewal_reminder_states(self):
+        """Renewal list → Renewal; past expiry without renewal → Expired."""
+        today = fields.Date.context_today(self)
+        on_reminder = self.search(self._renewal_reminder_domain())
+        on_reminder.filtered(lambda t: t.state == 'open').write({'state': 'pending'})
+        self.search([
+            ('state', '=', 'pending'),
+            ('date', '<', today),
+        ]).write({'state': 'expired'})
+
+    @api.model
+    def _cron_sync_renewal_reminder_states(self):
+        self._sync_renewal_reminder_states()
 
     def button_cancel_tenancy(self):
         """

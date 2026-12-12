@@ -780,6 +780,14 @@ class AccountAnalyticAccountNew(models.Model):
     _inherit = "property.tenancy"
     _order = 'unit_serial_number, code, id'
 
+    @api.model
+    def action_open_renewal_reminder(self):
+        """Sync Renewal/Expired states, then open the renewal reminder list."""
+        self._sync_renewal_reminder_states()
+        return self.env.ref(
+            'mm_property_inherit_new.action_tenancy_expiration_reminder',
+        ).read()[0]
+
     unit_serial_number = fields.Integer(
         string='Serial Number',
         related='unit_id.serial_number',
