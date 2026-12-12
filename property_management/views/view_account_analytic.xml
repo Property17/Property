@@ -82,7 +82,7 @@
                             string="Deposit Receive"
                             type="object"
                             class="oe_highlight"
-                            invisible="deposit_received == True"
+                            invisible="1"
                         />
                         
                         <button
@@ -150,7 +150,7 @@
                             type="object"
                             class="oe_stat_button"
                             icon="payments"
-                            invisible="not acc_pay_dep_rec_id"
+                            invisible="1"
                             string="Open Deposit Payment"/>
                         <button name="action_open_deposit_receive_invoice"
                             type="object"
