@@ -11,6 +11,7 @@ from odoo.exceptions import ValidationError, UserError
 class AccountAssetAsset(models.Model):
     _inherit = 'account.asset'
     _description = 'Asset'
+    _parent_name = 'parent_property_id'
 
     def action_asset_modify_new(self):
         return self.action_asset_modify()

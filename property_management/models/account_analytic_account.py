@@ -405,6 +405,19 @@ class PropertyTenancy(models.Model):
             'form_view_ref': 'property_management.property_asset_form',
         },
     )
+    leased_asset_id = fields.Many2one(
+        comodel_name='account.asset',
+        string='Property / Unit',
+        compute='_compute_leased_asset_id',
+        store=True,
+        index=True,
+        help='Unit if set, otherwise parent property (for filters and search panel).',
+    )
+
+    @api.depends('unit_id', 'property_id')
+    def _compute_leased_asset_id(self):
+        for tenancy in self:
+            tenancy.leased_asset_id = tenancy.unit_id or tenancy.property_id
     close_date = fields.Date(string='Close Date')
     activity_type_name = fields.Text(string='Activity Type')
 

@@ -5,7 +5,7 @@
         <field name="name">property.analytic.view.tree</field>
         <field name="model">property.tenancy</field>
         <field name="arch" type="xml">
-            <list string="Tenancy Details">
+            <list string="Tenancy Details" default_order="leased_asset_id">
                 <field name="ten_date" />
                 <field name="name" string="Tenancy Name" />
                 <field name="code" string="Code" />
@@ -386,7 +386,7 @@
                     <filter name="groupby_ten_date" string="Date" context="{'group_by': 'ten_date'}"/>
                 </group>
                 <searchpanel view_types="kanban,list">
-                    <field name="property_id" string="Parent Property" icon="fa-building" enable_counters="1"/>
+                    <field name="leased_asset_id" string="Property / Unit" icon="fa-building" enable_counters="1" hierarchize="1" expand="1"/>
                 </searchpanel>
             </search>
         </field>

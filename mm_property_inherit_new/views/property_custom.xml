@@ -104,6 +104,11 @@
                 <filter string="Legal" name="legal" domain="[('legal','=', True)]"/>
                 <filter string="Legal Case" name="legal_case" domain="[('legal_case','=', True)]"/>
             </xpath>-->
+            <xpath expr="//searchpanel" position="replace">
+                <searchpanel view_types="kanban,list">
+                    <field name="leased_asset_id" string="Property / Unit" icon="fa-building" enable_counters="1" hierarchize="1" expand="1"/>
+                </searchpanel>
+            </xpath>
             <xpath expr="//group" position="inside">
                 <filter name="property_manager_id" string="Property Manager"
                     context="{'group_by':'property_manager_id'}" />
@@ -213,7 +218,12 @@
         <field name="model">property.tenancy</field>
         <field name="inherit_id" ref="property_management.property_analytic_view_tree" />
         <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_order">unit_serial_number asc, code asc</attribute>
+            </xpath>
             <xpath expr="//field[@name='tenant_id']" position="before">
+                <field name="unit_serial_number" optional="show"/>
+                <field name="unit_id" optional="show"/>
                 <field name="property_manager_id" />
             </xpath>
             <xpath expr="//field[@name='tenant_id']" position="after">

@@ -778,6 +778,14 @@ class TenancyCloseWizard(models.TransientModel):
 
 class AccountAnalyticAccountNew(models.Model):
     _inherit = "property.tenancy"
+    _order = 'unit_serial_number, code, id'
+
+    unit_serial_number = fields.Integer(
+        string='Serial Number',
+        related='unit_id.serial_number',
+        store=True,
+        index=True,
+    )
 
     legal_type_id = fields.Many2one('legal.type', string='Legal Type', )
     legal = fields.Boolean(string='Legal', )
