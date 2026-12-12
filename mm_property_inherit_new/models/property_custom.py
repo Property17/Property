@@ -921,13 +921,17 @@ class AccountAnalyticAccountNew(models.Model):
         """
         for tenancy_brw in self:
             tenancy_brw.total_rent = 0
-            if tenancy_brw.rent_type_id and tenancy_brw.rent_type_id.name.isdigit():
-                rent_duration = int(tenancy_brw.rent_type_id.name)
-                if tenancy_brw.rent_type_id.renttype == 'Monthly':
+            rt = tenancy_brw.rent_type_id
+            if rt and rt.renttype == 'Days':
+                days = tenancy_brw.duration or 0
+                tenancy_brw.total_rent = (tenancy_brw.rent / 30.0) * days if days else 0.0
+            elif rt and rt.name.isdigit():
+                rent_duration = int(rt.name)
+                if rt.renttype == 'Monthly':
                     tenancy_brw.total_rent = tenancy_brw.rent * rent_duration
-                elif tenancy_brw.rent_type_id.renttype == 'Yearly':
+                elif rt.renttype == 'Yearly':
                     tenancy_brw.total_rent = tenancy_brw.rent * (rent_duration * 12)
-                elif tenancy_brw.rent_type_id.renttype == 'Weekly':
+                elif rt.renttype == 'Weekly':
                     tenancy_brw.total_rent = tenancy_brw.rent * (rent_duration / 4)
         
 

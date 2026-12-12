@@ -1222,6 +1222,13 @@ class PropertyTenancy(models.Model):
     
 
     
+    @api.model
+    def _property_days_rent_amount(self, monthly_rent, duration_days):
+        """Pro-rate monthly tenancy rent over a short daily period (rent / 30 × days)."""
+        if not monthly_rent or not duration_days:
+            return 0.0
+        return (monthly_rent / 30.0) * duration_days
+
     def create_rent_schedule(self):
         """
         This button method is used to create rent schedule Lines.
@@ -1250,10 +1257,13 @@ class PropertyTenancy(models.Model):
             # Days rent type: one schedule line only (Weekly keeps weekly lines)
             renttype = tenancy_rec.rent_type_id.renttype if tenancy_rec.rent_type_id else False
             if renttype == 'Days' or (not renttype and (tenancy_rec.duration_unit or 'years') == 'days'):
+                duration_days = tenancy_rec.duration or max((d2 - d1).days + 1, 0)
                 rent_obj.create({
                     **common,
                     'start_date': d1,
-                    'amount': tenancy_rec.rent or 0.0,
+                    'amount': self._property_days_rent_amount(
+                        tenancy_rec.rent, duration_days,
+                    ),
                 })
                 tenancy_rec.write({'rent_entry_chck': True})
                 continue
@@ -1289,16 +1299,18 @@ class PropertyTenancy(models.Model):
                     })
 
             elif tenancy_rec.rent_type_id.renttype != 'Weekly':
-                if tenancy_rec.rent_type_id.renttype == 'Monthly':
-                    interval = int(tenancy_rec.rent_type_id.name)
-                elif tenancy_rec.rent_type_id.renttype == 'Yearly':
-                    interval = int(tenancy_rec.rent_type_id.name) * 12
+                renttype = tenancy_rec.rent_type_id.renttype
+                if renttype in ('Monthly', 'Yearly'):
+                    # Rent type interval is contract length; schedule is one line per month.
+                    step_months = 1
+                    line_amount = tenancy_rec.rent or 0.0
                 else:
-                    interval = 1
+                    step_months = 1
+                    line_amount = tenancy_rec.rent or 0.0
 
                 diff = abs((d1.year - d2.year) * 12 + (d1.month - d2.month))
-                tot_rec = diff / interval
-                tot_rec2 = diff % interval
+                tot_rec = diff // step_months
+                tot_rec2 = diff % step_months
 
                 if abs(d1.month - d2.month) >= 0 and d1.day < d2.day:
                     tot_rec2 += 1
@@ -1306,19 +1318,19 @@ class PropertyTenancy(models.Model):
                     tot_rec2 = 1
 
                 if tot_rec > 0:
-                    for rec in range(int(tot_rec)):
+                    for _rec in range(int(tot_rec)):
                         rent_obj.create({
                             **common,
                             'start_date': d1,
-                            'amount': tenancy_rec.rent * interval or 0.0,
+                            'amount': line_amount,
                         })
-                        # Move to the next schedule date based on the current start
-                        d1 = d1 + relativedelta(months=interval, day=d1.day)
+                        d1 = d1 + relativedelta(months=step_months, day=d1.day)
                 if tot_rec2 > 0:
+                    partial_amount = line_amount
                     rent_obj.create({
                         **common,
                         'start_date': d1,
-                        'amount': tenancy_rec.rent * interval or 0.0,
+                        'amount': partial_amount,
                     })
 
             tenancy_rec.write({'rent_entry_chck': True})
