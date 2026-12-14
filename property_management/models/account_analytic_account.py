@@ -665,15 +665,14 @@ class PropertyTenancy(models.Model):
     #         if data.invoice_id.payment_state == ['in_payment', 'paid']:
     #             data.deposit_return = True
 
-    @api.onchange('date_start', 'property_id')
+    @api.onchange('property_id')
     def onchange_date_start(self):
         """
-        This Method is used to set property related fields value,
-        on change of date_start.
-        @param self: The object pointer
+        Copy Rent Type from Parent Property when property changes.
+        Start Date must not clear / overwrite Rent Type.
         """
-        if self.property_id:
-            self.rent_type_id = self.property_id.rent_type_id.id
+        if self.property_id and self.property_id.rent_type_id:
+            self.rent_type_id = self.property_id.rent_type_id
             # self.rent = self.property_id.ground_rent or False
 
     def _validate_deposit_receive_amount(self):
