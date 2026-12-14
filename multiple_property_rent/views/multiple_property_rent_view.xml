@@ -13,8 +13,10 @@
                     <field name="prop_ids" required="multi_prop">
                         <list editable="bottom">
                             <field name="property_id" string="Property"
-                                context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
-                            <field name="ground"/>
+                                domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', parent.property_id), ('property_state', '=', 'draft')]"
+                                context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form', 'default_parent_property_id': parent.property_id, 'default_is_unit': True}"/>
+                            <field name="ground" sum="Total Rent"/>
+                            <field name="deposit" sum="Total Deposit" string="Amount Deposit"/>
                         </list>
                     </field>
                 </page>
@@ -33,7 +35,8 @@
                     <field name="prop_ids" readonly="1">
                         <list>
                             <field name="property_id"/>
-                            <field name="ground" sum="Total"/>
+                            <field name="ground" sum="Total Rent"/>
+                            <field name="deposit" sum="Total Deposit" string="Amount Deposit"/>
                         </list>
                     </field>
                 </page>

@@ -11,13 +11,19 @@ class Recurring(models.Model):
     property_id = fields.Many2one(
         comodel_name='account.asset',
         string='Property',
-        copy='False',
-        domain="[('property_state', '=', 'draft')]",
-        help='Property name')
+        copy=False,
+        domain="[('is_property', '=', True), ('is_unit', '=', True), "
+               "('parent_property_id', '=', parent.property_id), "
+               "('property_state', '=', 'draft')]",
+        help='Unit under the tenancy Parent Property.')
     ground = fields.Float(
         string='Ground Rent',
-        copy='False',
+        copy=False,
         help='Rent of property')
+    deposit = fields.Float(
+        string='Amount Deposit',
+        copy=False,
+        help='Deposit amount for this property/unit.')
     tenancy_id = fields.Many2one(
         comodel_name='property.tenancy',
         string='Tenancy')
@@ -35,25 +41,34 @@ class Recurring(models.Model):
 
     @api.constrains('property_id', 'tenancy_id')
     def _check_property(self):
-        if self.tenancy_id.multi_prop and not self.property_id:
-            raise ValidationError(_(
-                'You have to select property from properties tab.'))
+        for rec in self:
+            if rec.tenancy_id.multi_prop and not rec.property_id:
+                raise ValidationError(_(
+                    'You have to select property from properties tab.'))
+            parent = rec.tenancy_id.property_id
+            unit = rec.property_id
+            if parent and unit and unit.parent_property_id != parent:
+                raise ValidationError(_(
+                    'Property "%(unit)s" must belong to Parent Property "%(parent)s".'
+                ) % {
+                    'unit': unit.display_name,
+                    'parent': parent.display_name,
+                })
 
 
 class AccountAnalyticAccount(models.Model):
     _inherit = 'property.tenancy'
 
-    @api.onchange('prop_ids', 'multi_prop')
+    @api.onchange('prop_ids', 'prop_ids.ground', 'prop_ids.deposit', 'multi_prop')
     def _total_prop_rent(self):
         """
-        This method calculate total rent of all the selected property.
-        @param self: The object pointer
+        Sum Ground Rent → Tenancy Rent and Amount Deposit → Tenancy Deposit.
         """
         prop_val = self.property_id.ground_rent or 0.0
         for pro_record in self:
             if pro_record.multi_prop:
-                pro_record.rent = \
-                    sum(property_id.ground for property_id in pro_record.prop_ids) or 0.0
+                pro_record.rent = sum(line.ground for line in pro_record.prop_ids) or 0.0
+                pro_record.deposit = sum(line.deposit for line in pro_record.prop_ids) or 0.0
             else:
                 pro_record.rent = prop_val
 
@@ -78,17 +93,15 @@ class AccountAnalyticAccount(models.Model):
     #         property_names = record.prop_ids.mapped('property_id.name')
     #         record.multi_properitis = ', '.join(property_names)
             
-    @api.depends('prop_ids', 'property_id')
+    @api.depends('prop_ids', 'prop_ids.property_id', 'property_id', 'multi_prop')
     def _compute_multi_properitis(self):
         for record in self:
-            if record.property_id:
-                # Compute based on property_id if available
-                record.multi_properitis = record.property_id.name
-            else:
-                # Compute based on prop_ids if property_id is not available
+            if record.multi_prop:
                 property_names = record.prop_ids.mapped('property_id.name')
-                record.multi_properitis = ', '.join(property_names)
-    
+                record.multi_properitis = ', '.join(filter(None, property_names))
+            else:
+                record.multi_properitis = record.property_id.name or ''
+ 
     def button_book(self):
         """
         Extended button method to handle both single and multi-property bookings.
@@ -197,22 +210,32 @@ class AccountAnalyticAccount(models.Model):
 
     @api.onchange('multi_prop')
     def onchange_multi_prop(self):
-        """
-        If the context is get is_tenanacy_rent then property id is 0
-        or if get than prop_idss is zero
-        @param self: The object pointer
-        """
-        if self.multi_prop is True:
-            if not self._context.get('is_landlord_rent'):
-                self.property_id = False
+        """Keep Parent Property as the filter; clear Unit and multi lines as needed."""
+        if self.multi_prop:
+            self.unit_id = False
         else:
-            self.prop_ids = []
+            self.prop_ids = [(5, 0, 0)]
 
-    @api.constrains('multi_prop', 'prop_ids')
+    @api.onchange('property_id')
+    def _onchange_parent_property_multi_lines(self):
+        """Drop multi-property lines that are not under the selected Parent Property."""
+        if not self.multi_prop or not self.property_id:
+            return
+        valid = self.prop_ids.filtered(
+            lambda line: line.property_id.parent_property_id == self.property_id
+        )
+        if len(valid) != len(self.prop_ids):
+            self.prop_ids = valid
+
+    @api.constrains('multi_prop', 'prop_ids', 'property_id')
     def _check_property(self):
-        if self.multi_prop and not self.prop_ids:
-            raise ValidationError(_(
-                'You have to select property from properties tab.'))
+        for rec in self:
+            if rec.multi_prop and not rec.property_id:
+                raise ValidationError(_(
+                    'Please set Parent Property before selecting multiple properties.'))
+            if rec.multi_prop and not rec.prop_ids:
+                raise ValidationError(_(
+                    'You have to select property from properties tab.'))
 
 
 class TenancyRentSchedule(models.Model):

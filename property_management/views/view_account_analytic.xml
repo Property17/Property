@@ -176,18 +176,19 @@
                                      string="Parent Property"
                                      domain="[('id', 'in', property_ids_domain), ('is_unit', '=', False)]"
                                      placeholder="Parent Property"
-                                     readonly="state != 'draft' and multi_prop"
-                                     required="not multi_prop"
+                                     readonly="state != 'draft'"
+                                     required="1"
                                      context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
                             <field name="unit_id"
                                      string="Property"
                                      placeholder="Unit / Property"
                                      required="not multi_prop"
-                                     readonly="state != 'draft' and multi_prop"
+                                     readonly="state != 'draft' or multi_prop"
+                                     invisible="multi_prop"
                                      domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', property_id), ('property_state', '=', 'draft')]"
                                      context="{'list_view_ref': 'property_management.property_view_asset_tree', 'form_view_ref': 'property_management.property_asset_form'}"/>
-                            <field name="multi_prop"/>
-                            <field name="multi_properitis" string="Properties name" readonly="0"/>
+                            <field name="multi_prop" readonly="state != 'draft'"/>
+                            <field name="multi_properitis" string="Properties name" readonly="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
                             <field name="property_ids_domain" invisible="1"/>
