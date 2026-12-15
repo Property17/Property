@@ -4,7 +4,7 @@
     'author': "My Company",
     'website': "http://www.yourcompany.com",
     'category': 'Uncategorized',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'depends': ['base', 'account', 'property_management', 'mm_property_inherit_new'],
 
     # always loaded
@@ -16,5 +16,6 @@
         'reports/payment_deposite_report.xml',
         'reports/payment_deposite_report_portal.xml',
         'views/account_payment.xml',
+        'views/account_move_views.xml',
     ],
 }

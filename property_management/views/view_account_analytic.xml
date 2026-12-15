@@ -111,7 +111,7 @@
                             name="button_set_to_renew"
                             string="Renew"
                             type="object"
-                            invisible="state != 'close'"
+                            invisible="state not in ('close', 'expired')"
                             class="oe_highlight"
                             colspan="2"
                             groups="property_management.group_property_user,property_management.group_property_manager"

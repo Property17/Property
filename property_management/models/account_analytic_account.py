@@ -851,16 +851,10 @@ class PropertyTenancy(models.Model):
             'context': context,
         }
 
-    def button_receive_invoice(self):
-        """Create a customer invoice to receive the tenancy deposit (alternative to payment)."""
+    def _prepare_deposit_receive_invoice_lines(self):
+        """Invoice lines for deposit / insurance receive (single-property default)."""
         self.ensure_one()
-        if self.acc_inv_dep_rec_id:
-            return self.action_open_deposit_receive_invoice()
-
-        self._validate_deposit_receive_amount()
         insurance_account = self._get_deposit_receive_income_account()
-        
-        invoice_date = fields.Date.context_today(self)
         inv_line_values = {
             'name': _('Deposit Received') or '',
             'quantity': 1,
@@ -870,6 +864,21 @@ class PropertyTenancy(models.Model):
         distribution = self._get_unit_analytic_distribution()
         if distribution:
             inv_line_values['analytic_distribution'] = distribution
+        return [(0, 0, inv_line_values)]
+
+    def _deposit_receive_invoice_extra_values(self):
+        """Hook for multi-property snapshot fields on the deposit invoice."""
+        self.ensure_one()
+        return {}
+
+    def button_receive_invoice(self):
+        """Create a customer invoice to receive the tenancy deposit (alternative to payment)."""
+        self.ensure_one()
+        if self.acc_inv_dep_rec_id:
+            return self.action_open_deposit_receive_invoice()
+
+        self._validate_deposit_receive_amount()
+        invoice_date = fields.Date.context_today(self)
 
         leased = self._get_tenancy_property()
         inv_values = {
@@ -883,11 +892,14 @@ class PropertyTenancy(models.Model):
             'invoice_date_due': invoice_date,
             'invoice_payment_term_id': False,
             'ref': _('Deposit Received'),
-            'invoice_line_ids': [(0, 0, inv_line_values)],
+            'invoice_line_ids': self._prepare_deposit_receive_invoice_lines(),
             'is_deposit_receive': True,
         }
+        inv_values.update(self._deposit_receive_invoice_extra_values())
 
-        invoice = self.env['account.move'].create(inv_values)
+        invoice = self.env['account.move'].with_context(
+            mm_skip_deposit_line_sync=True,
+        ).create(inv_values)
         self._apply_deposit_receive_invoice_receivable_account(invoice)
         self.acc_inv_dep_rec_id = invoice.id
 

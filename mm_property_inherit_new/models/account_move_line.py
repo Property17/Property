@@ -32,7 +32,15 @@ class AccountMoveLine(models.Model):
             if display_type in ('line_section', 'line_note', 'payment_term'):
                 continue
             vals.pop('tenancy_id', None)
-            insurance = self._mm_resolve_deposit_insurance_account(move)
+            asset = (
+                self.env['account.asset'].browse(vals['property_id'])
+                if vals.get('property_id') else self.env['account.asset']
+            )
+            insurance = (
+                self._mm_insurance_account_for_asset(asset)
+                if asset
+                else self._mm_resolve_deposit_insurance_account(move)
+            )
             if insurance and not vals.get('account_id'):
                 vals['account_id'] = insurance.id
         lines = super().create(vals_list)
@@ -47,6 +55,16 @@ class AccountMoveLine(models.Model):
         if vals.get('move_id') or vals.get('account_id') or vals.get('tenancy_id'):
             self.with_context(mm_skip_deposit_line_sync=True)._mm_apply_deposit_receive_invoice_lines()
         return res
+
+    def _mm_insurance_account_for_asset(self, asset):
+        if not asset:
+            return self.env['account.account']
+        if asset.insurance_account_id:
+            return asset.insurance_account_id
+        parent = asset.parent_property_id
+        if parent and parent.insurance_account_id:
+            return parent.insurance_account_id
+        return self.env['account.account']
 
     def _mm_resolve_deposit_insurance_account(self, move):
         """Insurance liability from Property/Unit only (for deposit invoice product lines)."""
@@ -80,7 +98,11 @@ class AccountMoveLine(models.Model):
             if not self._mm_deposit_receive_product_line(line):
                 continue
             updates = {}
-            insurance = self._mm_resolve_deposit_insurance_account(move)
+            insurance = (
+                self._mm_insurance_account_for_asset(line.property_id)
+                if line.property_id
+                else self._mm_resolve_deposit_insurance_account(move)
+            )
             if insurance:
                 updates['account_id'] = insurance.id
             if line.tenancy_id:

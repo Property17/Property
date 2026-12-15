@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_tenancy_report_buttons" model="ir.ui.view">
+        <field name="name">account.move.form.tenancy.report.buttons</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <field name="show_tenancy_invoice_report_btn" invisible="1"/>
+                <field name="show_tenancy_deposit_report_btn" invisible="1"/>
+            </xpath>
+            <button id="account_invoice_payment_btn" position="after">
+                <button name="action_print_tenancy_invoice_report"
+                    type="object"
+                    string="Invoice Report"
+                    invisible="not show_tenancy_invoice_report_btn"
+                    groups="account.group_account_invoice"/>
+                <button name="action_print_tenancy_deposit_report"
+                    type="object"
+                    string="Deposite Report"
+                    invisible="not show_tenancy_deposit_report_btn"
+                    groups="account.group_account_invoice"/>
+            </button>
+        </field>
+    </record>
+</odoo>

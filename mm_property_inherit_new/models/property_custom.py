@@ -547,25 +547,36 @@ class TenancyRentScheduleNew(models.Model):
         for rec in self:
             leased = rec.tenancy_id._get_tenancy_property()
             distribution = rec.tenancy_id._get_unit_analytic_distribution()
-            # Rent invoice line
-            rent_line = {
-                'name': _('Tenancy(Rent) Cost'),
-                'price_unit': rec.amount or 0.00,
-                'quantity': 1,
-                'account_id': leased.income_acc_id.id if leased and leased.income_acc_id else False,
-                'tenancy_id': rec.tenancy_id.id or False,
-            }
-            if distribution:
-                rent_line['analytic_distribution'] = distribution
-            
-            # Update account_id for multi-property tenancies
-            if rec.tenancy_id.multi_prop:
-                for data in rec.tenancy_id.prop_ids:
-                    if data.property_id and data.property_id.income_acc_id:
-                        rent_line.update({'account_id': data.property_id.income_acc_id.id})
-            
-            invoice_lines.append((0, 0, rent_line))
-            
+            tenancy = rec.tenancy_id
+
+            if tenancy.multi_prop and tenancy.prop_ids:
+                for prop_line in tenancy.prop_ids:
+                    unit = prop_line.property_id
+                    if not unit:
+                        continue
+                    unit_dist = tenancy._get_analytic_distribution_for_asset(unit)
+                    rent_line = {
+                        'name': _('Tenancy(Rent) Cost'),
+                        'price_unit': prop_line.ground or 0.0,
+                        'quantity': 1,
+                        'account_id': unit.income_acc_id.id if unit.income_acc_id else False,
+                        'tenancy_id': tenancy.id or False,
+                    }
+                    if unit_dist:
+                        rent_line['analytic_distribution'] = unit_dist
+                    invoice_lines.append((0, 0, rent_line))
+            else:
+                rent_line = {
+                    'name': _('Tenancy(Rent) Cost'),
+                    'price_unit': rec.amount or 0.00,
+                    'quantity': 1,
+                    'account_id': leased.income_acc_id.id if leased and leased.income_acc_id else False,
+                    'tenancy_id': tenancy.id or False,
+                }
+                if distribution:
+                    rent_line['analytic_distribution'] = distribution
+                invoice_lines.append((0, 0, rent_line))
+
             if rec.discount_amount > 0.00:
                 discount_line = {
                 'name': _('Tenancy(Discount) Cost'),
@@ -831,10 +842,11 @@ class AccountAnalyticAccountNew(models.Model):
             # Expiring Soon (Next Month)
             expiring_soon = record.date and today <= record.date <= one_month_later
             
-            # Already Expired (Open)
+            # Past expiry while still In Progress
             expired_open = record.date and record.date < today and record.state == 'open'
-            
-            record.show_renew_button = expiring_soon or expired_open
+            expired_status = record.state == 'expired'
+
+            record.show_renew_button = expiring_soon or expired_open or expired_status
     
     # def button_close(self):
     #     """
@@ -1055,13 +1067,80 @@ class AccountAnalyticAccountNew(models.Model):
     def _get_unit_analytic_distribution(self):
         """Analytic distribution from the Unit analytic account (old analytic distribution)."""
         self.ensure_one()
-        asset = self._get_tenancy_property()
+        return self._get_analytic_distribution_for_asset(self._get_tenancy_property())
+
+    def _get_analytic_distribution_for_asset(self, asset):
+        """Analytic distribution for one property/unit (multi-property rent invoice lines)."""
+        self.ensure_one()
         if not asset:
             return {}
         if asset.is_unit and not asset.analytic_account_id:
             asset._sync_property_analytics()
         aa = asset.analytic_account_id
         return {str(aa.id): 100} if aa else {}
+
+    def _get_insurance_account_for_asset(self, asset):
+        """Insurance liability account for one unit (multi-property deposit invoice lines)."""
+        if not asset:
+            return self.env['account.account']
+        if asset.insurance_account_id:
+            return asset.insurance_account_id
+        parent = asset.parent_property_id
+        if parent and parent.insurance_account_id:
+            return parent.insurance_account_id
+        return self.env['account.account']
+
+    def _prepare_deposit_receive_invoice_lines(self):
+        """One deposit/insurance line per unit when Multiple Property is enabled."""
+        self.ensure_one()
+        if self.multi_prop and self.prop_ids:
+            lines = []
+            for prop_line in self.prop_ids:
+                unit = prop_line.property_id
+                if not unit:
+                    continue
+                insurance = self._get_insurance_account_for_asset(unit)
+                if not insurance:
+                    raise ValidationError(_(
+                        'Please configure the Insurance Account on unit %s or its parent property.',
+                        unit.display_name,
+                    ))
+                line_vals = {
+                    'name': _('Deposit Received') or '',
+                    'quantity': 1,
+                    'price_unit': prop_line.deposit or 0.0,
+                    'account_id': insurance.id,
+                    'property_id': unit.id,
+                }
+                unit_dist = self._get_analytic_distribution_for_asset(unit)
+                if unit_dist:
+                    line_vals['analytic_distribution'] = unit_dist
+                lines.append((0, 0, line_vals))
+            if not lines:
+                raise ValidationError(_(
+                    'Add at least one unit with a deposit amount on the Properties tab.'
+                ))
+            return lines
+        return super()._prepare_deposit_receive_invoice_lines()
+
+    def _deposit_receive_invoice_extra_values(self):
+        self.ensure_one()
+        values = super()._deposit_receive_invoice_extra_values()
+        if not self.multi_prop or not self.prop_ids:
+            return values
+        prop_lines = []
+        for rent_line in self.prop_ids:
+            prop_lines.append((0, 0, {
+                'property_id': rent_line.property_id.id,
+                'ground': rent_line.ground or 0.0,
+                'deposit': rent_line.deposit or 0.0,
+            }))
+        values.update({
+            'prop_ids': prop_lines,
+            'multi_properitis': self.multi_properitis or False,
+            'plan_id': self.plan_id.id,
+        })
+        return values
 
     @api.onchange('property_id')
     def _onchange_property_id001(self):

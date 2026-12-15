@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'mm_tenancy_unit_analytic',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'depends': [
         'mm_property_inherit_new',
         'property_management',

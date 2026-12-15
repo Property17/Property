@@ -238,22 +238,6 @@ class AccountAnalyticAccount(models.Model):
                     'You have to select property from properties tab.'))
 
 
-class TenancyRentSchedule(models.Model):
-    _inherit = "tenancy.rent.schedule"
-
-    def get_invoice_lines(self):
-        """
-        TO GET THE INVOICE LINES
-        """
-        for rec in self:
-            inv_lines = super(TenancyRentSchedule, self).get_invoice_lines()
-            inv_line_values = inv_lines[0][2]
-            if rec.tenancy_id.multi_prop:
-                for data in rec.tenancy_id.prop_ids:
-                    for account in data.property_id.income_acc_id:
-                        inv_line_values.update({'account_id': account.id})
-            return inv_lines
-
 class AccountMove(models.Model):
     _inherit = "account.move"
     _description = "Account Entry"

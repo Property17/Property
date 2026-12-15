@@ -329,7 +329,7 @@
 
             <xpath expr="//header/button[@name='button_set_to_renew']" position="replace">
                 <button name="button_set_to_renew" string="Renew" type="object"
-                    invisible="state != 'close' and show_renew_button != True"
+                    invisible="state not in ('close', 'expired') and show_renew_button != True"
                     class="oe_highlight" colspan="2"
                     groups="property_management.group_property_user,property_management.group_property_manager" />
             </xpath>
