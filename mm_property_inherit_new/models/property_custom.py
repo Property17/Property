@@ -550,10 +550,12 @@ class TenancyRentScheduleNew(models.Model):
             tenancy = rec.tenancy_id
 
             if tenancy.multi_prop and tenancy.prop_ids:
-                for prop_line in tenancy.prop_ids:
+                # Only tenancy Properties-tab lines (ignore invoice snapshots on move_id).
+                prop_lines = tenancy.prop_ids.filtered(
+                    lambda line: line.property_id and not line.move_id
+                )
+                for prop_line in prop_lines:
                     unit = prop_line.property_id
-                    if not unit:
-                        continue
                     unit_dist = tenancy._get_analytic_distribution_for_asset(unit)
                     rent_line = {
                         'name': _('Tenancy(Rent) Cost'),
@@ -561,6 +563,7 @@ class TenancyRentScheduleNew(models.Model):
                         'quantity': 1,
                         'account_id': unit.income_acc_id.id if unit.income_acc_id else False,
                         'tenancy_id': tenancy.id or False,
+                        'property_id': unit.id,
                     }
                     if unit_dist:
                         rent_line['analytic_distribution'] = unit_dist

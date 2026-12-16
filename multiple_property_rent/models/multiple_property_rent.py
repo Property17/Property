@@ -101,6 +101,18 @@ class AccountAnalyticAccount(models.Model):
                 record.multi_properitis = ', '.join(filter(None, property_names))
             else:
                 record.multi_properitis = record.property_id.name or ''
+
+    @api.depends(
+        'unit_id', 'property_id',
+        'multi_prop', 'prop_ids', 'prop_ids.property_id',
+    )
+    def _compute_searchpanel_asset_ids(self):
+        """Include Properties-tab units so search panel clicks find multi tenancies."""
+        for tenancy in self:
+            assets = tenancy.property_id | tenancy.unit_id
+            if tenancy.multi_prop:
+                assets |= tenancy.prop_ids.mapped('property_id')
+            tenancy.searchpanel_asset_ids = assets
  
     def button_book(self):
         """
@@ -236,6 +248,21 @@ class AccountAnalyticAccount(models.Model):
             if rec.multi_prop and not rec.prop_ids:
                 raise ValidationError(_(
                     'You have to select property from properties tab.'))
+
+
+class AccountAsset(models.Model):
+    _inherit = 'account.asset'
+
+    def _property_tenancy_domain(self):
+        """Include multi-property tenancies that list this unit on the Properties tab."""
+        self.ensure_one()
+        return [
+            ('resident_type', '=', 'tenant_tenancy'),
+            '|', '|',
+            ('unit_id', '=', self.id),
+            ('property_id', '=', self.id),
+            ('prop_ids.property_id', '=', self.id),
+        ]
 
 
 class AccountMove(models.Model):

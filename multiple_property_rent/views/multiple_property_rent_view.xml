@@ -10,7 +10,7 @@
             <!-- multi_prop / Properties name already on Property Information group -->
             <xpath expr="//page[@name='rent_schedule']" position="before">
                 <page name="multi_property" string="Properties" invisible="not multi_prop">
-                    <field name="prop_ids" required="multi_prop">
+                    <field name="prop_ids" required="multi_prop" readonly="state != 'draft'">
                         <list editable="bottom">
                             <field name="property_id" string="Property"
                                 domain="[('is_property', '=', True), ('is_unit', '=', True), ('parent_property_id', '=', parent.property_id), ('property_state', '=', 'draft')]"

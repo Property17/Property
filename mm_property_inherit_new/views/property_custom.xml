@@ -106,7 +106,7 @@
             </xpath>-->
             <xpath expr="//searchpanel" position="replace">
                 <searchpanel view_types="kanban,list">
-                    <field name="leased_asset_id" string="Property / Unit" icon="fa-building" enable_counters="1" hierarchize="1" expand="1"/>
+                    <field name="searchpanel_asset_ids" string="Property / Unit" icon="fa-building" enable_counters="1" hierarchize="1" expand="1"/>
                 </searchpanel>
             </xpath>
             <xpath expr="//group" position="inside">

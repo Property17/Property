@@ -414,11 +414,26 @@ class PropertyTenancy(models.Model):
         index=True,
         help='Unit if set, otherwise parent property (for filters and search panel).',
     )
+    searchpanel_asset_ids = fields.Many2many(
+        comodel_name='account.asset',
+        relation='property_tenancy_searchpanel_asset_rel',
+        column1='tenancy_id',
+        column2='asset_id',
+        string='Property / Unit (Search)',
+        compute='_compute_searchpanel_asset_ids',
+        store=True,
+        help='Parent property, unit, and multi-property units for the tenancy search panel.',
+    )
 
     @api.depends('unit_id', 'property_id')
     def _compute_leased_asset_id(self):
         for tenancy in self:
             tenancy.leased_asset_id = tenancy.unit_id or tenancy.property_id
+
+    @api.depends('unit_id', 'property_id')
+    def _compute_searchpanel_asset_ids(self):
+        for tenancy in self:
+            tenancy.searchpanel_asset_ids = tenancy.property_id | tenancy.unit_id
     close_date = fields.Date(string='Close Date')
     activity_type_name = fields.Text(string='Activity Type')
 
@@ -1362,11 +1377,14 @@ class PropertyTenancy(models.Model):
 
     @api.model
     def _renewal_reminder_domain(self):
-        """Tenancies that belong on the Tenancy Renewal Reminder list."""
+        """Tenancies that belong on the Tenancy Renewal Reminder list.
+
+        Includes Renewal/In Progress near expiry, and Expired (so they can be renewed).
+        """
         today = fields.Date.context_today(self)
         month_end = today + relativedelta(months=1)
         return [
-            ('state', 'in', ('open', 'pending')),
+            ('state', 'in', ('open', 'pending', 'expired')),
             '|',
             '&', ('date', '>=', today), ('date', '<=', month_end),
             ('date', '<', today),
@@ -1374,12 +1392,12 @@ class PropertyTenancy(models.Model):
 
     @api.model
     def _sync_renewal_reminder_states(self):
-        """Renewal list → Renewal; past expiry without renewal → Expired."""
+        """Near expiry → Renewal; past expiry without renewal → Expired (still on reminder)."""
         today = fields.Date.context_today(self)
         on_reminder = self.search(self._renewal_reminder_domain())
         on_reminder.filtered(lambda t: t.state == 'open').write({'state': 'pending'})
         self.search([
-            ('state', '=', 'pending'),
+            ('state', 'in', ('open', 'pending')),
             ('date', '<', today),
         ]).write({'state': 'expired'})
 

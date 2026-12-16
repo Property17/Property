@@ -108,13 +108,17 @@
                 <filter string="Expiring Soon (Next Month)" name="expiring_soon"
                     domain="[('date', '&gt;=', context_today()), ('date', '&lt;=', (context_today() + relativedelta(months=1)))]" />
 
-                <filter string="Already Expired (Open)" name="expired_open"
-                    domain="[('date', '&lt;', context_today()), ('state', '=', 'open')]" />
+                <filter string="Already Expired" name="expired_open"
+                    domain="[('date', '&lt;', context_today()), ('state', 'in', ('open', 'pending', 'expired'))]" />
 
                 <separator />
 
-                <filter string="Open" name="state_open"
+                <filter string="In Progress" name="state_open"
                     domain="[('state', '=', 'open')]" />
+                <filter string="Renewal" name="state_pending"
+                    domain="[('state', '=', 'pending')]" />
+                <filter string="Expired" name="state_expired"
+                    domain="[('state', '=', 'expired')]" />
 
                 <separator />
 
@@ -148,7 +152,7 @@
             ]
         </field> -->
         <field name="domain">
-            [('state', 'in', ('open', 'pending')),
+            [('state', 'in', ('open', 'pending', 'expired')),
             '|',
             '&amp;',
             ('date', '&gt;=', context_today()),

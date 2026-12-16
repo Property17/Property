@@ -1,6 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 
 from odoo import models, fields, _
+from odoo.exceptions import ValidationError
 from dateutil.relativedelta import relativedelta
 
 
@@ -44,17 +45,36 @@ class TenancyRentSchedule(models.Model):
         return True
 
     def get_invoice_lines(self):
-        """TO GET THE INVOICE LINES"""
-        inv_lines = super(TenancyRentSchedule, self).get_invoice_lines()
-        for tenancy in self:
-            inv_line_values = inv_lines[0][2]
-            tenancy.calculate_penalty()
-            if tenancy.tenancy_id.penalty < 00:
-                raise Warning(_(
-                    'The Penalty% must be strictly positive.'))
-            if tenancy.tenancy_id.penalty_day < 00:
-                raise Warning(_('The Penalty Count After Days must be \
-                strictly positive.'))
-            amt = tenancy.amount + tenancy.penalty_amount
-            inv_line_values.update({'price_unit': amt or 0.00})
+        """Apply penalty without overwriting multi-property per-unit rent lines."""
+        inv_lines = super().get_invoice_lines()
+        for schedule in self:
+            schedule.calculate_penalty()
+            tenancy = schedule.tenancy_id
+            if tenancy.penalty < 0:
+                raise ValidationError(_('The Penalty% must be strictly positive.'))
+            if tenancy.penalty_day < 0:
+                raise ValidationError(_(
+                    'The Penalty Count After Days must be strictly positive.'
+                ))
+
+            # Multi-property: keep each unit's Ground Rent; add penalty as its own line.
+            if tenancy.multi_prop:
+                if schedule.penalty_amount:
+                    leased = tenancy._get_tenancy_property()
+                    inv_lines.append((0, 0, {
+                        'name': _('Tenancy(Penalty) Cost'),
+                        'price_unit': schedule.penalty_amount or 0.0,
+                        'quantity': 1,
+                        'account_id': (
+                            leased.income_acc_id.id
+                            if leased and leased.income_acc_id else False
+                        ),
+                        'tenancy_id': tenancy.id or False,
+                    }))
+                continue
+
+            if not inv_lines or not isinstance(inv_lines[0][2], dict):
+                continue
+            amt = schedule.amount + schedule.penalty_amount
+            inv_lines[0][2]['price_unit'] = amt or 0.0
         return inv_lines
