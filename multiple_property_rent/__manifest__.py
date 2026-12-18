@@ -1,7 +1,7 @@
 # See LICENSE file for full copyright and licensing details
 {
     'name': 'Multiple Property Rent',
-    'version': '20.0.1.0.6',
+    'version': '20.0.1.0.7',
     'category': 'Real Estate',
     'license': 'LGPL-3',
     'summary': """

@@ -434,6 +434,32 @@ class PropertyTenancy(models.Model):
     def _compute_searchpanel_asset_ids(self):
         for tenancy in self:
             tenancy.searchpanel_asset_ids = tenancy.property_id | tenancy.unit_id
+
+    @api.model
+    def search_panel_select_range(self, field_name, **kwargs):
+        """Avoid doubling parent property counters when both parent and unit are in searchpanel_asset_ids."""
+        if field_name == 'searchpanel_asset_ids' and kwargs.get('enable_counters'):
+            no_count_kwargs = dict(kwargs, enable_counters=False)
+            res = super().search_panel_select_range(field_name, **no_count_kwargs)
+            if res.get('values'):
+                from odoo.fields import Domain
+                true = Domain.TRUE
+                model_domain = Domain(kwargs.get('search_domain', true)).optimize(self)
+                extra_domain = (
+                    Domain(kwargs.get('category_domain', true))
+                    & Domain(kwargs.get('filter_domain', true))
+                ).optimize(self)
+                domain_image = self._search_panel_field_image(
+                    field_name,
+                    model_domain=model_domain,
+                    extra_domain=extra_domain,
+                    only_counters=True,
+                )
+                for val in res['values']:
+                    img = domain_image.get(val['id'])
+                    val['__count'] = img['__count'] if img else 0
+            return res
+        return super().search_panel_select_range(field_name, **kwargs)
     close_date = fields.Date(string='Close Date')
     activity_type_name = fields.Text(string='Activity Type')
 
