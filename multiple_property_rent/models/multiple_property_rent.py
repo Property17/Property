@@ -93,14 +93,15 @@ class AccountAnalyticAccount(models.Model):
     #         property_names = record.prop_ids.mapped('property_id.name')
     #         record.multi_properitis = ', '.join(property_names)
             
-    @api.depends('prop_ids', 'prop_ids.property_id', 'property_id', 'multi_prop')
+    @api.depends('prop_ids', 'prop_ids.property_id', 'property_id', 'unit_id', 'multi_prop')
     def _compute_multi_properitis(self):
         for record in self:
             if record.multi_prop:
                 property_names = record.prop_ids.mapped('property_id.name')
                 record.multi_properitis = ', '.join(filter(None, property_names))
             else:
-                record.multi_properitis = record.property_id.name or ''
+                asset = record.unit_id or record.property_id
+                record.multi_properitis = asset.name if asset else ''
 
     @api.depends(
         'unit_id', 'property_id',

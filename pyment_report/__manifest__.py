@@ -4,13 +4,14 @@
     'author': "My Company",
     'website': "http://www.yourcompany.com",
     'category': 'Uncategorized',
-    'version': '20.0.1.0.1',
+    'version': '20.0.1.1.0',
     'depends': ['base', 'account', 'property_management', 'mm_property_inherit_new'],
 
     # always loaded
     'data': [
         'reports/payment_receipt_report.xml',
         # 'reports/invoice_report.xml',
+        'reports/receipt_templates.xml',
         'reports/multi_invoice_report.xml',
         'reports/multi_deposite_report.xml',
         'reports/payment_deposite_report.xml',

@@ -12,12 +12,12 @@
             <button id="account_invoice_payment_btn" position="after">
                 <button name="action_print_tenancy_invoice_report"
                     type="object"
-                    string="Invoice Report"
+                    string="Rent Receipt"
                     invisible="not show_tenancy_invoice_report_btn"
                     groups="account.group_account_invoice"/>
                 <button name="action_print_tenancy_deposit_report"
                     type="object"
-                    string="Deposite Report"
+                    string="Deposit Receipt"
                     invisible="not show_tenancy_deposit_report_btn"
                     groups="account.group_account_invoice"/>
             </button>

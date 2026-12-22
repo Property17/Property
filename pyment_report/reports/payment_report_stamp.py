@@ -117,11 +117,11 @@ class ReportMultiInvoice(models.AbstractModel):
     @api.model
     def _get_report_values(self, docids, data=None):
         res = super()._get_report_values(docids, data)
-        for move, doc in zip(self.env['account.move'].browse(docids), res.get('docs') or []):
+        for doc in res.get('docs') or []:
             if _include_stamp(self.env):
-                tenancy = _tenancy_from_move(self.env, move)
+                move = doc['move']
                 doc['stamp_data_uri'] = _stamp_data_uri(
-                    self.env, move=move, tenancy=tenancy,
+                    self.env, move=move, tenancy=_tenancy_from_move(self.env, move),
                 )
             else:
                 doc['stamp_data_uri'] = False
