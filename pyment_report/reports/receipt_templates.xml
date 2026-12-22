@@ -30,10 +30,10 @@
             .mm-receipt td.mm-title { text-align: center; font-size: 14px; font-weight: bold; border: 1px solid #000; height: 30px; }
             .mm-receipt td.mm-sign { height: 60px; text-align: center; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
-            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; margin-top: 4px; }
-            .mm-receipt table.mm-notes td { font-size: 9px; padding: 1px 2px; border: none; height: auto; }
-            .mm-receipt table.mm-notes td.en { direction: ltr; text-align: left; }
-            .mm-receipt table.mm-notes td.ar { text-align: right; }
+            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 4px; }
+            .mm-receipt table.mm-notes td { font-size: 8px; line-height: 1.3; padding: 2px 6px; border: none !important; height: auto; vertical-align: middle; }
+            .mm-receipt table.mm-notes td.en { width: 50%; direction: ltr; text-align: left; }
+            .mm-receipt table.mm-notes td.ar { width: 50%; direction: rtl; text-align: right; }
         </style>
     </template>
 
