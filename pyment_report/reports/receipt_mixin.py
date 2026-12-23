@@ -157,7 +157,7 @@ class PropertyReceiptMixin(models.AbstractModel):
         end_txt = self._receipt_format_date(end)
         if end_txt == start_txt:
             return start_txt
-        return '%s - %s' % (start_txt, end_txt)
+        return _('من %s حتى %s') % (start_txt, end_txt)
 
     @api.model
     def _receipt_amount_in_words(self, amount):

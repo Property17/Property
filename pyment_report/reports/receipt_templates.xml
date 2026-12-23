@@ -31,8 +31,9 @@
             .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; }
             .mm-receipt td.mm-sign img { max-height: 9mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
-            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; }
-            .mm-receipt table.mm-notes td { font-size: 6px; line-height: 1.12; padding: 0 4px; border: none !important; height: auto; vertical-align: middle; }
+            .mm-receipt td.mm-period { white-space: nowrap; font-size: 7.5px; direction: rtl; unicode-bidi: embed; }
+            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; direction: ltr; }
+            .mm-receipt table.mm-notes td { font-size: 5.5px; line-height: 1.15; padding: 0 5px; border: none !important; height: auto; vertical-align: top; overflow: hidden; word-wrap: break-word; }
             .mm-receipt table.mm-notes td.en { width: 50%; direction: ltr; text-align: left; }
             .mm-receipt table.mm-notes td.ar { width: 50%; direction: rtl; text-align: right; }
         </style>
@@ -58,7 +59,7 @@
                     <td class="mm-val" t-out="doc1['due_date']"/>
                 </tr>
                 <tr>
-                    <t t-call="pyment_report.mm_receipt_label" ar.f="اسم المستاجر" en.f="Tenant Name"/>
+                    <t t-call="pyment_report.mm_receipt_label" ar.f="اسم المستأجر" en.f="Tenant Name"/>
                     <td colspan="5" class="mm-val" t-out="mm_ar(doc1['tenant'])"/>
                 </tr>
                 <tr>
@@ -77,7 +78,7 @@
                     </t>
                     <t t-else="">
                         <t t-call="pyment_report.mm_receipt_label" ar.f="عن الفترة" en.f="For the Period"/>
-                        <td colspan="3" class="mm-val mm-ltr" t-out="doc1['period']"/>
+                        <td colspan="3" class="mm-val mm-period" t-out="mm_ar(doc1['period'])"/>
                         <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة الايجارية" en.f="Rental Amount"/>
                     </t>
                     <td class="mm-val mm-ltr" t-out="mm_money(doc1['amount'], doc1['currency'])"/>
@@ -112,16 +113,16 @@
             </table>
             <table class="mm-notes">
                 <tr>
-                    <td class="ar">لا يعتبر الايصال صالحا مالم يكن مختوما وموقعا من قبل الشركة</td>
                     <td class="en">Valid only when stamped and signed by the company.</td>
+                    <td class="ar">لا يعتبر الايصال صالحا مالم يكن مختوما وموقعا من قبل الشركة</td>
                 </tr>
                 <tr>
-                    <td class="ar">هذا الايصال اثبات بالدفع فقط ولا يعتد به في تحديد القيمة الايجارية</td>
                     <td class="en">This receipt is proof of payment only and does not determine the rent amount.</td>
+                    <td class="ar">هذا الايصال اثبات بالدفع فقط ولا يعتد به في تحديد القيمة الايجارية</td>
                 </tr>
                 <tr>
-                    <td class="ar">يعتبر هذا الايصال لاغي في حالة عدم تحصيل الشيك</td>
                     <td class="en">This receipt is void if the cheque is not collected.</td>
+                    <td class="ar">يعتبر هذا الايصال لاغي في حالة عدم تحصيل الشيك</td>
                 </tr>
             </table>
         </div>
