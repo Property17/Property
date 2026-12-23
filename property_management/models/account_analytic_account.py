@@ -380,6 +380,10 @@ class PropertyTenancy(models.Model):
     tenancy_cancelled = fields.Boolean(
         string='Tanency Cancelled',
         default=False)
+    show_cancel_tenancy_btn = fields.Boolean(
+        compute='_compute_show_cancel_tenancy_btn',
+        string='Show Cancel Tenancy',
+    )
     property_id = fields.Many2one(
         comodel_name='account.asset',
         string='Property',
@@ -595,9 +599,8 @@ class PropertyTenancy(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Assign tenancy sequence to name (and code) and book related property."""
+        """Assign tenancy sequence to name (and code). Property/units are booked via Book only."""
         seq = self.env['ir.sequence']
-        Asset = self.env['account.asset']
         for vals in vals_list:
             if vals.get('name', '/') in (False, '/', 'New'):
                 number = seq.next_by_code('property.tenancy') or '/'
@@ -605,13 +608,6 @@ class PropertyTenancy(models.Model):
                 vals['code'] = number
             elif not vals.get('code') or vals.get('code') in (False, '/'):
                 vals['code'] = vals['name']
-            # Prefer Unit when provided (replaces leasing the parent Property alone).
-            leased_id = vals.get('unit_id') or vals.get('property_id')
-            if leased_id and vals.get('resident_type') == 'tenant_tenancy':
-                Asset.browse(leased_id).write({
-                    'current_tenant_id': vals.get('tenant_id', False),
-                    'property_state': 'book',
-                })
         return super().create(vals_list)
 
     def write(self, vals):
@@ -1431,12 +1427,32 @@ class PropertyTenancy(models.Model):
     def _cron_sync_renewal_reminder_states(self):
         self._sync_renewal_reminder_states()
 
+    @api.depends(
+        'tenancy_cancelled', 'state',
+        'rent_schedule_ids.invoice_id.state',
+    )
+    def _compute_show_cancel_tenancy_btn(self):
+        """Allow cancel in any active state unless a rent schedule has a posted invoice."""
+        for tenancy in self:
+            if tenancy.tenancy_cancelled or tenancy.state in ('cancelled', 'close'):
+                tenancy.show_cancel_tenancy_btn = False
+                continue
+            tenancy.show_cancel_tenancy_btn = not any(
+                schedule.invoice_id and schedule.invoice_id.state == 'posted'
+                for schedule in tenancy.rent_schedule_ids
+            )
+
     def button_cancel_tenancy(self):
         """
         This button method is used to Change Tenancy state to Cancelled.
         @param self: The object pointer
         """
         for record in self:
+            if not record.show_cancel_tenancy_btn:
+                raise ValidationError(_(
+                    'You cannot cancel this tenancy while a posted rent invoice '
+                    'exists on the rent schedule.'
+                ))
             record.write(
                 {'state': 'cancelled', 'tenancy_cancelled': True})
             leased = record._get_tenancy_property()

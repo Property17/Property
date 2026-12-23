@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- A5, one copy; blank 3.5 cm top / 1.5 cm bottom for pre-printed letterhead -->
+    <!-- A5 landscape 21×14.8 cm; printable band 9.8 cm (14.8 − 3.5 top − 1.5 bottom) for pre-printed letterhead -->
     <record id="paperformat_property_receipt_a5" model="report.paperformat">
-        <field name="name">Property Receipt A5</field>
+        <field name="name">Property Receipt A5 Landscape</field>
         <field name="default" eval="False"/>
         <field name="format">A5</field>
-        <field name="orientation">Portrait</field>
+        <field name="orientation">Landscape</field>
         <field name="margin_top">35</field>
         <field name="margin_bottom">15</field>
-        <field name="margin_left">7</field>
-        <field name="margin_right">7</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">0</field>
         <field name="dpi">90</field>
@@ -20,18 +20,19 @@
             <t t-out="receipt_font_css"/>
             .mm-receipt, .mm-receipt * { font-family: 'Lato', sans-serif; }
             .mm-receipt .mm-ar, .mm-receipt .ar { font-family: '<t t-out="receipt_font_family"/>', sans-serif; }
-            .mm-receipt { direction: rtl; color: #000; }
+            .mm-receipt { direction: rtl; color: #000; max-height: 98mm; overflow: hidden; }
             .mm-receipt table.mm-r { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .mm-receipt table.mm-r td { border: 1px solid #000; padding: 2px 4px; vertical-align: middle; font-size: 11px; height: 34px; }
+            .mm-receipt table.mm-r td { border: 1px solid #000; padding: 0 2px; vertical-align: middle; font-size: 8.5px; height: 7mm; line-height: 1.1; }
             .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; }
-            .mm-receipt td.mm-lbl .ar { display: block; font-size: 10px; }
-            .mm-receipt td.mm-lbl .en { display: block; font-size: 9px; direction: ltr; text-align: right; }
+            .mm-receipt td.mm-lbl .ar { display: block; font-size: 7.5px; }
+            .mm-receipt td.mm-lbl .en { display: block; font-size: 6.5px; direction: ltr; text-align: right; }
             .mm-receipt td.mm-val { text-align: center; font-weight: bold; }
-            .mm-receipt td.mm-title { text-align: center; font-size: 14px; font-weight: bold; border: 1px solid #000; height: 30px; }
-            .mm-receipt td.mm-sign { height: 60px; text-align: center; }
+            .mm-receipt tr.mm-row-sign td { height: 11mm; }
+            .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; }
+            .mm-receipt td.mm-sign img { max-height: 9mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
-            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 4px; }
-            .mm-receipt table.mm-notes td { font-size: 8px; line-height: 1.3; padding: 2px 6px; border: none !important; height: auto; vertical-align: middle; }
+            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; }
+            .mm-receipt table.mm-notes td { font-size: 6px; line-height: 1.12; padding: 0 4px; border: none !important; height: auto; vertical-align: middle; }
             .mm-receipt table.mm-notes td.en { width: 50%; direction: ltr; text-align: left; }
             .mm-receipt table.mm-notes td.ar { width: 50%; direction: rtl; text-align: right; }
         </style>
@@ -46,13 +47,8 @@
 
     <template id="mm_receipt_document">
         <div class="page mm-receipt" t-att-style="'page-break-before: always;' if not doc1_first else ''">
+            <!-- Title row omitted: printed on pre-printed letterhead (top 3.5 cm) -->
             <table class="mm-r">
-                <tr>
-                    <td colspan="6" class="mm-title">
-                        <t t-if="doc1['is_deposit']"><span class="mm-ar">إيصال التأمين</span>&#160;&#160;&#160;<span class="mm-ltr">Deposit Receipt</span></t>
-                        <t t-else=""><span class="mm-ar">إيصال الايجار</span>&#160;&#160;&#160;<span class="mm-ltr">Rent Receipt</span></t>
-                    </td>
-                </tr>
                 <tr>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="رقم الايصال" en.f="Receipt Number"/>
                     <td class="mm-val" t-out="mm_ar(doc1['receipt_no'])"/>
@@ -103,15 +99,14 @@
                     <t t-call="pyment_report.mm_receipt_label" ar.f="مرجع الدفع" en.f="Payment Reference"/>
                     <td class="mm-val" t-out="mm_ar(doc1['payment_reference'])"/>
                 </tr>
-                <tr>
+                <tr class="mm-row-sign">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="ملاحظات" en.f="Notes"/>
                     <td class="mm-val mm-sign" style="font-weight: normal;" t-out="mm_ar(doc1['notes'])"/>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="اسم المستلم" en.f="Received By"/>
                     <td class="mm-val mm-sign" t-out="mm_ar(doc1['received_by'])"/>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="التوقيع و الختم" en.f="Signature &amp; Stamp"/>
                     <td class="mm-sign">
-                        <img t-if="doc1.get('stamp_data_uri')" t-att-src="doc1['stamp_data_uri']"
-                             alt="Stamp" style="max-height: 56px; max-width: 100%;"/>
+                        <img t-if="doc1.get('stamp_data_uri')" t-att-src="doc1['stamp_data_uri']" alt="Stamp"/>
                     </td>
                 </tr>
             </table>

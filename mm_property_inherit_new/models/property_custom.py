@@ -1207,22 +1207,6 @@ class AccountAnalyticAccountNew(models.Model):
             }
         }
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        records = super().create(vals_list)
-        for rec in records.filtered(lambda r: r.resident_type == 'tenant_tenancy' and r.unit_id):
-            # Parent create may have booked the Property (building); book the Unit instead.
-            if rec.property_id and not rec.property_id.is_unit and rec.property_id.property_state == 'book':
-                rec.property_id.write({
-                    'property_state': 'draft',
-                    'current_tenant_id': False,
-                })
-            rec.unit_id.write({
-                'current_tenant_id': rec.tenant_id.id if rec.tenant_id else False,
-                'property_state': 'book',
-            })
-        return records
-
     def write(self, vals):
         res = super().write(vals)
         if vals.get('state') in ('open', 'close'):

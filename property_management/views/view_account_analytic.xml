@@ -128,7 +128,7 @@
                             name="button_cancel_tenancy"
                             string="Cancel Tenancy"
                             type="object"
-                            invisible="tenancy_cancelled != False or state != 'open'"
+                            invisible="not show_cancel_tenancy_btn"
                             colspan="2"
                             class="oe_highlight"
                             confirm="Are you sure you want to Cancel?"
@@ -137,7 +137,7 @@
                             name="button_close"
                             string="Close"
                             type="object"
-                            invisible="state != 'open'"
+                            invisible="state not in ('open', 'pending', 'expired')"
                             class="oe_highlight"
                             colspan="2"
                         />
@@ -195,6 +195,7 @@
                             <field name="plan_id" invisible="1"/>
                             <field name="is_property" invisible="1"/>
                             <field name="tenancy_cancelled" invisible="1"/>
+                            <field name="show_cancel_tenancy_btn" invisible="1"/>
                             <field name="invoice_id" invisible="1"/>
                         </group>
                         <group string="Tenancy Information" name="tenancy_info">

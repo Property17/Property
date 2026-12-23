@@ -2,8 +2,11 @@
 import base64
 import json
 import re
+from calendar import monthrange
 from datetime import date
 from functools import lru_cache
+
+from dateutil.relativedelta import relativedelta
 
 from markupsafe import Markup, escape
 from num2words import num2words
@@ -127,6 +130,36 @@ class PropertyReceiptMixin(models.AbstractModel):
         return value.strftime('%d/%m/%Y') if value else ''
 
     @api.model
+    def _receipt_period_end(self, schedule, tenancy):
+        """End of rent period for the receipt when the schedule line has no end_date."""
+        if schedule.end_date:
+            return schedule.end_date
+        start = schedule.start_date
+        if not start:
+            return False
+        next_line = self.env['tenancy.rent.schedule'].search([
+            ('tenancy_id', '=', tenancy.id),
+            ('start_date', '>', start),
+            ('id', '!=', schedule.id),
+        ], order='start_date asc', limit=1)
+        if next_line and next_line.start_date:
+            return next_line.start_date - relativedelta(days=1)
+        return start.replace(day=monthrange(start.year, start.month)[1])
+
+    @api.model
+    def _receipt_period_text(self, schedule, tenancy):
+        if not schedule or not schedule.start_date:
+            return ''
+        end = self._receipt_period_end(schedule, tenancy)
+        start_txt = self._receipt_format_date(schedule.start_date)
+        if not end:
+            return start_txt
+        end_txt = self._receipt_format_date(end)
+        if end_txt == start_txt:
+            return start_txt
+        return '%s - %s' % (start_txt, end_txt)
+
+    @api.model
     def _receipt_amount_in_words(self, amount):
         return num2words(amount or 0, lang='ar_001') + _(' فقط ')
 
@@ -160,10 +193,7 @@ class PropertyReceiptMixin(models.AbstractModel):
                 raise ValidationError(_("You don't have accesses to print in this state"))
             tenancy, schedule = self._receipt_tenancy(move)
             building, property_no = self._receipt_units(move, tenancy)
-            period = ' - '.join(filter(None, [
-                self._receipt_format_date(schedule.start_date) if schedule else '',
-                self._receipt_format_date(schedule.end_date) if schedule else '',
-            ]))
+            period = self._receipt_period_text(schedule, tenancy) if schedule and tenancy else ''
             base = {
                 'move': move,
                 'currency': move.currency_id,

@@ -160,26 +160,6 @@ class AccountAnalyticAccount(models.Model):
     #             self.write({'state': 'book'})
     #     return res
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        """Book linked multi-properties when creating a multi-prop tenancy."""
-        records = super().create(vals_list)
-        Asset = self.env['account.asset']
-        for record, vals in zip(records, vals_list):
-            if not vals.get('multi_prop'):
-                continue
-            tenant_id = vals.get('tenant_id', False)
-            for command in vals.get('prop_ids') or []:
-                # O2M create command: (0, 0, {values})
-                if command and command[0] == 0 and command[2]:
-                    property_id = command[2].get('property_id')
-                    if property_id:
-                        Asset.browse(property_id).write({
-                            'current_tenant_id': tenant_id,
-                            'property_state': 'book',
-                        })
-        return records
-
     def button_start(self):
         """
         This button method is used to Change Tenancy state to Open.
