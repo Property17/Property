@@ -20,28 +20,29 @@
             <t t-out="receipt_font_css"/>
             .mm-receipt, .mm-receipt * { font-family: 'Lato', sans-serif; }
             .mm-receipt .mm-ar, .mm-receipt .ar { font-family: '<t t-out="receipt_font_family"/>', sans-serif; }
-            .mm-receipt { direction: rtl; color: #000; max-height: 98mm; overflow: hidden; }
+            .mm-receipt { direction: rtl; color: #000; page-break-inside: avoid; }
             .mm-receipt table.mm-r { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .mm-receipt table.mm-r td { border: 1px solid #000; padding: 0 2px; vertical-align: middle; font-size: 8.5px; height: 7mm; line-height: 1.1; }
-            .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; }
-            .mm-receipt td.mm-lbl .ar { display: block; font-size: 7.5px; }
-            .mm-receipt td.mm-lbl .en { display: block; font-size: 6.5px; direction: ltr; text-align: right; }
-            .mm-receipt td.mm-val { text-align: center; font-weight: bold; }
-            .mm-receipt tr.mm-row-sign td { height: 11mm; }
-            .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; }
-            .mm-receipt td.mm-sign img { max-height: 9mm; max-width: 100%; }
+            .mm-receipt table.mm-r td { border: 1px solid #000; padding: 1px 3px; vertical-align: middle; font-size: 9px; line-height: 1.25; overflow: visible; }
+            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 8.5mm; }
+            .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 1px 2px; }
+            .mm-receipt td.mm-lbl .ar { display: block; font-size: 8px; line-height: 1.2; white-space: normal; }
+            .mm-receipt td.mm-lbl .en { display: block; font-size: 7px; line-height: 1.15; direction: ltr; text-align: right; white-space: normal; }
+            .mm-receipt td.mm-val { text-align: center; font-weight: bold; word-wrap: break-word; }
+            .mm-receipt tr.mm-row-sign td { height: 10mm; }
+            .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; font-weight: normal; }
+            .mm-receipt td.mm-sign img { max-height: 8mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
-            .mm-receipt td.mm-period { white-space: nowrap; font-size: 7.5px; direction: rtl; unicode-bidi: embed; }
-            .mm-receipt table.mm-notes { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; direction: ltr; }
-            .mm-receipt table.mm-notes td { font-size: 5.5px; line-height: 1.15; padding: 0 5px; border: none !important; height: auto; vertical-align: top; overflow: hidden; word-wrap: break-word; }
-            .mm-receipt table.mm-notes td.en { width: 50%; direction: ltr; text-align: left; }
-            .mm-receipt table.mm-notes td.ar { width: 50%; direction: rtl; text-align: right; }
+            .mm-receipt td.mm-period { white-space: nowrap; font-size: 8px; direction: rtl; unicode-bidi: plaintext; }
+            .mm-receipt table.mm-notes { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; margin-top: 1.5mm; direction: ltr; }
+            .mm-receipt table.mm-notes td { font-size: 6.5px; line-height: 1.3; padding: 1px 6px 2px; border: none !important; height: auto; vertical-align: top; overflow: visible; word-wrap: break-word; overflow-wrap: break-word; }
+            .mm-receipt table.mm-notes td.en { width: 50%; direction: ltr; text-align: left; padding-right: 8px; }
+            .mm-receipt table.mm-notes td.ar { width: 50%; direction: rtl; text-align: right; padding-left: 8px; }
         </style>
     </template>
 
     <template id="mm_receipt_label">
         <td class="mm-lbl">
-            <span class="ar" t-out="ar"/>
+            <span class="ar mm-ar" t-out="ar"/>
             <span class="en" t-out="en"/>
         </td>
     </template>
@@ -130,6 +131,7 @@
 
     <template id="mm_receipt_report">
         <t t-call="web.basic_layout">
+            <style>main .article { padding: 0 !important; margin: 0 !important; max-width: none !important; }</style>
             <t t-call="pyment_report.mm_receipt_styles"/>
             <t t-foreach="docs" t-as="doc1">
                 <t t-set="doc1_first" t-value="doc1_index == 0"/>
