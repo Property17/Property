@@ -4,7 +4,7 @@
     'author': "My Company",
     'website': "http://www.yourcompany.com",
     'category': 'Uncategorized',
-    'version': '20.0.1.1.4',
+    'version': '20.0.1.1.5',
     'depends': ['base', 'account', 'property_management', 'mm_property_inherit_new'],
 
     # always loaded
