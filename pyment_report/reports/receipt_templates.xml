@@ -45,7 +45,15 @@
                 overflow: hidden;
                 color: #000;
             }
-            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 7.6mm; }
+            .mm-receipt table.mm-r tr.mm-row-title td {
+                height: 6mm;
+                text-align: center;
+                font-size: 11px;
+                font-weight: bold;
+                padding: 2px 6px;
+                vertical-align: middle;
+            }
+            .mm-receipt table.mm-r tr:not(.mm-row-sign):not(.mm-row-title) td { height: 7.4mm; }
             .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 3px 5px; }
             .mm-receipt td.mm-lbl .ar { display: block; font-size: 8px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; white-space: normal; color: #000; }
             .mm-receipt td.mm-lbl .en { display: block; font-size: 7px; font-weight: 600; line-height: 1.15; margin-top: 1px; direction: ltr; text-align: right; white-space: normal; color: #111; }
@@ -89,8 +97,17 @@
 
     <template id="mm_receipt_document">
         <div class="page mm-receipt" t-att-style="'page-break-before: always;' if not doc1_first else ''">
-            <!-- Title row omitted: printed on pre-printed letterhead (top 3.5 cm) -->
             <table class="mm-r">
+                <tr class="mm-row-title">
+                    <td colspan="6">
+                        <t t-if="doc1['is_deposit']">
+                            <span class="mm-ar">إيصال التأمين</span>&#160;&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
+                        </t>
+                        <t t-else="">
+                            <span class="mm-ar">إيصال الايجار</span>&#160;&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
+                        </t>
+                    </td>
+                </tr>
                 <tr>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="رقم الايصال" en.f="Receipt Number"/>
                     <td class="mm-val" t-out="mm_ar(doc1['receipt_no'])"/>
