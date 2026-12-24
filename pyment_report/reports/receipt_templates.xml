@@ -18,27 +18,64 @@
     <template id="mm_receipt_styles">
         <style>
             <t t-out="receipt_font_css"/>
-            .mm-receipt, .mm-receipt * { font-family: 'Lato', sans-serif; }
+            .mm-receipt, .mm-receipt * { box-sizing: border-box; font-family: 'Lato', sans-serif; }
             .mm-receipt .mm-ar, .mm-receipt .ar { font-family: '<t t-out="receipt_font_family"/>', sans-serif; }
-            .mm-receipt { direction: rtl; color: #000; page-break-inside: avoid; }
-            .mm-receipt table.mm-r { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            .mm-receipt table.mm-r td { border: 1px solid #000; padding: 2px 4px; vertical-align: middle; font-size: 11px; line-height: 1.3; overflow: visible; color: #000; }
-            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 8.5mm; }
-            .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 2px 3px; }
-            .mm-receipt td.mm-lbl .ar { display: block; font-size: 10px; font-weight: bold; line-height: 1.25; white-space: normal; color: #000; }
-            .mm-receipt td.mm-lbl .en { display: block; font-size: 9px; font-weight: 600; line-height: 1.2; direction: ltr; text-align: right; white-space: normal; color: #111; }
-            .mm-receipt td.mm-val { text-align: center; font-weight: bold; font-size: 11px; word-wrap: break-word; color: #000; }
-            .mm-receipt tr.mm-row-sign td { height: 10mm; }
+            /* LTR wrapper: wkhtmltopdf shrinks RTL tables to content width */
+            .mm-receipt {
+                direction: ltr;
+                width: 100%;
+                max-width: 100%;
+                color: #000;
+                max-height: 98mm;
+                overflow: hidden;
+                page-break-inside: avoid;
+            }
+            .mm-receipt table.mm-r {
+                direction: rtl;
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+            .mm-receipt table.mm-r td {
+                border: 1px solid #000;
+                padding: 1px 3px;
+                vertical-align: middle;
+                font-size: 9px;
+                line-height: 1.2;
+                overflow: hidden;
+                color: #000;
+            }
+            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 7.2mm; }
+            .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 1px 3px; }
+            .mm-receipt td.mm-lbl .ar { display: block; font-size: 8px; font-weight: bold; line-height: 1.15; white-space: normal; color: #000; }
+            .mm-receipt td.mm-lbl .en { display: block; font-size: 7px; font-weight: 600; line-height: 1.1; direction: ltr; text-align: right; white-space: normal; color: #111; }
+            .mm-receipt td.mm-val { text-align: center; font-weight: bold; font-size: 9px; word-wrap: break-word; color: #000; }
+            .mm-receipt tr.mm-row-sign td { height: 9mm; }
             .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; font-weight: normal; }
-            .mm-receipt td.mm-sign img { max-height: 8mm; max-width: 100%; }
+            .mm-receipt td.mm-sign img { max-height: 7.5mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
-            .mm-receipt td.mm-period { white-space: nowrap; font-size: 10px; font-weight: bold; direction: rtl; unicode-bidi: plaintext; color: #000; }
-            .mm-receipt table.mm-notes { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; margin-top: 1.5mm; direction: ltr; }
-            .mm-receipt table.mm-notes td { font-size: 8px; line-height: 1.35; padding: 2px 6px 3px; border: none !important; height: auto; vertical-align: top; overflow: visible; word-wrap: break-word; overflow-wrap: break-word; color: #000; }
-            .mm-receipt table.mm-notes td.ar { font-weight: 600; }
-            .mm-receipt table.mm-notes td.en { font-weight: 500; }
-            .mm-receipt table.mm-notes td.en { width: 50%; direction: ltr; text-align: left; padding-right: 8px; }
-            .mm-receipt table.mm-notes td.ar { width: 50%; direction: rtl; text-align: right; padding-left: 8px; }
+            .mm-receipt td.mm-period { white-space: nowrap; font-size: 8.5px; font-weight: bold; direction: rtl; unicode-bidi: plaintext; color: #000; }
+            .mm-receipt table.mm-notes {
+                direction: rtl;
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+                margin-top: 1mm;
+            }
+            .mm-receipt table.mm-notes td {
+                font-size: 6.5px;
+                line-height: 1.25;
+                padding: 0 5px 1px;
+                border: none !important;
+                height: auto;
+                vertical-align: top;
+                overflow: hidden;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                color: #000;
+            }
+            .mm-receipt table.mm-notes td.ar { font-weight: 600; width: 50%; text-align: right; padding-left: 6px; }
+            .mm-receipt table.mm-notes td.en { font-weight: 500; width: 50%; direction: ltr; text-align: left; padding-right: 6px; }
         </style>
     </template>
 
@@ -61,15 +98,15 @@
                     <t t-call="pyment_report.mm_receipt_label" ar.f="تاريخ الاستحقاق" en.f="Due Date"/>
                     <td class="mm-val" t-out="doc1['due_date']"/>
                 </tr>
-                <tr>
+                <tr t-if="doc1['tenant']">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="اسم المستأجر" en.f="Tenant Name"/>
                     <td colspan="5" class="mm-val" t-out="mm_ar(doc1['tenant'])"/>
                 </tr>
-                <tr>
+                <tr t-if="doc1['building']">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="البناية" en.f="Building"/>
                     <td colspan="5" class="mm-val" t-out="mm_ar(doc1['building'])"/>
                 </tr>
-                <tr>
+                <tr t-if="doc1['property_no']">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="رقم الوحدة" en.f="Property NO"/>
                     <td colspan="5" class="mm-val" t-out="mm_ar(doc1['property_no'])"/>
                 </tr>
@@ -80,8 +117,13 @@
                         <t t-call="pyment_report.mm_receipt_label" ar.f="قيمة التأمين" en.f="Deposit Amount"/>
                     </t>
                     <t t-else="">
-                        <t t-call="pyment_report.mm_receipt_label" ar.f="عن الفترة" en.f="For the Period"/>
-                        <td colspan="3" class="mm-val mm-period" t-out="mm_ar(doc1['period'])"/>
+                        <t t-if="doc1['period']">
+                            <t t-call="pyment_report.mm_receipt_label" ar.f="عن الفترة" en.f="For the Period"/>
+                            <td colspan="3" class="mm-val mm-period" t-out="mm_ar(doc1['period'])"/>
+                        </t>
+                        <t t-else="">
+                            <td colspan="4"/>
+                        </t>
                         <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة الايجارية" en.f="Rental Amount"/>
                     </t>
                     <td class="mm-val mm-ltr" t-out="mm_money(doc1['amount'], doc1['currency'])"/>
@@ -91,17 +133,26 @@
                     <td class="mm-val mm-ltr">
                         <t t-if="doc1['receipt_no']" t-out="mm_money(doc1['amount_paid'], doc1['currency'])"/>
                     </td>
-                    <td colspan="2" class="mm-val" style="font-weight: normal;" t-out="mm_ar(doc1['amount_words'])"/>
-                    <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
-                    <td class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
+                    <t t-if="doc1['amount_words']">
+                        <td t-att-colspan="4 if not doc1['pending'] else 2" class="mm-val" style="font-weight: normal;" t-out="mm_ar(doc1['amount_words'])"/>
+                    </t>
+                    <t t-else="">
+                        <td t-att-colspan="4 if not doc1['pending'] else 2"/>
+                    </t>
+                    <t t-if="doc1['pending']">
+                        <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
+                        <td class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
+                    </t>
                 </tr>
                 <tr>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="تاريخ الدفع" en.f="Payment Date"/>
                     <td class="mm-val" t-out="doc1['payment_date']"/>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="طريقة الدفع" en.f="Payment Method"/>
-                    <td class="mm-val" t-out="mm_ar(doc1['payment_method'])"/>
-                    <t t-call="pyment_report.mm_receipt_label" ar.f="مرجع الدفع" en.f="Payment Reference"/>
-                    <td class="mm-val" t-out="mm_ar(doc1['payment_reference'])"/>
+                    <td t-att-colspan="3 if not doc1['payment_reference'] else 1" class="mm-val" t-out="mm_ar(doc1['payment_method'])"/>
+                    <t t-if="doc1['payment_reference']">
+                        <t t-call="pyment_report.mm_receipt_label" ar.f="مرجع الدفع" en.f="Payment Reference"/>
+                        <td class="mm-val" t-out="mm_ar(doc1['payment_reference'])"/>
+                    </t>
                 </tr>
                 <tr class="mm-row-sign">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="ملاحظات" en.f="Notes"/>
@@ -116,16 +167,16 @@
             </table>
             <table class="mm-notes">
                 <tr>
+                    <td class="ar mm-ar">لا يعتبر الايصال صالحا مالم يكن مختوما وموقعا من قبل الشركة</td>
                     <td class="en">Valid only when stamped and signed by the company.</td>
-                    <td class="ar">لا يعتبر الايصال صالحا مالم يكن مختوما وموقعا من قبل الشركة</td>
                 </tr>
                 <tr>
+                    <td class="ar mm-ar">هذا الايصال اثبات بالدفع فقط ولا يعتد به في تحديد القيمة الايجارية</td>
                     <td class="en">This receipt is proof of payment only and does not determine the rent amount.</td>
-                    <td class="ar">هذا الايصال اثبات بالدفع فقط ولا يعتد به في تحديد القيمة الايجارية</td>
                 </tr>
                 <tr>
+                    <td class="ar mm-ar">يعتبر هذا الايصال لاغي في حالة عدم تحصيل الشيك</td>
                     <td class="en">This receipt is void if the cheque is not collected.</td>
-                    <td class="ar">يعتبر هذا الايصال لاغي في حالة عدم تحصيل الشيك</td>
                 </tr>
             </table>
         </div>
@@ -133,7 +184,7 @@
 
     <template id="mm_receipt_report">
         <t t-call="web.basic_layout">
-            <style>main .article { padding: 0 !important; margin: 0 !important; max-width: none !important; }</style>
+            <style>main .article { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }</style>
             <t t-call="pyment_report.mm_receipt_styles"/>
             <t t-foreach="docs" t-as="doc1">
                 <t t-set="doc1_first" t-value="doc1_index == 0"/>
