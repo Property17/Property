@@ -117,6 +117,7 @@ class ReportMultiInvoice(models.AbstractModel):
     @api.model
     def _get_report_values(self, docids, data=None):
         res = super()._get_report_values(docids, data)
+        Mixin = self.env['pyment_report.receipt.mixin']
         for doc in res.get('docs') or []:
             if _include_stamp(self.env):
                 move = doc['move']
@@ -125,6 +126,7 @@ class ReportMultiInvoice(models.AbstractModel):
                 )
             else:
                 doc['stamp_data_uri'] = False
+            Mixin._receipt_apply_visibility(doc)
         return res
 
 

@@ -129,23 +129,27 @@
                     </t>
                     <td class="mm-val mm-ltr" t-out="mm_money(doc1['amount'], doc1['currency'])"/>
                 </tr>
-                <tr>
-                    <t t-call="pyment_report.mm_receipt_label" ar.f="المبلغ المدفوع" en.f="Amount Paid"/>
-                    <td class="mm-val mm-ltr">
-                        <t t-if="doc1['receipt_no']" t-out="mm_money(doc1['amount_paid'], doc1['currency'])"/>
-                    </td>
-                    <t t-if="doc1['amount_words']">
-                        <td t-att-colspan="4 if not doc1['pending'] else 2" class="mm-val" style="font-weight: normal;" t-out="mm_ar(doc1['amount_words'])"/>
+                <tr t-if="doc1['show_payment_details'] or doc1['show_pending']">
+                    <t t-if="doc1['show_payment_details']">
+                        <t t-call="pyment_report.mm_receipt_label" ar.f="المبلغ المدفوع" en.f="Amount Paid"/>
+                        <td class="mm-val mm-ltr" t-out="mm_money(doc1['amount_paid'], doc1['currency'])"/>
+                        <t t-if="doc1['amount_words']">
+                            <td t-att-colspan="4 if not doc1['show_pending'] else 2" class="mm-val" style="font-weight: normal;" t-out="mm_ar(doc1['amount_words'])"/>
+                        </t>
+                        <t t-else="">
+                            <td t-att-colspan="4 if not doc1['show_pending'] else 2"/>
+                        </t>
+                        <t t-if="doc1['show_pending']">
+                            <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
+                            <td class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
+                        </t>
                     </t>
-                    <t t-else="">
-                        <td t-att-colspan="4 if not doc1['pending'] else 2"/>
-                    </t>
-                    <t t-if="doc1['pending']">
+                    <t t-elif="doc1['show_pending']">
                         <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
-                        <td class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
+                        <td colspan="5" class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
                     </t>
                 </tr>
-                <tr>
+                <tr t-if="doc1['show_payment_details']">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="تاريخ الدفع" en.f="Payment Date"/>
                     <td class="mm-val" t-out="doc1['payment_date']"/>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="طريقة الدفع" en.f="Payment Method"/>
@@ -155,7 +159,7 @@
                         <td class="mm-val" t-out="mm_ar(doc1['payment_reference'])"/>
                     </t>
                 </tr>
-                <tr class="mm-row-sign">
+                <tr class="mm-row-sign" t-if="doc1['show_sign_row']">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="ملاحظات" en.f="Notes"/>
                     <td class="mm-val mm-sign" style="font-weight: normal;" t-out="mm_ar(doc1['notes'])"/>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="اسم المستلم" en.f="Received By"/>

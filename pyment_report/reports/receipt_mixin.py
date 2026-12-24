@@ -184,6 +184,25 @@ class PropertyReceiptMixin(models.AbstractModel):
         return ''
 
     @api.model
+    def _receipt_visibility_flags(self, doc):
+        """Which optional receipt rows/columns to render (empty = hidden)."""
+        currency = doc['currency']
+        pending = doc.get('pending') or 0.0
+        paid = bool(doc.get('receipt_no'))
+        return {
+            'show_payment_details': paid,
+            'show_pending': not currency.is_zero(pending),
+            'show_sign_row': paid or bool(
+                doc.get('notes') or doc.get('received_by') or doc.get('stamp_data_uri')
+            ),
+        }
+
+    @api.model
+    def _receipt_apply_visibility(self, doc):
+        doc.update(self._receipt_visibility_flags(doc))
+        return doc
+
+    @api.model
     def _receipt_docs(self, moves, is_deposit):
         """One receipt per payment; unpaid invoices print once with empty payment fields."""
         portal_payment_id = self.env.context.get('portal_payment_id')
@@ -210,7 +229,7 @@ class PropertyReceiptMixin(models.AbstractModel):
 
             payments = self._receipt_payments(move)
             if not payments:
-                docs.append(dict(
+                docs.append(self._receipt_apply_visibility(dict(
                     base,
                     receipt_no='',
                     amount_paid=False,
@@ -220,7 +239,7 @@ class PropertyReceiptMixin(models.AbstractModel):
                     payment_method='',
                     payment_reference=self._receipt_payment_reference(False, move, schedule),
                     received_by='',
-                ))
+                )))
                 continue
 
             cumulative = 0.0
@@ -228,7 +247,7 @@ class PropertyReceiptMixin(models.AbstractModel):
                 cumulative += amount
                 if portal_payment_id and payment.id != portal_payment_id:
                     continue
-                docs.append(dict(
+                docs.append(self._receipt_apply_visibility(dict(
                     base,
                     receipt_no=payment.name or '',
                     amount_paid=amount,
@@ -243,7 +262,7 @@ class PropertyReceiptMixin(models.AbstractModel):
                     ),
                     payment_reference=self._receipt_payment_reference(payment, move, schedule),
                     received_by=payment.create_uid.name or '',
-                ))
+                )))
         return docs
 
     @api.model
