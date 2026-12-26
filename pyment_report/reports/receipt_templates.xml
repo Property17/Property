@@ -38,31 +38,31 @@
             }
             .mm-receipt table.mm-r td {
                 border: 1px solid #000;
-                padding: 2px 6px;
+                padding: 3px 7px;
                 vertical-align: middle;
-                font-size: 9px;
+                font-size: 11px;
                 line-height: 1.35;
                 overflow: hidden;
                 color: #000;
             }
             .mm-receipt table.mm-r tr.mm-row-title td {
-                height: 6mm;
+                height: 7mm;
                 text-align: center;
-                font-size: 11px;
+                font-size: 14px;
                 font-weight: bold;
-                padding: 2px 6px;
+                padding: 3px 6px;
                 vertical-align: middle;
             }
-            .mm-receipt table.mm-r tr:not(.mm-row-sign):not(.mm-row-title) td { height: 7.4mm; }
-            .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 3px 5px; }
-            .mm-receipt td.mm-lbl .ar { display: block; font-size: 8px; font-weight: bold; line-height: 1.2; margin-bottom: 2px; white-space: normal; color: #000; }
-            .mm-receipt td.mm-lbl .en { display: block; font-size: 7px; font-weight: 600; line-height: 1.15; margin-top: 1px; direction: ltr; text-align: right; white-space: normal; color: #111; }
-            .mm-receipt td.mm-val { text-align: center; font-weight: bold; font-size: 9px; padding-left: 8px; padding-right: 8px; word-wrap: break-word; color: #000; }
-            .mm-receipt tr.mm-row-sign td { height: 9.5mm; }
+            .mm-receipt table.mm-r tr:not(.mm-row-sign):not(.mm-row-title) td { height: 8.5mm; }
+            .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 4px 6px; }
+            .mm-receipt td.mm-lbl .ar { display: block; font-size: 10px; font-weight: bold; line-height: 1.25; margin-bottom: 2px; white-space: normal; color: #000; }
+            .mm-receipt td.mm-lbl .en { display: block; font-size: 9px; font-weight: 600; line-height: 1.2; margin-top: 1px; direction: ltr; text-align: right; white-space: normal; color: #111; }
+            .mm-receipt td.mm-val { text-align: center; font-weight: bold; font-size: 11px; padding-left: 8px; padding-right: 8px; word-wrap: break-word; color: #000; }
+            .mm-receipt tr.mm-row-sign td { height: 11mm; }
             .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; font-weight: normal; }
-            .mm-receipt td.mm-sign img { max-height: 7.5mm; max-width: 100%; }
+            .mm-receipt td.mm-sign img { max-height: 9mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
-            .mm-receipt td.mm-period { white-space: nowrap; font-size: 8.5px; font-weight: bold; direction: rtl; unicode-bidi: plaintext; color: #000; }
+            .mm-receipt td.mm-period { white-space: nowrap; font-size: 10px; font-weight: bold; direction: rtl; unicode-bidi: plaintext; color: #000; }
             .mm-receipt table.mm-notes {
                 direction: rtl;
                 width: 100%;
@@ -72,9 +72,9 @@
                 margin-top: 2.5mm;
             }
             .mm-receipt table.mm-notes td {
-                font-size: 6.5px;
-                line-height: 1.35;
-                padding: 2px 8px 3px;
+                font-size: 8px;
+                line-height: 1.4;
+                padding: 3px 8px 4px;
                 border: none !important;
                 height: auto;
                 vertical-align: top;
