@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_property_intercompany_scheme_form" model="ir.ui.view">
+        <field name="name">property.intercompany.scheme.form</field>
+        <field name="model">property.intercompany.scheme</field>
+        <field name="arch" type="xml">
+            <form string="Counterparty scheme">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="setup_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="target_company_id"/>
+                            <field name="target_journal_id"/>
+                            <field name="invoice_auto_entry"/>
+                            <field name="amount_basis"/>
+                        </group>
+                    </group>
+                    <group string="Target journal entry accounts" colspan="2">
+                        <field name="tgt_collection_account_id"/>
+                        <field name="tgt_revenue_account_id"/>
+                    </group>
+                    <group string="Payment unified entry (source company)" colspan="2">
+                        <field name="payment_auto_entry"/>
+                        <field name="source_journal_id"/>
+                        <field name="src_collection_account_id"/>
+                        <field name="src_related_party_account_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_property_intercompany_scheme_list" model="ir.ui.view">
+        <field name="name">property.intercompany.scheme.list</field>
+        <field name="model">property.intercompany.scheme</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="target_company_id"/>
+                <field name="invoice_auto_entry"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_property_intercompany_scheme" model="ir.actions.act_window">
+        <field name="name">Counterparty schemes</field>
+        <field name="res_model">property.intercompany.scheme</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

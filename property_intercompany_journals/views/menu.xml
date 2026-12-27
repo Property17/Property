@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_property_intercompany_root"
+        name="Intercompany journals"
+        parent="account.menu_finance_configuration"
+        sequence="95"/>
+    <menuitem id="menu_property_intercompany_setup"
+        name="Setup"
+        parent="menu_property_intercompany_root"
+        action="action_property_intercompany_setup"
+        sequence="10"/>
+    <menuitem id="menu_property_intercompany_scheme"
+        name="Counterparty schemes"
+        parent="menu_property_intercompany_root"
+        action="action_property_intercompany_scheme"
+        sequence="20"/>
+    <menuitem id="menu_property_intercompany_link"
+        name="Links"
+        parent="menu_property_intercompany_root"
+        action="action_property_intercompany_link"
+        sequence="30"/>
+</odoo>

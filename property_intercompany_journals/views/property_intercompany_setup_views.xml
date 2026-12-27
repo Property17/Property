@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_property_intercompany_setup_form" model="ir.ui.view">
+        <field name="name">property.intercompany.setup.form</field>
+        <field name="model">property.intercompany.setup</field>
+        <field name="arch" type="xml">
+            <form string="Intercompany setup">
+                <sheet>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="ambiguity_policy"/>
+                        <field name="auto_post_mirror"/>
+                        <field name="on_reset_to_draft"/>
+                        <field name="source_misc_journal_id"/>
+                    </group>
+                    <notebook>
+                        <page string="Counterparty schemes" name="schemes">
+                            <field name="scheme_ids" context="{'default_setup_id': id}">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="target_company_id"/>
+                                    <field name="invoice_auto_entry"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_property_intercompany_setup_list" model="ir.ui.view">
+        <field name="name">property.intercompany.setup.list</field>
+        <field name="model">property.intercompany.setup</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="company_id"/>
+                <field name="ambiguity_policy"/>
+                <field name="auto_post_mirror"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_property_intercompany_setup" model="ir.actions.act_window">
+        <field name="name">Intercompany setup</field>
+        <field name="res_model">property.intercompany.setup</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

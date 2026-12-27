@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_intercompany" model="ir.ui.view">
+        <field name="name">account.payment.form.intercompany</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_intercompany_unified"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-exchange"
+                    invisible="intercompany_unified_count == 0">
+                    <field name="intercompany_unified_count" widget="statinfo" string="Unified entry"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

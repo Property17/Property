@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_property_tenancy_form_intercompany" model="ir.ui.view">
+        <field name="name">property.tenancy.form.intercompany</field>
+        <field name="model">property.tenancy</field>
+        <field name="inherit_id" ref="property_management.property_analytic_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="intercompany_scheme_id"
+                    groups="account.group_account_user"
+                    options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
