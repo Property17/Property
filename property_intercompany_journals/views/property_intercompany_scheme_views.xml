@@ -8,8 +8,12 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="setup_id" invisible="1"/>
-                            <field name="company_id" invisible="1"/>
+                            <field name="setup_id"
+                                string="Source company setup"
+                                options="{'no_create': True}"
+                                force_save="1"
+                                readonly="id"/>
+                            <field name="company_id" readonly="1"/>
                             <field name="name"/>
                             <field name="code"/>
                         </group>
@@ -52,5 +56,14 @@
         <field name="name">Counterparty schemes</field>
         <field name="res_model">property.intercompany.scheme</field>
         <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a counterparty scheme for each linked company (e.g. Marina, Lamarina).
+            </p>
+            <p>
+                You need an <b>Intercompany setup</b> record for your source company first
+                (menu Setup). The setup is filled in automatically when you work from that company.
+            </p>
+        </field>
     </record>
 </odoo>

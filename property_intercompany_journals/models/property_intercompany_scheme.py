@@ -92,6 +92,36 @@ class PropertyIntercompanyScheme(models.Model):
         readonly=True,
     )
 
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        if 'setup_id' in fields_list and not res.get('setup_id'):
+            setup_id = self.env.context.get('default_setup_id')
+            if setup_id:
+                res['setup_id'] = setup_id
+            else:
+                setup = self.env['property.intercompany.setup']._get_for_company(
+                    self.env.company,
+                )
+                if setup:
+                    res['setup_id'] = setup.id
+        return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Setup = self.env['property.intercompany.setup']
+        for vals in vals_list:
+            if vals.get('setup_id'):
+                continue
+            company = self.env.company
+            if vals.get('company_id'):
+                company = self.env['res.company'].browse(vals['company_id'])
+            setup = Setup._get_for_company(company)
+            if not setup:
+                setup = Setup.create({'company_id': company.id})
+            vals['setup_id'] = setup.id
+        return super().create(vals_list)
+
     @api.constrains('invoice_auto_entry', 'tgt_collection_account_id', 'tgt_revenue_account_id')
     def _check_invoice_accounts(self):
         for rec in self:
