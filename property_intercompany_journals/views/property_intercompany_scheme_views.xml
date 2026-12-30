@@ -24,15 +24,28 @@
                             <field name="amount_basis"/>
                         </group>
                     </group>
-                    <group string="Target journal entry accounts" colspan="2">
-                        <field name="tgt_collection_account_id"/>
-                        <field name="tgt_revenue_account_id"/>
+                    <group string="Target journal entry accounts (Marina / Lamarina company)" colspan="2"
+                        invisible="not invoice_auto_entry">
+                        <field name="tgt_collection_account_id" required="invoice_auto_entry"/>
+                        <field name="tgt_revenue_account_id" required="invoice_auto_entry"/>
                     </group>
-                    <group string="Payment unified entry (source company)" colspan="2">
+                    <group string="Payment unified entry (Al Harees company)" colspan="2">
                         <field name="payment_auto_entry"/>
-                        <field name="source_journal_id"/>
-                        <field name="src_collection_account_id"/>
-                        <field name="src_related_party_account_id"/>
+                        <div class="alert alert-info o_form_label" role="status" colspan="2"
+                            invisible="not payment_auto_entry">
+                            When the tenant pays, one extra journal is created in Al Harees only.
+                            Choose the two accounts below from the Al Harees chart of accounts
+                            (rent under collection for Marina, and related party Marina).
+                        </div>
+                        <field name="source_journal_id"
+                            invisible="not payment_auto_entry"
+                            placeholder="Leave empty to use the journal from Intercompany setup"/>
+                        <field name="src_collection_account_id"
+                            invisible="not payment_auto_entry"
+                            required="payment_auto_entry"/>
+                        <field name="src_related_party_account_id"
+                            invisible="not payment_auto_entry"
+                            required="payment_auto_entry"/>
                     </group>
                 </sheet>
             </form>
