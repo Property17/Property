@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Property Intercompany Journal Entries',
-    'version': '20.0.1.0.9',
+    'version': '20.0.1.1.0',
     'category': 'Accounting/Accounting',
     'summary': 'Configurable journal entries in other companies when property invoices post',
     'depends': ['account', 'property_management'],
     'data': [
         'security/ir.access.csv',
+        'views/res_partner_views.xml',
         'views/property_intercompany_scheme_views.xml',
         'views/property_intercompany_setup_views.xml',
         'views/property_intercompany_link_views.xml',

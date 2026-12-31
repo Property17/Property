@@ -9,5 +9,6 @@ class PropertyTenancy(models.Model):
         'property.intercompany.scheme',
         string='Intercompany scheme',
         domain="[('company_id', '=', company_id)]",
-        help='Counterparty accounting scheme (e.g. Marina vs Lamarina).',
+        help='Optional for payment unified entries only. '
+             'Invoice target company comes from the property manager on each property / line.',
     )

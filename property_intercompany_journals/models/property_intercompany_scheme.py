@@ -180,7 +180,7 @@ class PropertyIntercompanyScheme(models.Model):
             amount = move.amount_total
         return sign * amount
 
-    def _create_invoice_mirror_entry(self, move, setup):
+    def _create_invoice_mirror_entry(self, move, setup, amount=None):
         self.ensure_one()
         Link = self.env['property.intercompany.link'].sudo()
         if Link.search_count([
@@ -191,7 +191,8 @@ class PropertyIntercompanyScheme(models.Model):
         ]):
             return Link.browse()
 
-        amount = self._invoice_amount(move)
+        if amount is None:
+            amount = self._invoice_amount(move)
         currency = move.currency_id
         if float_is_zero(amount, precision_rounding=currency.rounding):
             return Link.browse()
@@ -252,24 +253,124 @@ class PropertyIntercompanyScheme(models.Model):
         return link
 
     @api.model
-    def _resolve_for_invoice(self, move, setup):
-        schemes = setup.scheme_ids.filtered(lambda s: s.invoice_auto_entry)
-        if not schemes:
-            return self.browse()
+    def _company_from_property(self, asset):
+        if not asset:
+            return self.env['res.company']
+        manager = asset.property_manager
+        if not manager or not manager.company_id:
+            return self.env['res.company']
+        return manager.company_id
 
+    @api.model
+    def _invoice_product_lines_with_property(self, move):
+        return move.invoice_line_ids.filtered(
+            lambda line: line.display_type == 'product' and line.property_id
+        )
+
+    @api.model
+    def _single_property_assets_for_move(self, move):
+        assets = self.env['account.asset']
+        if move.property_id:
+            assets |= move.property_id
         tenancy = move.tenancy_id or getattr(move, 'new_tenancy_id', False)
-        explicit = tenancy.intercompany_scheme_id if tenancy else False
-        if (
-            explicit
-            and explicit.invoice_auto_entry
-            and explicit.company_id == move.company_id
-        ):
-            return explicit
+        if tenancy and not tenancy.multi_prop and tenancy.property_id:
+            assets |= tenancy.property_id
+        return assets
 
+    @api.model
+    def _line_amount_for_scheme(self, line, scheme):
+        if scheme.amount_basis == 'untaxed':
+            return line.price_subtotal
+        return line.price_total
+
+    @api.model
+    def _scheme_for_target_company(self, setup, target_company):
+        schemes = setup.scheme_ids.filtered(
+            lambda s: s.invoice_auto_entry and s.target_company_id == target_company
+        )
         if len(schemes) == 1:
             return schemes
-
         return self.browse()
+
+    @api.model
+    def create_invoice_mirrors_for_move(self, move, setup):
+        """Mirror journals in target companies derived from property managers."""
+        self = self.sudo()
+        Link = self.env['property.intercompany.link']
+        sign = -1 if move.move_type == 'out_refund' else 1
+        warnings = []
+        links = Link.browse()
+
+        lines = self._invoice_product_lines_with_property(move)
+        if lines:
+            line_by_company = {}
+            for line in lines:
+                target_co = self._company_from_property(line.property_id)
+                if not target_co:
+                    prop = line.property_id
+                    if not prop.property_manager:
+                        warnings.append(
+                            _('Property "%s" has no property manager.')
+                            % prop.display_name
+                        )
+                    else:
+                        warnings.append(
+                            _('Property manager "%s" has no company.')
+                            % prop.property_manager.display_name
+                        )
+                    continue
+                line_by_company.setdefault(target_co.id, self.env['account.move.line'])
+                line_by_company[target_co.id] |= line
+
+            for co_id, co_lines in line_by_company.items():
+                target_co = self.env['res.company'].browse(co_id)
+                scheme = self._scheme_for_target_company(setup, target_co)
+                if not scheme:
+                    warnings.append(
+                        _('No counterparty scheme for company "%s".')
+                        % target_co.name
+                    )
+                    continue
+                amount = sign * sum(
+                    self._line_amount_for_scheme(line, scheme) for line in co_lines
+                )
+                links |= scheme._create_invoice_mirror_entry(move, setup, amount=amount)
+            return links, warnings
+
+        assets = self._single_property_assets_for_move(move)
+        if not assets:
+            warnings.append(
+                _(
+                    'Intercompany: add Property on invoice lines (multi-property tenancy) '
+                    'or set property on the invoice / tenancy.'
+                )
+            )
+            return links, warnings
+        if len(assets) > 1:
+            warnings.append(
+                _(
+                    'Multi-property tenancy: set Property on each invoice line '
+                    'so the target company can be taken from each property manager.'
+                )
+            )
+            return links, warnings
+
+        target_co = self._company_from_property(assets)
+        if not target_co:
+            warnings.append(
+                _('Property "%s": set a property manager with a company.')
+                % assets.display_name
+            )
+            return links, warnings
+
+        scheme = self._scheme_for_target_company(setup, target_co)
+        if not scheme:
+            warnings.append(
+                _('No counterparty scheme for company "%s".') % target_co.name
+            )
+            return links, warnings
+        links |= scheme._create_invoice_mirror_entry(move, setup)
+        return links, warnings
 
     def _payment_journal(self, setup):
         self.ensure_one()

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_property_manager_company" model="ir.ui.view">
+        <field name="name">res.partner.form.property.manager.company</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="property_management.inherited_view_partner_form_tenant_id"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_manager']" position="after">
+                <field name="company_id"
+                    string="Managed company"
+                    invisible="not is_manager"
+                    required="is_manager"
+                    help="Operating company for this manager (used for automatic intercompany journals on rent invoices)."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -70,18 +70,17 @@ class AccountMove(models.Model):
             if not setup:
                 continue
 
-            scheme = Scheme._resolve_for_invoice(move, setup)
-            if not scheme:
+            links, warnings = Scheme.create_invoice_mirrors_for_move(move, setup)
+            for msg in warnings:
+                move.message_post(body=_('Intercompany: %s') % msg, message_type='notification')
+            if not links and not warnings:
                 move.message_post(
                     body=_(
-                        'Intercompany: no counterparty scheme matched for this invoice. '
-                        'Set Intercompany scheme on the tenancy, or use a single scheme on the setup.'
+                        'Intercompany: no mirror entry created '
+                        '(check property managers, companies, and counterparty schemes).'
                     ),
                     message_type='notification',
                 )
-                continue
-
-            scheme._create_invoice_mirror_entry(move, setup)
 
     def button_draft(self):
         res = super().button_draft()
