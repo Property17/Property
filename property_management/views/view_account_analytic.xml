@@ -140,6 +140,7 @@
                             invisible="state not in ('open', 'pending', 'expired')"
                             class="oe_highlight"
                             colspan="2"
+                            title="Available for In Progress, Renewal, and Expired contracts"
                         />
                     <field name="state" widget="statusbar" statusbar_visible="draft,book,open,pending,expired,close"/>
                 </header>

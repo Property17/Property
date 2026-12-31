@@ -39,6 +39,11 @@
         <field name="model">account.asset</field>
         <field name="inherit_id" ref="property_management.property_asset_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@class='oe_title']/h1/field[@name='name']" position="replace">
+                <field name="name_ar" required="1" placeholder="اسم العقار / الوحدة (عربي)" default_focus="1"/>
+                <field name="name_en" placeholder="Property / unit name (English)"/>
+                <field name="name" invisible="1"/>
+            </xpath>
             <!-- <xpath expr="//h1" position="after">
                 <div class="o_row">
                     <field name="analytic_account_id" required="1" placeholder="Analytic Account"/>
@@ -265,6 +270,12 @@
         <field name="model">tenant.partner</field>
         <field name="inherit_id" ref="property_management.property_tenant_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@class='oe_title']/h1/field[@name='name']" position="replace">
+                <label for="name_ar" string="Tenant name" class="oe_edit_only"/>
+                <field name="name_ar" required="1" placeholder="اسم المستأجر (عربي)" class="o_text_overflow"/>
+                <field name="name_en" placeholder="Tenant name (English)" class="o_text_overflow"/>
+                <field name="name" invisible="1"/>
+            </xpath>
             <xpath expr="//group/group[1]" position="inside">
                 <field name="work_address"/>
                 <field name="civil_number" required="1"/>

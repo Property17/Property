@@ -1427,20 +1427,31 @@ class PropertyTenancy(models.Model):
     def _cron_sync_renewal_reminder_states(self):
         self._sync_renewal_reminder_states()
 
+    def _tenancy_has_posted_rent_invoices(self):
+        """Posted customer invoices linked to this tenancy (schedule or direct on move)."""
+        self.ensure_one()
+        if any(
+            schedule.invoice_id and schedule.invoice_id.state == 'posted'
+            for schedule in self.rent_schedule_ids
+        ):
+            return True
+        return bool(self.env['account.move'].search_count([
+            ('tenancy_id', '=', self.id),
+            ('state', '=', 'posted'),
+            ('move_type', 'in', ('out_invoice', 'out_refund')),
+        ]))
+
     @api.depends(
         'tenancy_cancelled', 'state',
         'rent_schedule_ids.invoice_id.state',
     )
     def _compute_show_cancel_tenancy_btn(self):
-        """Allow cancel in any active state unless a rent schedule has a posted invoice."""
+        """Hide cancel once any posted rent invoice exists on the tenancy."""
         for tenancy in self:
             if tenancy.tenancy_cancelled or tenancy.state in ('cancelled', 'close'):
                 tenancy.show_cancel_tenancy_btn = False
                 continue
-            tenancy.show_cancel_tenancy_btn = not any(
-                schedule.invoice_id and schedule.invoice_id.state == 'posted'
-                for schedule in tenancy.rent_schedule_ids
-            )
+            tenancy.show_cancel_tenancy_btn = not tenancy._tenancy_has_posted_rent_invoices()
 
     def button_cancel_tenancy(self):
         """
