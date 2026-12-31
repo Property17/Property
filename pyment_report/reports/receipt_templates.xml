@@ -32,21 +32,25 @@
                 overflow: hidden;
                 page-break-inside: avoid;
             }
-            .mm-receipt-title-top {
+            .mm-receipt .mm-receipt-title-top {
+                display: block;
                 text-align: center;
                 font-weight: bold;
                 font-size: 11px;
-                line-height: 1.2;
-                margin: -5mm 0 0.5mm 0;
+                line-height: 1.35;
+                margin: 0 0 1.5mm 0;
                 padding: 0;
                 border: none;
+                color: #000;
                 font-family: 'Lato', sans-serif;
+                page-break-after: avoid;
             }
-            .mm-receipt-title-top .mm-ar {
+            .mm-receipt .mm-receipt-title-top .mm-ar {
                 font-family: '<t t-out="receipt_font_family"/>', sans-serif;
                 font-size: 12px;
+                font-weight: bold;
             }
-            .mm-receipt-title-top .mm-ltr { font-size: 11px; font-weight: 600; }
+            .mm-receipt .mm-receipt-title-top .mm-ltr { font-size: 11px; font-weight: 700; }
             .mm-receipt table.mm-r {
                 direction: rtl;
                 width: 100%;
@@ -112,15 +116,15 @@
     </template>
 
     <template id="mm_receipt_document">
-        <h2 class="mm-receipt-title mm-receipt-title-top" t-att-style="'page-break-before: always;' if not doc1_first else ''">
-            <t t-if="doc1['is_deposit']">
-                <span class="mm-ar">إيصال التأمين</span>&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
-            </t>
-            <t t-else="">
-                <span class="mm-ar">إيصال الإيجار</span>&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
-            </t>
-        </h2>
-        <div class="page mm-receipt">
+        <div class="page mm-receipt" t-att-style="'page-break-before: always;' if not doc1_first else ''">
+            <div class="mm-receipt-title-top">
+                <t t-if="doc1['is_deposit']">
+                    <span class="mm-ar">إيصال التأمين</span>&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
+                </t>
+                <t t-else="">
+                    <span class="mm-ar">إيصال الإيجار</span>&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
+                </t>
+            </div>
             <table class="mm-r">
                 <tr>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="رقم الايصال" en.f="Receipt Number"/>
