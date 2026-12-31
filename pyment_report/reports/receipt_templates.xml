@@ -6,8 +6,8 @@
         <field name="default" eval="False"/>
         <field name="format">A5</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">35</field>
-        <field name="margin_bottom">15</field>
+        <field name="margin_top">32</field>
+        <field name="margin_bottom">18</field>
         <field name="margin_left">5</field>
         <field name="margin_right">5</field>
         <field name="header_line" eval="False"/>
@@ -26,17 +26,18 @@
                 width: 100%;
                 max-width: 100%;
                 color: #000;
-                max-height: 148mm;
-                padding-bottom: 24mm;
+                max-height: 150mm;
+                margin-top: -2mm;
+                padding-bottom: 22mm;
                 overflow: hidden;
                 page-break-inside: avoid;
             }
             .mm-receipt .mm-receipt-title {
                 text-align: center;
                 font-weight: bold;
-                font-size: 12px;
-                line-height: 1.3;
-                margin: 0 0 2.5mm 0;
+                font-size: 11px;
+                line-height: 1.25;
+                margin: 0 0 1.5mm 0;
                 padding: 0;
                 border: none !important;
             }
@@ -50,19 +51,26 @@
             }
             .mm-receipt table.mm-r td {
                 border: 1px solid #000;
-                padding: 3px 7px;
+                padding: 2px 5px;
                 vertical-align: middle;
-                font-size: 11px;
-                line-height: 1.35;
+                font-size: 10.5px;
+                line-height: 1.3;
                 overflow: hidden;
                 color: #000;
             }
-            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 8mm; }
+            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 7mm; }
+            .mm-receipt td.mm-val.mm-val-stacked { line-height: 1.25; }
+            .mm-receipt td.mm-val .mm-amount-words {
+                display: block;
+                font-size: 9px;
+                font-weight: normal;
+                margin-top: 1px;
+            }
             .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 4px 6px; }
             .mm-receipt td.mm-lbl .ar { display: block; font-size: 10px; font-weight: bold; line-height: 1.25; margin-bottom: 2px; white-space: normal; color: #000; }
             .mm-receipt td.mm-lbl .en { display: block; font-size: 9px; font-weight: 600; line-height: 1.2; margin-top: 1px; direction: ltr; text-align: right; white-space: normal; color: #111; }
             .mm-receipt td.mm-val { text-align: center; font-weight: bold; font-size: 11px; padding-left: 8px; padding-right: 8px; word-wrap: break-word; color: #000; }
-            .mm-receipt tr.mm-row-sign td { height: 10mm; }
+            .mm-receipt tr.mm-row-sign td { height: 9mm; }
             .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; font-weight: normal; }
             .mm-receipt td.mm-sign img { max-height: 9mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
@@ -73,12 +81,12 @@
                 border-collapse: separate;
                 border-spacing: 0 2px;
                 table-layout: fixed;
-                margin-top: 1.5mm;
+                margin-top: 1mm;
             }
             .mm-receipt table.mm-notes td {
-                font-size: 7px;
-                line-height: 1.25;
-                padding: 2px 6px 2px;
+                font-size: 6.5px;
+                line-height: 1.2;
+                padding: 1px 5px 1px;
                 border: none !important;
                 height: auto;
                 vertical-align: top;
@@ -148,35 +156,24 @@
                     </t>
                     <td class="mm-val mm-ltr" t-out="mm_money(doc1['amount'], doc1['currency'])"/>
                 </tr>
-                <tr t-if="doc1['show_payment_details'] or doc1['show_pending']">
-                    <t t-if="doc1['show_payment_details']">
-                        <t t-call="pyment_report.mm_receipt_label" ar.f="المبلغ المدفوع" en.f="Amount Paid"/>
-                        <td class="mm-val mm-ltr" t-out="mm_money(doc1['amount_paid'], doc1['currency'])"/>
-                        <t t-if="doc1['amount_words']">
-                            <td t-att-colspan="4 if not doc1['show_pending'] else 2" class="mm-val" style="font-weight: normal;" t-out="mm_ar(doc1['amount_words'])"/>
-                        </t>
-                        <t t-else="">
-                            <td t-att-colspan="4 if not doc1['show_pending'] else 2"/>
-                        </t>
-                        <t t-if="doc1['show_pending']">
-                            <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
-                            <td class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
-                        </t>
-                    </t>
-                    <t t-elif="doc1['show_pending']">
-                        <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
-                        <td colspan="5" class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
-                    </t>
-                </tr>
                 <tr t-if="doc1['show_payment_details']">
+                    <t t-call="pyment_report.mm_receipt_label" ar.f="المبلغ المدفوع" en.f="Amount Paid"/>
+                    <td class="mm-val mm-val-stacked mm-ltr">
+                        <span t-out="mm_money(doc1['amount_paid'], doc1['currency'])"/>
+                        <span t-if="doc1['amount_words']" class="mm-amount-words mm-ar" t-out="mm_ar(doc1['amount_words'])"/>
+                    </td>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="تاريخ الدفع" en.f="Payment Date"/>
                     <td class="mm-val" t-out="doc1['payment_date']"/>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="طريقة الدفع" en.f="Payment Method"/>
-                    <td t-att-colspan="3 if not doc1['payment_reference'] else 1" class="mm-val" t-out="mm_ar(doc1['payment_method'])"/>
-                    <t t-if="doc1['payment_reference']">
-                        <t t-call="pyment_report.mm_receipt_label" ar.f="مرجع الدفع" en.f="Payment Reference"/>
-                        <td class="mm-val" t-out="mm_ar(doc1['payment_reference'])"/>
-                    </t>
+                    <td class="mm-val" t-out="mm_ar(doc1['payment_method'])"/>
+                </tr>
+                <tr t-if="doc1['show_payment_details'] and doc1['payment_reference']">
+                    <t t-call="pyment_report.mm_receipt_label" ar.f="مرجع الدفع" en.f="Payment Reference"/>
+                    <td colspan="5" class="mm-val" t-out="mm_ar(doc1['payment_reference'])"/>
+                </tr>
+                <tr t-if="doc1['show_pending']">
+                    <t t-call="pyment_report.mm_receipt_label" ar.f="القيمة المتبقية" en.f="Pending Amount"/>
+                    <td colspan="5" class="mm-val mm-ltr" t-out="mm_money(doc1['pending'], doc1['currency'])"/>
                 </tr>
                 <tr class="mm-row-sign" t-if="doc1['show_sign_row']">
                     <t t-call="pyment_report.mm_receipt_label" ar.f="ملاحظات" en.f="Notes"/>
@@ -208,7 +205,10 @@
 
     <template id="mm_receipt_report">
         <t t-call="web.basic_layout">
-            <style>main .article { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }</style>
+            <style>
+                main, main .article, .o_report_layout { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; }
+                main .article &gt; div { margin-top: 0 !important; padding-top: 0 !important; }
+            </style>
             <t t-call="pyment_report.mm_receipt_styles"/>
             <t t-foreach="docs" t-as="doc1">
                 <t t-set="doc1_first" t-value="doc1_index == 0"/>
