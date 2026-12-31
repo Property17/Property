@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'mm_property_inherit_new',
-    'version': '20.0.1.4.14',
+    'version': '20.0.1.4.15',
     'sequence': 1,
     'depends': ['base', 'property_management', 'account_asset', 'account', 'analytic','report_xlsx','account_reports'],
     'data': [
@@ -28,6 +28,7 @@
         'views/services_type.xml',        
     ],
     
+    'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': True,
     'auto_install': False,
