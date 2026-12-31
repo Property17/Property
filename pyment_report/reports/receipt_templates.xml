@@ -26,10 +26,22 @@
                 width: 100%;
                 max-width: 100%;
                 color: #000;
-                max-height: 160mm;
+                max-height: 148mm;
+                padding-bottom: 24mm;
                 overflow: hidden;
                 page-break-inside: avoid;
             }
+            .mm-receipt .mm-receipt-title {
+                text-align: center;
+                font-weight: bold;
+                font-size: 12px;
+                line-height: 1.3;
+                margin: 0 0 2.5mm 0;
+                padding: 0;
+                border: none !important;
+            }
+            .mm-receipt .mm-receipt-title .mm-ar { font-size: 12px; }
+            .mm-receipt .mm-receipt-title .mm-ltr { font-size: 11px; font-weight: 600; }
             .mm-receipt table.mm-r {
                 direction: rtl;
                 width: 100%;
@@ -45,20 +57,12 @@
                 overflow: hidden;
                 color: #000;
             }
-            .mm-receipt table.mm-r tr.mm-row-title td {
-                height: 7mm;
-                text-align: center;
-                font-size: 14px;
-                font-weight: bold;
-                padding: 3px 6px;
-                vertical-align: middle;
-            }
-            .mm-receipt table.mm-r tr:not(.mm-row-sign):not(.mm-row-title) td { height: 8.5mm; }
+            .mm-receipt table.mm-r tr:not(.mm-row-sign) td { height: 8mm; }
             .mm-receipt td.mm-lbl { width: 17%; text-align: right; background-color: #f2f2f2; vertical-align: middle; padding: 4px 6px; }
             .mm-receipt td.mm-lbl .ar { display: block; font-size: 10px; font-weight: bold; line-height: 1.25; margin-bottom: 2px; white-space: normal; color: #000; }
             .mm-receipt td.mm-lbl .en { display: block; font-size: 9px; font-weight: 600; line-height: 1.2; margin-top: 1px; direction: ltr; text-align: right; white-space: normal; color: #111; }
             .mm-receipt td.mm-val { text-align: center; font-weight: bold; font-size: 11px; padding-left: 8px; padding-right: 8px; word-wrap: break-word; color: #000; }
-            .mm-receipt tr.mm-row-sign td { height: 11mm; }
+            .mm-receipt tr.mm-row-sign td { height: 10mm; }
             .mm-receipt td.mm-sign { text-align: center; vertical-align: middle; font-weight: normal; }
             .mm-receipt td.mm-sign img { max-height: 9mm; max-width: 100%; }
             .mm-receipt .mm-ltr { direction: ltr; unicode-bidi: embed; }
@@ -69,12 +73,12 @@
                 border-collapse: separate;
                 border-spacing: 0 2px;
                 table-layout: fixed;
-                margin-top: 2.5mm;
+                margin-top: 1.5mm;
             }
             .mm-receipt table.mm-notes td {
-                font-size: 8px;
-                line-height: 1.4;
-                padding: 3px 8px 4px;
+                font-size: 7px;
+                line-height: 1.25;
+                padding: 2px 6px 2px;
                 border: none !important;
                 height: auto;
                 vertical-align: top;
@@ -97,17 +101,15 @@
 
     <template id="mm_receipt_document">
         <div class="page mm-receipt" t-att-style="'page-break-before: always;' if not doc1_first else ''">
+            <div class="mm-receipt-title">
+                <t t-if="doc1['is_deposit']">
+                    <span class="mm-ar">إيصال التأمين</span>&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
+                </t>
+                <t t-else="">
+                    <span class="mm-ar">إيصال الإيجار</span>&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
+                </t>
+            </div>
             <table class="mm-r">
-                <tr class="mm-row-title">
-                    <td colspan="6">
-                        <t t-if="doc1['is_deposit']">
-                            <span class="mm-ar">إيصال التأمين</span>&#160;&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
-                        </t>
-                        <t t-else="">
-                            <span class="mm-ar">إيصال الايجار</span>&#160;&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
-                        </t>
-                    </td>
-                </tr>
                 <tr>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="رقم الايصال" en.f="Receipt Number"/>
                     <td class="mm-val" t-out="mm_ar(doc1['receipt_no'])"/>
