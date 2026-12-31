@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- A5 portrait 14.8×21 cm; printable band 16 cm (21 − 3.5 top − 1.5 bottom) for pre-printed letterhead -->
+    <!-- A5 portrait; margin_top = start below pre-printed letterhead logo + company name -->
     <record id="paperformat_property_receipt_a5" model="report.paperformat">
         <field name="name">Property Receipt A5 Portrait</field>
         <field name="default" eval="False"/>
         <field name="format">A5</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">32</field>
+        <field name="margin_top">28</field>
         <field name="margin_bottom">18</field>
         <field name="margin_left">5</field>
         <field name="margin_right">5</field>
@@ -26,23 +26,27 @@
                 width: 100%;
                 max-width: 100%;
                 color: #000;
-                max-height: 150mm;
-                margin-top: -2mm;
-                padding-bottom: 22mm;
+                max-height: 152mm;
+                margin: 0;
+                padding: 0 0 22mm 0;
                 overflow: hidden;
                 page-break-inside: avoid;
             }
-            .mm-receipt .mm-receipt-title {
+            .mm-receipt-title-top {
                 text-align: center;
                 font-weight: bold;
                 font-size: 11px;
-                line-height: 1.25;
-                margin: 0 0 1.5mm 0;
+                line-height: 1.2;
+                margin: -5mm 0 0.5mm 0;
                 padding: 0;
-                border: none !important;
+                border: none;
+                font-family: 'Lato', sans-serif;
             }
-            .mm-receipt .mm-receipt-title .mm-ar { font-size: 12px; }
-            .mm-receipt .mm-receipt-title .mm-ltr { font-size: 11px; font-weight: 600; }
+            .mm-receipt-title-top .mm-ar {
+                font-family: '<t t-out="receipt_font_family"/>', sans-serif;
+                font-size: 12px;
+            }
+            .mm-receipt-title-top .mm-ltr { font-size: 11px; font-weight: 600; }
             .mm-receipt table.mm-r {
                 direction: rtl;
                 width: 100%;
@@ -108,15 +112,15 @@
     </template>
 
     <template id="mm_receipt_document">
-        <div class="page mm-receipt" t-att-style="'page-break-before: always;' if not doc1_first else ''">
-            <div class="mm-receipt-title">
-                <t t-if="doc1['is_deposit']">
-                    <span class="mm-ar">إيصال التأمين</span>&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
-                </t>
-                <t t-else="">
-                    <span class="mm-ar">إيصال الإيجار</span>&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
-                </t>
-            </div>
+        <h2 class="mm-receipt-title mm-receipt-title-top" t-att-style="'page-break-before: always;' if not doc1_first else ''">
+            <t t-if="doc1['is_deposit']">
+                <span class="mm-ar">إيصال التأمين</span>&#160;&#160;<span class="mm-ltr">Deposit Receipt</span>
+            </t>
+            <t t-else="">
+                <span class="mm-ar">إيصال الإيجار</span>&#160;&#160;<span class="mm-ltr">Rent Receipt</span>
+            </t>
+        </h2>
+        <div class="page mm-receipt">
             <table class="mm-r">
                 <tr>
                     <t t-call="pyment_report.mm_receipt_label" ar.f="رقم الايصال" en.f="Receipt Number"/>
