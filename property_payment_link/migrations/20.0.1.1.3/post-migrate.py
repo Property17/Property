@@ -8,8 +8,8 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     icp = env['ir.config_parameter'].sudo()
     key = 'property_payment_link.portal_base_url'
-    current = (icp.get_param(key) or '').strip()
+    current = (icp.get_str(key) or '').strip()
     if not current or 'lusailpearlgroub.com' not in current.lower():
         return
-    base = (icp.get_param('web.base.url') or '').strip().rstrip('/')
-    icp.set_param(key, base)
+    base = (icp.get_str('web.base.url') or '').strip().rstrip('/')
+    icp.set_str(key, base)
