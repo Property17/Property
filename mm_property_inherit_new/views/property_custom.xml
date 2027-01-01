@@ -297,6 +297,29 @@
         </field>
     </record>
 
+    <record id="property_tenant_view_tree_inherit_lang" model="ir.ui.view">
+        <field name="name">tenant.partner.tree.lang.display</field>
+        <field name="model">tenant.partner</field>
+        <field name="inherit_id" ref="property_management.property_tenant_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="replace">
+                <field name="display_name" string="Tenant name"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="property_tenant_view_search_inherit_lang" model="ir.ui.view">
+        <field name="name">tenant.partner.search.lang</field>
+        <field name="model">tenant.partner</field>
+        <field name="inherit_id" ref="property_management.property_tenant_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="name_ar"/>
+                <field name="name_en"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="account_analytic_form_inherit_view_new" model="ir.ui.view">
         <field name="name">account.analytic.account.form.inherit</field>
         <field name="model">property.tenancy</field>

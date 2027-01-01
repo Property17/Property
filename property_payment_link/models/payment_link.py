@@ -13,7 +13,7 @@ except ImportError:
 
 # If non-empty, tenant / portal URLs for property.payment.link always use this origin (no trailing slash).
 # Overrides ir.config_parameter "property_payment_link.portal_base_url" and changing web.base.url.
-# Example: _PAYMENT_LINK_PORTAL_BASE_URL = 'https://lusailpearlgroub.com'
+# Example: _PAYMENT_LINK_PORTAL_BASE_URL = 'https://www.alhareesintl.com'
 _PAYMENT_LINK_PORTAL_BASE_URL = ''
 
 # System parameter key (Settings > Technical > System Parameters) when the constant above is empty.

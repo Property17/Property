@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Property Intercompany Journal Entries',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.1.1',
     'category': 'Accounting/Accounting',
     'summary': 'Configurable journal entries in other companies when property invoices post',
     'depends': ['account', 'property_management'],

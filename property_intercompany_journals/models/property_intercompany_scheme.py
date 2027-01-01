@@ -180,16 +180,35 @@ class PropertyIntercompanyScheme(models.Model):
             amount = move.amount_total
         return sign * amount
 
+    def _repost_linked_mirror(self, link, setup, source_record):
+        """When source is posted again, post existing draft mirror (after reset-to-draft)."""
+        self.ensure_one()
+        mirror = link.mirror_move_id
+        if not mirror or mirror.state != 'draft':
+            return link
+        if not setup.auto_post_mirror:
+            return link
+        mirror.sudo().with_context(skip_property_intercompany=True).action_post()
+        source_record.message_post(
+            body=_(
+                'Intercompany journal <a href="#" data-oe-model="account.move" data-oe-id="%d">%s</a> '
+                'posted again with source (%s).'
+            ) % (mirror.id, mirror.name, self.name),
+            message_type='notification',
+        )
+        return link
+
     def _create_invoice_mirror_entry(self, move, setup, amount=None):
         self.ensure_one()
         Link = self.env['property.intercompany.link'].sudo()
-        if Link.search_count([
+        existing = Link.search([
             ('source_model', '=', 'account.move'),
             ('source_id', '=', move.id),
             ('scheme_id', '=', self.id),
             ('link_type', '=', 'invoice_auto'),
-        ]):
-            return Link.browse()
+        ], limit=1)
+        if existing:
+            return self._repost_linked_mirror(existing, setup, move)
 
         if amount is None:
             amount = self._invoice_amount(move)
@@ -385,13 +404,14 @@ class PropertyIntercompanyScheme(models.Model):
     def _create_payment_unified_entry(self, payment, setup):
         self.ensure_one()
         Link = self.env['property.intercompany.link'].sudo()
-        if Link.search_count([
+        existing = Link.search([
             ('source_model', '=', 'account.payment'),
             ('source_id', '=', payment.id),
             ('scheme_id', '=', self.id),
             ('link_type', '=', 'payment_unified'),
-        ]):
-            return Link.browse()
+        ], limit=1)
+        if existing:
+            return self._repost_linked_mirror(existing, setup, payment)
 
         amount = payment.amount
         currency = payment.currency_id

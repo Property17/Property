@@ -12,7 +12,7 @@ Generate and send tenancy payment links (portal / WhatsApp) and track delivery.
     'website': "https://www.yourcompany.com",
 
     'category': 'Real Estate',
-    'version': '20.0.1.1.2',
+    'version': '20.0.1.1.3',
     'images': ['static/description/icon.png'],
     'license': 'LGPL-3',
 

@@ -5,6 +5,34 @@ LANG_AR = 'ar_001'
 LANG_EN = 'en_US'
 
 
+def _mm_ui_lang(env):
+    """Current UI language without raising if code is missing from DB."""
+    lang = env.context.get('lang')
+    if not lang:
+        try:
+            lang = env.lang
+        except Exception:
+            lang = None
+    if not lang:
+        lang = _mm_installed_lang(env, LANG_EN, 'en_GB') or LANG_EN
+    return lang
+
+
+def _mm_is_arabic_ui(env):
+    lang = _mm_ui_lang(env).lower().replace('-', '_')
+    return lang.startswith('ar') or lang in ('ar_001', 'ar_sy', 'ar_kw', 'ar_sa', 'ar_qa')
+
+
+def _mm_localized_tenant_name(record):
+    """Show Arabic or English label according to current UI language."""
+    ar = (record.name_ar or '').strip()
+    en = (record.name_en or '').strip()
+    fallback = (record.name or '').strip()
+    if _mm_is_arabic_ui(record.env):
+        return ar or en or fallback
+    return en or ar or fallback
+
+
 def _mm_installed_lang(env, *candidates):
     installed = {code for code, _name in env['res.lang'].get_installed()}
     for code in candidates:
@@ -93,6 +121,23 @@ class TenantPartnerBilingual(models.Model):
             if display and rec.name != display:
                 super(TenantPartnerBilingual, rec).write({'name': display})
 
+    @api.depends('name_ar', 'name_en', 'name')
+    @api.depends_context('lang')
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = _mm_localized_tenant_name(rec)
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        if operator in ('=', 'ilike', 'like') or operator.endswith('like'):
+            return [
+                '|', '|',
+                ('name_ar', operator, value),
+                ('name_en', operator, value),
+                ('name', operator, value),
+            ]
+        return super()._search_display_name(operator, value)
+
     @api.model_create_multi
     def create(self, vals_list):
         prepared = []
@@ -106,10 +151,17 @@ class TenantPartnerBilingual(models.Model):
         return records
 
     def write(self, vals):
+        vals = dict(vals)
+        if 'name' in vals and 'name_ar' not in vals and 'name_en' not in vals:
+            name_val = (vals.pop('name') or '').strip()
+            if _mm_is_arabic_ui(self.env):
+                vals['name_ar'] = name_val
+            else:
+                vals['name_en'] = name_val
         if 'name_ar' in vals or 'name_en' in vals:
             vals = _mm_split_bilingual_name_vals(vals, persist_bilingual=True)[0]
         res = super().write(vals)
-        if any(k in vals for k in ('name_ar', 'name_en')):
+        if any(k in vals for k in ('name_ar', 'name_en', 'name')):
             self._mm_sync_partner_display_name()
         return res
 
