@@ -48,3 +48,15 @@ class PropertyIntercompanyLink(models.Model):
             if vals.get('source_model') == 'account.payment' and vals.get('source_id'):
                 vals['source_payment_id'] = vals['source_id']
         return super().create(vals_list)
+
+    def _cancel_mirror_moves(self):
+        """Cancel mirror journal entries (after source invoice/payment is cancelled)."""
+        for link in self:
+            mirror = link.mirror_move_id
+            if not mirror or mirror.state == 'cancel':
+                continue
+            mirror = mirror.sudo().with_context(skip_property_intercompany=True)
+            if mirror.state == 'posted':
+                mirror.button_draft()
+            if mirror.state == 'draft':
+                mirror.button_cancel()

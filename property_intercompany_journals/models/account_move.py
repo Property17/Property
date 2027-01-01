@@ -87,6 +87,29 @@ class AccountMove(models.Model):
         self._property_intercompany_on_source_draft()
         return res
 
+    def button_cancel(self):
+        invoices = self.filtered(
+            lambda m: m.move_type in ('out_invoice', 'out_refund') and not m.intercompany_generated
+        )
+        res = super().button_cancel()
+        invoices._property_intercompany_on_source_cancel()
+        return res
+
+    def _property_intercompany_on_source_cancel(self):
+        if self.env.context.get('skip_property_intercompany'):
+            return
+        Link = self.env['property.intercompany.link']
+        for move in self:
+            if move.state != 'cancel':
+                continue
+            if move.move_type not in ('out_invoice', 'out_refund'):
+                continue
+            links = Link.search([
+                ('source_model', '=', 'account.move'),
+                ('source_id', '=', move.id),
+            ])
+            links._cancel_mirror_moves()
+
     def _property_intercompany_on_source_draft(self):
         if self.env.context.get('skip_property_intercompany'):
             return

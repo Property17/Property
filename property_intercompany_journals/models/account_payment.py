@@ -84,8 +84,25 @@ class AccountPayment(models.Model):
         return res
 
     def action_cancel(self):
+        payments = self
         self._property_intercompany_on_payment_draft()
-        return super().action_cancel()
+        res = super().action_cancel()
+        payments._property_intercompany_on_payment_cancel()
+        return res
+
+    def _property_intercompany_on_payment_cancel(self):
+        if self.env.context.get('skip_property_intercompany'):
+            return
+        Link = self.env['property.intercompany.link']
+        for payment in self:
+            if payment.state not in ('cancel', 'canceled'):
+                continue
+            links = Link.search([
+                ('source_model', '=', 'account.payment'),
+                ('source_id', '=', payment.id),
+                ('link_type', '=', 'payment_unified'),
+            ])
+            links._cancel_mirror_moves()
 
     def _property_intercompany_on_payment_draft(self):
         if self.env.context.get('skip_property_intercompany'):
