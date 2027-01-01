@@ -281,9 +281,41 @@ class PropertyIntercompanyScheme(models.Model):
         return manager.company_id
 
     @api.model
+    def _move_excluded_from_intercompany_mirror(self, move):
+        """Deposit / insurance receive invoices must not mirror intercompany entries."""
+        return bool(getattr(move, 'is_deposit_receive', False))
+
+    @api.model
+    def _insurance_accounts_for_property(self, asset):
+        accounts = self.env['account.account']
+        if not asset:
+            return accounts
+        accounts |= asset.insurance_account_id | asset.receivable_insurance_id
+        parent = asset.parent_property_id
+        if parent:
+            accounts |= parent.insurance_account_id | parent.receivable_insurance_id
+        return accounts
+
+    @api.model
+    def _invoice_line_excluded_from_intercompany_mirror(self, line):
+        move = line.move_id
+        if self._move_excluded_from_intercompany_mirror(move):
+            return True
+        if line.display_type != 'product':
+            return True
+        accounts = self._insurance_accounts_for_property(line.property_id)
+        if accounts and line.account_id in accounts:
+            return True
+        return False
+
+    @api.model
     def _invoice_product_lines_with_property(self, move):
         return move.invoice_line_ids.filtered(
-            lambda line: line.display_type == 'product' and line.property_id
+            lambda line: (
+                line.display_type == 'product'
+                and line.property_id
+                and not self._invoice_line_excluded_from_intercompany_mirror(line)
+            )
         )
 
     @api.model
@@ -319,6 +351,9 @@ class PropertyIntercompanyScheme(models.Model):
         sign = -1 if move.move_type == 'out_refund' else 1
         warnings = []
         links = Link.browse()
+
+        if self._move_excluded_from_intercompany_mirror(move):
+            return links, warnings
 
         lines = self._invoice_product_lines_with_property(move)
         if lines:

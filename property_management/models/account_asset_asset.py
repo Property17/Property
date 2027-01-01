@@ -264,9 +264,9 @@ class AccountAssetAsset(models.Model):
     color = fields.Integer(
         string='Color',
         default=4)
-    floor = fields.Integer(
+    floor = fields.Char(
         string='Floor',
-        help='Number of Floors.')
+        help='Floor label for the unit (e.g. 2, GF, Podium).')
     no_of_towers = fields.Integer(
         string='No of Towers',
         help='Number of Towers.')

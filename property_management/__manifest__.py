@@ -2,7 +2,7 @@
 
 {
     'name': 'Property Management System',
-    'version': '20.0.2.6.13',
+    'version': '20.0.2.6.14',
     'post_init_hook': 'post_init_hook',
     'category': 'Real Estate',
     'summary': """

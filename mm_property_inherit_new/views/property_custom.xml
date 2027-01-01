@@ -218,6 +218,23 @@
         </field>
     </record>
 
+    <record id="analytic_kanban_inherit_location" model="ir.ui.view">
+        <field name="name">property.tenancy.kanban.location</field>
+        <field name="model">property.tenancy</field>
+        <field name="inherit_id" ref="property_management.analytic_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/field[@name='property_id']" position="after">
+                <field name="unit_id"/>
+                <field name="tenancy_location_display"/>
+            </xpath>
+            <xpath expr="//templates/t[@t-name='card']/field[@name='code']" position="after">
+                <div class="text-muted">
+                    <field name="tenancy_location_display"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
     <record id="account_analytic_tree_inherit_view_new" model="ir.ui.view">
         <field name="name">account.analytic.account.tree.inherit</field>
         <field name="model">property.tenancy</field>

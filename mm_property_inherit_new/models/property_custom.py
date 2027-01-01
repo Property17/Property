@@ -808,6 +808,38 @@ class AccountAnalyticAccountNew(models.Model):
         store=True,
         index=True,
     )
+    tenancy_location_display = fields.Char(
+        string='Property / Floor / Unit',
+        compute='_compute_tenancy_location_display',
+        store=True,
+    )
+
+    @api.depends(
+        'property_id',
+        'property_id.name',
+        'unit_id',
+        'unit_id.name',
+        'unit_id.floor',
+        'unit_id.parent_property_id',
+        'unit_id.parent_property_id.name',
+    )
+    def _compute_tenancy_location_display(self):
+        for rec in self:
+            building = rec.property_id or rec.unit_id.parent_property_id
+            unit = rec.unit_id
+            parts = []
+            if building:
+                parts.append((building.display_name or building.name or '').strip())
+            if unit:
+                floor_txt = (unit.floor or '').strip()
+                if floor_txt:
+                    parts.append(floor_txt)
+                parts.append((unit.display_name or unit.name or '').strip())
+            elif building:
+                floor_txt = (building.floor or '').strip()
+                if floor_txt:
+                    parts.append(floor_txt)
+            rec.tenancy_location_display = ' / '.join(p for p in parts if p)
 
     legal_type_id = fields.Many2one('legal.type', string='Legal Type', )
     legal = fields.Boolean(string='Legal', )

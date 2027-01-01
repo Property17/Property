@@ -65,6 +65,8 @@ class AccountMove(models.Model):
                 continue
             if move.state != 'posted':
                 continue
+            if Scheme._move_excluded_from_intercompany_mirror(move):
+                continue
 
             setup = Setup._get_for_company(move.company_id)
             if not setup:
