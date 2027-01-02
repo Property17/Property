@@ -1,5 +1,6 @@
 # See LICENSE file for full copyright and licensing details
 
+import zlib
 from datetime import datetime
 from typing import Any
 from dateutil.relativedelta import relativedelta
@@ -439,31 +440,214 @@ class PropertyTenancy(models.Model):
         for tenancy in self:
             tenancy.searchpanel_asset_ids = tenancy.property_id | tenancy.unit_id
 
+    _SEARCHPANEL_FLOOR_CRC_BITS = 20
+
+    @api.model
+    def _encode_searchpanel_floor_id(self, building_id, floor):
+        """Synthetic search-panel id for a floor under a building (negative int)."""
+        floor = (floor or '').strip()
+        crc = zlib.crc32(floor.encode('utf-8')) & ((1 << self._SEARCHPANEL_FLOOR_CRC_BITS) - 1)
+        return -(building_id * (1 << self._SEARCHPANEL_FLOOR_CRC_BITS) + crc)
+
+    @api.model
+    def _decode_searchpanel_floor_id(self, panel_id):
+        n = -int(panel_id)
+        mask = (1 << self._SEARCHPANEL_FLOOR_CRC_BITS) - 1
+        return n >> self._SEARCHPANEL_FLOOR_CRC_BITS, n & mask
+
+    @api.model
+    def _searchpanel_floor_name_for_crc(self, building_id, floor_crc):
+        units = self.env['account.asset'].sudo().search([
+            ('parent_property_id', '=', building_id),
+            ('is_unit', '=', True),
+            ('floor', '!=', False),
+        ])
+        for unit in units:
+            floor = (unit.floor or '').strip()
+            if not floor:
+                continue
+            crc = zlib.crc32(floor.encode('utf-8')) & ((1 << self._SEARCHPANEL_FLOOR_CRC_BITS) - 1)
+            if crc == floor_crc:
+                return floor
+        return None
+
+    @api.model
+    def _searchpanel_or_domains(self, domains):
+        if not domains:
+            return [('id', '=', False)]
+        if len(domains) == 1:
+            return domains[0]
+        result = ['|'] * (len(domains) - 1)
+        for dom in domains:
+            result.extend(dom)
+        return result
+
+    @api.model
+    def _searchpanel_rewrite_domain_leaf(self, leaf):
+        if not (isinstance(leaf, (list, tuple)) and len(leaf) == 3 and leaf[0] == 'searchpanel_asset_ids'):
+            return None
+        operator, value = leaf[1], leaf[2]
+        if operator == '=':
+            ids = [value] if value else []
+        elif operator == 'in':
+            ids = list(value) if value else []
+        else:
+            return None
+        asset_ids = [i for i in ids if isinstance(i, int) and i > 0]
+        floor_ids = [i for i in ids if isinstance(i, int) and i < 0]
+        if not floor_ids:
+            return None
+        domains = []
+        if asset_ids:
+            domains.append([('searchpanel_asset_ids', 'in', asset_ids)])
+        for floor_id in floor_ids:
+            building_id, floor_crc = self._decode_searchpanel_floor_id(floor_id)
+            floor_name = self._searchpanel_floor_name_for_crc(building_id, floor_crc)
+            if not floor_name:
+                continue
+            domains.append([
+                '&',
+                ('property_id', '=', building_id),
+                ('unit_id.floor', '=', floor_name),
+            ])
+        if not domains:
+            return [('id', '=', False)]
+        return self._searchpanel_or_domains(domains)
+
+    @api.model
+    def _searchpanel_expand_floor_domain(self, domain):
+        if not domain:
+            return domain
+        from odoo.fields import Domain
+        was_domain = isinstance(domain, Domain)
+        domain_list = list(domain)
+        result = []
+        for item in domain_list:
+            if isinstance(item, (list, tuple)) and item and item[0] not in ('!', '&', '|'):
+                rewritten = self._searchpanel_rewrite_domain_leaf(item)
+                result.extend(rewritten or [item])
+            else:
+                result.append(item)
+        if was_domain:
+            return Domain(result)
+        return result
+
+    @api.model
+    def _search(
+        self,
+        domain,
+        offset=0,
+        limit=None,
+        order=None,
+        *,
+        active_test=True,
+        bypass_access=False,
+    ):
+        domain = self._searchpanel_expand_floor_domain(domain)
+        return super()._search(
+            domain,
+            offset=offset,
+            limit=limit,
+            order=order,
+            active_test=active_test,
+            bypass_access=bypass_access,
+        )
+
+    @api.model
+    def _searchpanel_add_floor_hierarchy(self, res, **kwargs):
+        """Insert floor level between building and unit in the search panel tree."""
+        values = res.get('values') or []
+        if not values:
+            return res
+        parent_field = res.get('parent_field') or 'parent_property_id'
+        values_by_id = {val['id']: dict(val) for val in values}
+        asset_model = self.env['account.asset'].sudo()
+        floor_nodes = {}
+        for val_id in list(values_by_id):
+            unit = asset_model.browse(val_id)
+            if not unit.exists() or not unit.is_unit:
+                continue
+            floor = (unit.floor or '').strip()
+            building = unit.parent_property_id
+            if not building:
+                continue
+            if floor:
+                floor_id = self._encode_searchpanel_floor_id(building.id, floor)
+                if floor_id not in floor_nodes:
+                    floor_nodes[floor_id] = {
+                        'id': floor_id,
+                        'display_name': floor,
+                        parent_field: building.id,
+                    }
+                values_by_id[val_id][parent_field] = floor_id
+            else:
+                values_by_id[val_id][parent_field] = building.id
+        values_by_id.update(floor_nodes)
+        if kwargs.get('enable_counters'):
+            from odoo.fields import Domain
+            true = Domain.TRUE
+            model_domain = Domain(kwargs.get('search_domain', true)).optimize(self)
+            extra_domain = (
+                Domain(kwargs.get('category_domain', true))
+                & Domain(kwargs.get('filter_domain', true))
+            ).optimize(self)
+            base_domain = list(model_domain) + list(extra_domain)
+            domain_image = self._search_panel_field_image(
+                field_name='searchpanel_asset_ids',
+                model_domain=model_domain,
+                extra_domain=extra_domain,
+                only_counters=True,
+            )
+            for val in values_by_id.values():
+                vid = val['id']
+                if vid in floor_nodes:
+                    building_id, floor_crc = self._decode_searchpanel_floor_id(vid)
+                    floor_name = self._searchpanel_floor_name_for_crc(building_id, floor_crc)
+                    val['__count'] = (
+                        self.search_count(base_domain + [
+                            ('property_id', '=', building_id),
+                            ('unit_id.floor', '=', floor_name),
+                        ])
+                        if floor_name else 0
+                    )
+                else:
+                    img = domain_image.get(vid)
+                    val['__count'] = img['__count'] if img else 0
+            self._search_panel_global_counters(values_by_id, parent_field)
+        res['values'] = list(values_by_id.values())
+        return res
+
     @api.model
     def search_panel_select_range(self, field_name, **kwargs):
-        """Avoid doubling parent property counters when both parent and unit are in searchpanel_asset_ids."""
-        if field_name == 'searchpanel_asset_ids' and kwargs.get('enable_counters'):
-            no_count_kwargs = dict(kwargs, enable_counters=False)
-            res = super().search_panel_select_range(field_name, **no_count_kwargs)
-            if res.get('values'):
-                from odoo.fields import Domain
-                true = Domain.TRUE
-                model_domain = Domain(kwargs.get('search_domain', true)).optimize(self)
-                extra_domain = (
-                    Domain(kwargs.get('category_domain', true))
-                    & Domain(kwargs.get('filter_domain', true))
-                ).optimize(self)
-                domain_image = self._search_panel_field_image(
-                    field_name,
-                    model_domain=model_domain,
-                    extra_domain=extra_domain,
-                    only_counters=True,
-                )
-                for val in res['values']:
-                    img = domain_image.get(val['id'])
-                    val['__count'] = img['__count'] if img else 0
-            return res
-        return super().search_panel_select_range(field_name, **kwargs)
+        if field_name != 'searchpanel_asset_ids':
+            return super().search_panel_select_range(field_name, **kwargs)
+        hierarchize = kwargs.get('hierarchize', True)
+        enable_counters = kwargs.get('enable_counters')
+        load_kwargs = dict(kwargs, enable_counters=False) if enable_counters else kwargs
+        res = super().search_panel_select_range(field_name, **load_kwargs)
+        if hierarchize:
+            if enable_counters:
+                res = self._searchpanel_add_floor_hierarchy(res, **kwargs)
+            else:
+                res = self._searchpanel_add_floor_hierarchy(res, enable_counters=False)
+        elif enable_counters and res.get('values'):
+            from odoo.fields import Domain
+            true = Domain.TRUE
+            model_domain = Domain(kwargs.get('search_domain', true)).optimize(self)
+            extra_domain = (
+                Domain(kwargs.get('category_domain', true))
+                & Domain(kwargs.get('filter_domain', true))
+            ).optimize(self)
+            domain_image = self._search_panel_field_image(
+                field_name,
+                model_domain=model_domain,
+                extra_domain=extra_domain,
+                only_counters=True,
+            )
+            for val in res['values']:
+                img = domain_image.get(val['id'])
+                val['__count'] = img['__count'] if img else 0
+        return res
     close_date = fields.Date(string='Close Date')
     activity_type_name = fields.Text(string='Activity Type')
 
