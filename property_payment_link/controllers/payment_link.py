@@ -647,24 +647,22 @@ class PropertyPaymentLink(PaymentPortal):
         # For tenancy payments, use total amount for provider compatibility check
         # Otherwise use single invoice amount
         amount_for_providers = tenancy_total_amount if (tenancy and tenancy_total_amount is not None) else invoice.amount_total
-        
-        # Select payment providers. For tenancy + logged in: use provider from company user is in
-        # (multi-company support). Fallback to invoice company if none found.
+
+        # Payment providers (Odoo 20: _prepare_payment_form_values / _find_available_providers).
+        # For tenancy + logged in: try current company first, then invoice company.
         provider_company_id = invoice_company.id
         if tenancy and logged_in:
-            # Try current user's company first
-            providers_sudo = request.env['payment.provider'].sudo()._get_compatible_providers(
+            payment_form_values = self._prepare_payment_form_values(
                 request.env.company.id,
                 partner_sudo.id,
                 amount_for_providers,
                 currency_id=invoice.currency_id.id,
                 **kwargs,
             )
-            if providers_sudo:
+            if payment_form_values.get('providers_sudo'):
                 provider_company_id = request.env.company.id
             else:
-                # Fallback to invoice company
-                providers_sudo = request.env['payment.provider'].sudo()._get_compatible_providers(
+                payment_form_values = self._prepare_payment_form_values(
                     invoice_company.id,
                     partner_sudo.id,
                     amount_for_providers,
@@ -672,7 +670,7 @@ class PropertyPaymentLink(PaymentPortal):
                     **kwargs,
                 )
         else:
-            providers_sudo = request.env['payment.provider'].sudo()._get_compatible_providers(
+            payment_form_values = self._prepare_payment_form_values(
                 provider_company_id,
                 partner_sudo.id,
                 amount_for_providers,
@@ -680,17 +678,7 @@ class PropertyPaymentLink(PaymentPortal):
                 **kwargs,
             )
 
-        payment_methods_sudo = request.env['payment.method'].sudo()._get_compatible_payment_methods(
-            providers_sudo.ids,
-            partner_sudo.id,
-            currency_id=invoice.currency_id.id,
-        )  # In sudo mode to read the fields of providers.
-        tokens_sudo = request.env['payment.token'].sudo()._get_available_tokens(
-            providers_sudo.ids, partner_sudo.id
-        )  # In sudo mode to read the partner's tokens (if logged out) and provider fields.
-
         # For tenancy payment links: allow payment regardless of logged-in user's company.
-        # The tenant accesses via token; payment providers are selected by invoice/tenancy company.
         if tenancy:
             company_mismatch = False
         else:
@@ -701,11 +689,6 @@ class PropertyPaymentLink(PaymentPortal):
         portal_page_values = {
             'company_mismatch': company_mismatch,
             'expected_company': invoice_company,
-        }
-        payment_form_values = {
-            'show_tokenize_input_mapping': PaymentPortal._compute_show_tokenize_input_mapping(
-                providers_sudo
-            ),
         }
         
         # Use tenancy payment link as landing route if tenancy is provided
@@ -722,9 +705,6 @@ class PropertyPaymentLink(PaymentPortal):
             'amount': discounted_amount,
             'currency': invoice.currency_id,
             'partner_id': partner_sudo.id,
-            'providers_sudo': providers_sudo,
-            'payment_methods_sudo': payment_methods_sudo,
-            'tokens_sudo': tokens_sudo,
             'transaction_route': transaction_route,
             'landing_route': landing_route,
             'access_token': access_token,
